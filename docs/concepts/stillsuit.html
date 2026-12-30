@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stillsuit, rough sketch</title>
+<style>
+:root{--sand:#d9a566;--ink:#2a1812;--pale:#f3dcb4;--eye:#1f6fd6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:var(--sand);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif}
+.w{max-width:1100px;margin:auto;padding:24px 16px}
+h1,h2{line-height:1.1;margin:0}h2{margin-top:36px}p{margin:8px 0;max-width:68ch}
+canvas{display:block}
+#stage{height:min(62vh,560px);background:#dcc49a;margin-top:12px;touch-action:pan-y}#stage canvas{width:100%;height:100%;cursor:grab}
+#hud{width:100%;image-rendering:pixelated;background:#e3c48f;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:12px 0;font-weight:700}
+button,select{font:inherit;min-height:44px;padding:6px 16px;border:2px solid var(--ink);background:var(--pale);color:var(--ink);cursor:pointer}
+button[aria-pressed=true],button.go{background:var(--ink);color:var(--pale)}
+label{display:flex;gap:8px;align-items:center;min-height:44px}input[type=checkbox]{width:22px;height:22px;accent-color:var(--ink)}
+:focus-visible{outline:3px solid var(--eye);outline-offset:2px}
+#say{font-weight:700;min-height:3em}
+</style></head><body><main class="w">
+<h1>Stillsuit</h1>
+<p>Rough sketch for critique. Nothing here is in the game yet.</p>
+<h2>The look</h2>
+<p>Four pieces of armour: hood and mask, chest, leggings and boots. Drag to turn it, and take pieces off to see each one.</p>
+<div class="row" id="kinds"></div>
+<div id="stage"></div>
+<div class="row" id="pieces"></div>
+<h2>How it gives you water</h2>
+<p>The suit catches part of the water your body loses and collects it in a pocket on the chest. Press a key to sip it through the tube. It never makes new water, so you still run dry in the end, only much later. The bar here runs 30 times faster than in the game.</p>
+<canvas id="hud" width="224" height="50" role="img" aria-label="Health, hunger and water bars, with the suit's pocket beside the water bar"></canvas>
+<div class="row"><button class="go" id="sip">Sip</button><button id="refill">Start again</button>
+<label>You are <select id="doing"><option value="1">taking it easy in the open</option><option value="2">sprinting</option><option value="8">in full midday heat</option><option value="0.75">in the shade or out at night</option></select></label></div>
+<p id="say" aria-live="polite"></p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// share: part of the water caught by the whole suit. pocket: half drops it holds.
+const KINDS={patch:{name:'Patchwork suit',share:.4,pocket:4},full:{name:'Stillsuit',share:.75,pocket:6}};
+const PIECES={hood:['Hood and mask',.2],chest:['Chest',.4],legs:['Leggings',.25],boots:['Boots',.15]};
+let kind='full',on={hood:1,chest:1,legs:1,boots:1},redraw=()=>{};
+// Without the chest there is no pocket, so nothing is caught.
+const share=()=>on.chest?KINDS[kind].share*Object.keys(PIECES).reduce((s,k)=>s+(on[k]?PIECES[k][1]:0),0):0;
+for(const k in KINDS){const b=document.createElement('button');b.textContent=KINDS[k].name;b.onclick=()=>{kind=k;sync()};b.dataset.k=k;$('kinds').append(b)}
+for(const k in PIECES){const l=document.createElement('label');l.innerHTML=`<input type="checkbox" checked>${PIECES[k][0]}`;l.firstChild.onchange=e=>{on[k]=+e.target.checked;sync()};$('pieces').append(l)}
+function sync(){[...$('kinds').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===kind));pocket=Math.min(pocket,on.chest?KINDS[kind].pocket:0);redraw();say()}
+
+// ---- water ----
+let water=20,pocket=0,used=0;
+const mins=m=>m>=90?`${(m/60).toFixed(1)} hours`:`${Math.round(m)} minutes`;
+function say(){const r=+$('doing').value,s=share(),bare=20/r;$('say').textContent=(water<=0?'Dry. ':'')+(s?`This catches ${Math.round(s*100)}% of what you lose. A full bar lasts ${mins(bare/(1-s))} instead of ${mins(bare)}, if you sip before the pocket is full.`:`Nothing is caught${on.chest?'':' without the chest piece, because the pocket is on it'}. A full bar lasts ${mins(bare)}.`)}
+$('doing').onchange=say;
+$('refill').onclick=()=>{water=20;pocket=used=0;say()};
+$('sip').onclick=()=>{const n=Math.min(Math.floor(pocket),20-Math.ceil(water));if(n>0){water+=n;pocket-=n}};
+const sprite=(g,rows,pal,x,y)=>rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(pal[c]){g.fillStyle=pal[c];g.fillRect(x+i,y+j,1,1)}}));
+const DROP=['....o....','...oao...','...oao...','..oabbo..','.oabbbbo.','.oabbbco.','.obbbbco.','..obbco..','...ooo...'],FULL={o:'#10333b',a:'#c9f6f0',b:'#39b9c4',c:'#1f8391'},EMPTY={o:'#10333b',a:'#4b4038',b:'#3b322c',c:'#2f2823'};
+const HEART=['.........','.oo...oo.','oaro.orro','orrrorrro','orrrrrrro','.orrrrro.','..orrro..','...oro...','....o....'],HP={o:'#2a0d10',a:'#f6c1b4',r:'#c23a34'};
+const FOOD=['.....oo..','....obbo.','...obabbo','...obbbbo','...obbbo.','..oboo...','.owo.....','owwo.....','.oo......'],FD={o:'#2b170b',a:'#d9975a',b:'#a5602f',w:'#efe2c8'};
+function hud(){const g=$('hud').getContext('2d'),x0=21,right=x0+182,w=Math.ceil(water);g.clearRect(0,0,224,50);
+ for(let i=0;i<10;i++){const x=right-9-i*8;sprite(g,HEART,HP,x0+i*8,24);sprite(g,FOOD,FD,x,24);
+  sprite(g,DROP,w>=i*2+2?FULL:EMPTY,x,14);if(w===i*2+1){g.save();g.beginPath();g.rect(x+4,14,5,9);g.clip();sprite(g,DROP,FULL,x,14);g.restore()}}
+ if(on.chest){// The pocket: a small pouch to the right of the water bar that fills from the bottom.
+  const x=right+2,c=KINDS[kind].pocket,h=Math.floor(pocket)/c*7;g.fillStyle='#17181b';g.fillRect(x,14,8,9);g.fillRect(x+2,13,4,1);g.fillStyle='#3b322c';g.fillRect(x+1,15,6,7);g.fillStyle='#39b9c4';g.fillRect(x+1,22-Math.round(h),6,Math.round(h));if(h>=1){g.fillStyle='#c9f6f0';g.fillRect(x+1,22-Math.round(h),6,1)}}
+ g.fillStyle='#4a3a30';g.fillRect(x0,35,182,3);g.fillStyle='#8fae3c';g.fillRect(x0+1,36,70,1);
+ for(let i=0;i<9;i++){g.fillStyle='#4a3a30';g.fillRect(x0+i*20,40,22,10);g.fillStyle='#8c7a68';g.fillRect(x0+1+i*20,41,20,9);g.fillStyle='#6d5d4e';g.fillRect(x0+2+i*20,42,18,8)}}
+let past=0;
+(function loop(now){const dt=Math.min(.1,(now-past)/1000)*30;past=now;// 30 times faster than the game
+ if(water>0){const lost=Math.min(water,dt/60*+$('doing').value);water-=lost;pocket=Math.min(on.chest?KINDS[kind].pocket:0,pocket+lost*share());if(water<=0)say()}
+ hud();requestAnimationFrame(loop)})(0);
+
+// ---- model, 16 units per block ----
+if(!window.THREE)$('stage').innerHTML='<p class="w">The 3D view needs an internet connection to load.</p>';
+else{const T=THREE,R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));$('stage').append(R.domElement);
+ const S=new T.Scene(),C=new T.PerspectiveCamera(32,1,1,400);S.background=new T.Color('#dcc49a');const sun=new T.DirectionalLight('#fff0d8',.5);sun.position.set(3,5,4);S.add(new T.HemisphereLight('#fff3dd','#9a7a5c',.8),sun);
+ let seed=1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,cache={};
+ function mat(w,h,pal,paint,key){w=Math.max(1,Math.round(w));h=Math.max(1,Math.round(h));const k=[w,h,pal,key].join();if(cache[k])return cache[k];seed=1+[...k].reduce((a,c)=>(a*31+c.charCodeAt())%99991,7);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');for(let y=0;y<h;y++)for(let x=0;x<w;x++){g.fillStyle=paint?.(x,y,w,h)||pal[Math.floor(rnd()*pal.length)];g.fillRect(x,y,1,1)}
+  const t=new T.CanvasTexture(c);t.magFilter=t.minFilter=T.NearestFilter;return cache[k]=new T.MeshLambertMaterial({map:t})}
+ function box(p,w,h,d,x,y,z,pal,o={}){const f=(a,b,n)=>mat(a,b,pal,o[n]||o.all,(o.key||'')+n);const m=new T.Mesh(new T.BoxGeometry(w,h,d),[f(d,h,'l'),f(d,h,'r'),f(w,d,'t'),f(w,d,'u'),f(w,h,'f'),f(w,h,'b')]);m.position.set(x,y,z);p.add(m);return m}
+ const pat=(a,ink)=>(x,y)=>ink[(a[y]||'')[x]];
+ const SKIN=['#b98563','#b27e5c','#c08c69'],SHIRT=['#a9824f','#a07a48','#b28b58'],PANTS=['#6d5238','#654b33','#75593e'];
+ const LOOK={full:{base:['#30343f','#2b2f39','#353a46'],plate:['#4d586b','#475163','#535f73'],dark:['#1a1c22','#1e2027'],metal:['#8292ab','#7a89a1','#8a9bb5'],rib:'#1f222a',edge:'#66758c',seam:'#17191e'},
+  patch:{base:['#6b5740','#62503a','#746047'],plate:['#8a6f4e','#7f6646','#957956'],dark:['#33302c','#3a3632'],metal:['#80756a','#776c62','#897e72'],rib:'#4d3f2f',edge:'#a58a64',seam:'#3d3125'}};
+ const root=new T.Group();S.add(root);box(root,34,2,34,0,-1,0,['#d2a062','#cc995b','#d8a86a']);
+ let body,limbs=[];
+ function build(){if(body)root.remove(body);body=new T.Group();root.add(body);limbs=[];const L=LOOK[kind],full=kind==='full',ribs=(x,y)=>y%2?L.rib:null;
+  const patches=(x,y,w,h)=>!full&&((x*7+y*13)%17===0)?'#4a5560':null,ink={k:L.seam,l:L.edge,m:L.metal[0],w:'#39b9c4',d:L.dark[0]};
+  const hair='#3a2418';box(body,8,8,8,0,28,0,SKIN,{key:'head',f:(x,y)=>y<2||(y===2&&(x===0||x===7))?hair:y===4&&(x===1||x===6)?'#f4efe6':y===4&&(x===2||x===5)?'#4a3322':y===6&&x>2&&x<5?'#8a5a42':null,l:(x,y)=>y<4?hair:null,r:(x,y)=>y<4?hair:null,b:(x,y)=>y<6?hair:null,t:()=>hair});
+  box(body,8,12,4,0,18,0,SHIRT);
+  if(on.hood){// The hood leaves the eyes free. The mask covers nose and mouth, and the tube runs down to the chest.
+   box(body,9.4,2.4,9.4,0,31.6,0,L.base,{key:'top'+kind,all:patches,f:(x,y)=>y===1?L.seam:null});box(body,9.4,7.2,2,0,27.2,-3.8,L.base,{key:'back'+kind,all:patches});
+   for(const s of[-1,1])box(body,1.2,7.2,7.6,s*4.2,27.2,-.8,L.base,{key:'side'+kind,all:(x,y)=>y===4?L.seam:patches(x,y)});
+   box(body,9.2,3.2,1.4,0,25.4,4.1,full?L.plate:L.base,{key:'mask'+kind,f:full?pat(['l..kk..l','.k.kk.k.','..k..k..'],ink):pat(['k......k','.k.kk.k.','k......k'],ink)});
+   box(body,2,1.6,1.2,0,26.9,4.7,L.dark);for(const s of full?[-1,1]:[1])box(body,1.6,1.6,1.2,s*3,25.1,4.9,L.metal,{key:'cap',f:(x,y)=>null});
+   box(body,1,5.4,1,3.4,22.4,3.2,L.dark);box(body,9.2,1.6,9.2,0,23.9,0,L.dark)}
+  if(on.chest){box(body,9,12.4,5,0,18,0,L.base,{key:'rib'+kind,all:ribs});
+   box(body,9.4,6,5.6,0,20.9,0,L.plate,{key:'chest'+kind,f:full?pat(['l..kk..l.','.l.kk.l..','...kk....','k..kk...k','.kk..kk..','kkkkkkkkk'],ink):pat(['.k..k....','..kk...l.','.l..k..kk','k...k.l..','.kk.k....','kkkkkkkkk'],ink),b:full?pat(['k..kkk..k','.l.k.k.l.','.l.k.k.l.','.l.kkk.l.','k.......k','kkkkkkkkk'],ink):null});
+   // The catch pocket, with a window like the dew flask's.
+   box(body,4.4,3.6,1.6,-1.6,15.8,3,L.dark,{key:'pocket'+kind,f:(x,y,w,h)=>x>0&&x<w-1&&y>0&&y<h-1?(y===1?'#c9f6f0':'#39b9c4'):L.metal[1]});
+   box(body,1,4.4,1,3.4,17.9,3.3,L.dark);box(body,2.3,1,1,1.75,16.2,3.3,L.dark);
+   box(body,9.4,1.6,5.4,0,12.6,0,L.dark,{key:'belt',f:(x,y)=>x===4?L.metal[0]:null});
+   if(full)box(body,5,6,1.6,0,20.4,-3.4,L.plate,{key:'pack',b:(x,y,w)=>x===2?L.seam:y%2?L.edge:null});else box(body,3.4,5,2,1.4,20,-3.4,L.metal,{key:'tank',all:(x,y)=>y===2?L.seam:null})}
+  [[-6,24,1],[6,24,-1],[-2,12,-1],[2,12,1]].forEach(([x,y,s],i)=>{const l=new T.Group(),arm=i<2;l.position.set(x,y,0);l.s=s;body.add(l);limbs.push(l);
+   box(l,4,12,4,0,-6,0,arm?SHIRT:PANTS);if(arm)box(l,4.05,3,4.05,0,-10.55,0,SKIN);
+   if(arm&&on.chest){box(l,4.6,12.2,4.6,0,-6,0,L.base,{key:'sleeve'+kind,all:(x,y)=>y>5&&y<8?L.rib:y>8?L.dark[0]:patches(x,y)});if(full||i)box(l,5.2,3.6,5.2,0,-1.4,0,L.plate,{key:'pad'+kind,all:(x,y,w,h)=>y===h-1?L.seam:y===0?L.edge:null});box(l,4.9,1,4.9,0,-8.6,0,L.plate)}
+   if(!arm&&on.legs){box(l,4.6,9,4.6,0,-4.6,0,L.base,{key:'leg'+kind,all:(x,y)=>y%2&&y<4?L.rib:patches(x,y)});if(full||i===2)box(l,3.8,3,1,0,-5.8,2.4,L.plate,{key:'knee'+kind,f:(x,y)=>y===0?L.edge:y===2?L.seam:null});box(l,1,4,3,Math.sign(x)*2.5,-2.8,0,L.plate)}
+   if(!arm&&on.boots){box(l,5,4,5,0,-10.1,0,L.dark);box(l,5.2,1,5.2,0,-8.3,0,L.plate);box(l,5.2,1.2,6,0,-11.5,.4,L.metal,{key:'sole',all:(x,y)=>x%2?L.dark[0]:null})}})}
+ redraw=build;
+ let yaw=.55,pitch=.12,drag;const c=R.domElement;c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};c.onpointerup=c.onpointercancel=()=>drag=null;c.onpointermove=e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.009;pitch=Math.min(1.3,Math.max(.02,pitch+(e.clientY-drag[1])*.007));drag=[e.clientX,e.clientY]};
+ const size=()=>{const b=$('stage').getBoundingClientRect();R.setSize(b.width,b.height,false);C.aspect=b.width/b.height;C.updateProjectionMatrix()};addEventListener('resize',size);size();
+ (function spin(now){limbs.forEach(l=>l.rotation.x=still?0:Math.sin(now/480)*.3*l.s);const d=70;C.position.set(Math.sin(yaw)*Math.cos(pitch)*d,17+Math.sin(pitch)*d,Math.cos(yaw)*Math.cos(pitch)*d);C.lookAt(0,16.5,0);R.render(S,C);requestAnimationFrame(spin)})(0)}
+sync();
+</script></body></html>
