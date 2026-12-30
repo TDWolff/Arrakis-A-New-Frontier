@@ -52,7 +52,7 @@ Stages 1 to 3 are built and pass their game tests; their values still need tunin
    - Creative and spectator players make no noise.
 2. **Hunting.** The worm heads for the last place it heard you, faster than a sprint. If you go quiet or reach rock, it loses you, then dives. It never enters rock.
 3. **Wormsign.** Drawn on the client over the real dunes, without changing blocks.
-4. **Sinkhole.** When it reaches you, real sand blocks are removed to form the funnel. The entity must save which blocks it took and put them back at the end, when it is killed, or after a reload, so no scars are left. Remove and restore them without neighbour updates, or the surrounding sand will fall.
+4. **Sinkhole.** Sketch for critique: `docs/concepts/sinkhole.html`. The warning tremble is only 1 to 4 pixels high; whole blocks move only once the sand starts sinking. When it reaches you, real sand blocks are removed to form the funnel. The entity must save which blocks it took and put them back at the end, when it is killed, or after a reload, so no scars are left. Remove and restore them without neighbour updates, or the surrounding sand will fall.
 5. **Swallow.** Kills anything in the maw with its own damage type. Cancelling the drops of that damage type destroys the items while still respecting `keepInventory`. Creative and spectator players are immune.
 
 ## Open
