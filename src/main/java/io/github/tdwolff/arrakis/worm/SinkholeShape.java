@@ -92,8 +92,8 @@ public record SinkholeShape(double radius, double depth, double mouth, double th
         double bowl = depth * ease(time, trembleEnd(), escape) * Math.pow(1 - distance / radius, 0.75);
         double missing = bowl;
         if (distance < shaftRadius()) {
-            // The bottom falls away from the middle outwards.
-            double open = ease(time - rise * 0.5 * distance / shaftRadius(), escape, escape + rise * 0.5);
+            // Once the rim of the mouth is up, the bottom falls away from the middle outwards.
+            double open = ease(time - rise * 0.25 * distance / shaftRadius(), escape + rise * 0.5, escape + rise);
             missing = Mth.lerp(open, bowl, Math.max(bowl, above + fullDepth()));
         }
         return Math.max(0, (int) Math.round(missing * (1 - ease(time, healAt(), end()))));

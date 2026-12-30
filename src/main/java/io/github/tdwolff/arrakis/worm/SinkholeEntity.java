@@ -273,6 +273,14 @@ public class SinkholeEntity extends Entity {
         return true;
     }
 
+    /** Breaks whatever stands on the sand at one spot. */
+    static void breakBuilds(ServerLevel level, int x, int z) {
+        int top = level.hasChunkAt(new BlockPos(x, 0, z)) ? sandTop(level, x, z) : Integer.MIN_VALUE;
+        if (top != Integer.MIN_VALUE) {
+            clearBuilds(level, new Column(x, z, top, 0, 0));
+        }
+    }
+
     /** Nothing built on the sand is safe. Whatever stands on it breaks and falls in. */
     private static void clearBuilds(ServerLevel level, Column column) {
         var pos = new BlockPos.MutableBlockPos(column.x, column.top + 1, column.z);
@@ -310,8 +318,9 @@ public class SinkholeEntity extends Entity {
 
     private void moveEntities(ServerLevel level, SinkholeShape shape) {
         double lid = getY() - shape.lid();
-        // Prey lies in the throat while the mouth lunges up around it, and only then dies.
-        boolean shutting = time >= shape.closeAt() + shape.close() * 3 / 4 && time <= shape.closedAt();
+        double bottom = getY() - shape.fullDepth();
+        boolean open = time > shape.escape() + shape.rise() / 2 && time <= shape.closedAt();
+        boolean shutting = open && time >= shape.closeAt() + shape.close() * 3 / 4;
         for (Entity entity : level.getEntities(this, reach(shape), SinkholeEntity::canBeTaken)) {
             double distance = entity.position().subtract(position()).horizontalDistance();
             if (distance >= shape.radius()) {
@@ -319,7 +328,9 @@ public class SinkholeEntity extends Entity {
             }
             // The sand carries them down, so the drop itself doesn't hurt.
             entity.resetFallDistance();
-            if (shutting && distance < shape.shaftRadius() && entity.getY() < lid + 1) {
+            // Hitting the bottom of the throat kills at once. The lunge gets anything still clinging on above it.
+            boolean landed = entity.getY() < bottom + 1.5 || entity.onGround() && entity.getY() < lid - shape.throat() * 0.5;
+            if (distance < shape.shaftRadius() && (open && landed || shutting && entity.getY() < lid + 1)) {
                 swallow(level, entity);
             } else if (!(entity instanceof Player)) {
                 pull(entity, shape);
@@ -330,7 +341,7 @@ public class SinkholeEntity extends Entity {
         }
     }
 
-    private static boolean canBeTaken(Entity entity) {
+    static boolean canBeTaken(Entity entity) {
         return entity.isAlive() && !(entity instanceof WormEntity) && !(entity instanceof SinkholeEntity)
                 && !(entity instanceof Player player && (player.isCreative() || player.isSpectator()));
     }

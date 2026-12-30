@@ -9,10 +9,10 @@ import java.util.function.IntFunction;
 
 /** A worm's age decides its size. The older the worm, the rarer it is. */
 public enum WormAge implements StringRepresentable {
-    JUVENILE("juvenile", 7, 0.44, 6, 110),
-    ADULT("adult", 14, 0.42, 3, 200),
+    JUVENILE("juvenile", 7, 0.44, 0.66, 6, 110),
+    ADULT("adult", 14, 0.42, 0.64, 3, 200),
     /** Rare, and only in the deep desert. */
-    GRANDFATHER("grandfather", 50, 0.40, 0.8, 480);
+    GRANDFATHER("grandfather", 50, 0.40, 0.80, 0.8, 480);
 
     public static final IntFunction<WormAge> BY_ID =
             ByIdMap.continuous(WormAge::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
@@ -27,15 +27,18 @@ public enum WormAge implements StringRepresentable {
     public final int width;
     /** Blocks per tick. A sprinting player manages 0.28. */
     public final double speed;
+    /** Blocks per tick while charging with its mouth open. */
+    public final double chargeSpeed;
     /** Sharpest turn, in degrees per tick. */
     public final double turn;
     /** Ticks for the whole body to follow the head underground. */
     public final int diveTicks;
 
-    WormAge(String name, int width, double speed, double turn, int diveTicks) {
+    WormAge(String name, int width, double speed, double chargeSpeed, double turn, int diveTicks) {
         this.name = name;
         this.width = width;
         this.speed = speed;
+        this.chargeSpeed = chargeSpeed;
         this.turn = turn;
         this.diveTicks = diveTicks;
     }

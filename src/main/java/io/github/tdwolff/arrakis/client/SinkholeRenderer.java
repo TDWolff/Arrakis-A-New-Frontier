@@ -119,7 +119,7 @@ final class SinkholeRenderer extends EntityRenderer<SinkholeEntity> {
     }
 
     /** The outside: overlapping rings of plates with pale rims, like those along the back, rounding over into the mouth. */
-    private static void drawLip(float r, PoseStack.Pose pose, VertexConsumer buffer, int light) {
+    static void drawLip(float r, PoseStack.Pose pose, VertexConsumer buffer, int light) {
         band(buffer, pose, r * 1.17F, -r * 0.9F, WormRenderer.HIDE, r * 1.10F, -r * 0.42F, WormRenderer.HIDE, 1, light);
         band(buffer, pose, r * 1.10F, -r * 0.42F, WormRenderer.GAP, r * 1.17F, -r * 0.40F, WormRenderer.RIM, 1, light);
         band(buffer, pose, r * 1.17F, -r * 0.40F, WormRenderer.RIM, r * 1.16F, -r * 0.32F, WormRenderer.HIDE, 1, light);
@@ -131,7 +131,7 @@ final class SinkholeRenderer extends EntityRenderer<SinkholeEntity> {
     }
 
     /** The inside: narrowing rings with staggered rows of teeth, darker the deeper they go. Neighbouring rings grind. */
-    private static void drawThroat(float r, float depth, double time, PoseStack pose, VertexConsumer buffer, int light) {
+    static void drawThroat(float r, float depth, double time, PoseStack pose, VertexConsumer buffer, int light) {
         float top = r * 0.20F;
         float height = (depth + top) / THROAT_RINGS;
         for (int ring = 0; ring < THROAT_RINGS; ring++) {
@@ -168,9 +168,9 @@ final class SinkholeRenderer extends EntityRenderer<SinkholeEntity> {
                 pose.popPose();
             }
         }
-        float floor = r * 0.62F;
-        quad(buffer, pose.last(), -floor, -depth, -floor, -floor, -depth, floor, floor, -depth, floor, floor, -depth, -floor,
-                floor * 2, floor * 2, shade(WormRenderer.GAP, 0.35F), light, 0, 1, 0);
+        // A round, dark end, so that no corner can poke out through the neck.
+        int dark = shade(WormRenderer.GAP, 0.35F);
+        band(buffer, pose.last(), r * 0.6F, -depth, dark, 0, -depth, dark, -1, light);
     }
 
     /** One course of a round wall. Facing is 1 for the outside and -1 for the inside. */

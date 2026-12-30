@@ -13,6 +13,7 @@ public final class ArrakisConfig {
     public static final ModConfigSpec.DoubleValue FADE_OFF_SAND;
 
     public static final ModConfigSpec.IntValue DEEP_DESERT_DISTANCE;
+    public static final ModConfigSpec.DoubleValue FROM_BELOW_CHANCE;
 
     static {
         var builder = new ModConfigSpec.Builder();
@@ -26,6 +27,8 @@ public final class ArrakisConfig {
         builder.push("worms");
         DEEP_DESERT_DISTANCE = builder.comment("Blocks from the world spawn before the grandfather worm can come")
                 .defineInRange("deepDesertDistance", 2000, 0, 30_000_000);
+        FROM_BELOW_CHANCE = builder.comment("How often a worm opens a sinkhole beneath its prey instead of charging it, from 0 to 1")
+                .defineInRange("fromBelowChance", 0.15, 0, 1);
         builder.pop();
         SPEC = builder.build();
     }

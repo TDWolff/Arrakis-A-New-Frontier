@@ -1,5 +1,6 @@
 package io.github.tdwolff.arrakis.worm;
 
+import io.github.tdwolff.arrakis.ArrakisConfig;
 import io.github.tdwolff.arrakis.registry.ArrakisAttachments;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
@@ -11,12 +12,14 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -30,7 +33,18 @@ public class WormEntity extends Entity {
     private static final EntityDataAccessor<Integer> AGE = SynchedEntityData.defineId(WormEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DIVING = SynchedEntityData.defineId(WormEntity.class, EntityDataSerializers.BOOLEAN);
 
+    private static final EntityDataAccessor<Boolean> CHARGING = SynchedEntityData.defineId(WormEntity.class, EntityDataSerializers.BOOLEAN);
+
     private static final int RISE_TICKS = 40;
+    /** Ticks for the head to rear up and the mouth to open, and to shut again. */
+    private static final int OPEN_TICKS = 12;
+    private static final int SHUT_TICKS = 15;
+    /** A charge covers this many widths, enough to run down a sprinting player. Then the worm gives up and dives. */
+    private static final double CHARGE_LENGTH = 3.5;
+    /** After a catch it carries on this far before going under. */
+    private static final double FOLLOW_THROUGH = 0.8;
+    /** Half the width of the open mouth, in widths. */
+    private static final double MOUTH = 0.42;
     private static final int GIVE_UP_TICKS = 20 * 120;
     private static final double[] STEERING = {0, 15, -15, 30, -30, 50, -50, 75, -75, 100, -100};
 
@@ -45,17 +59,22 @@ public class WormEntity extends Entity {
     /** How far a diving worm travels, enough to bring the tail under too. */
     private static final double DIVE_LENGTH = BODY_LENGTH + NOSE + 1.5;
 
-    /** How close the worm comes before it goes under to feed, in widths. Outside the rim of the sinkhole. */
+    /** How close the worm comes before it strikes, in widths. Outside the rim of a sinkhole. */
     public static final double STRIKE = 1.6;
 
     private Player target;
     private Vec3 heardAt;
     private int divingFor;
+    private Boolean fromBelow;
+    private float chargeYaw;
+    private double charged;
 
     /** Client only: where the worm has been, newest first. The body lies along it. */
     public final Deque<Vec3> path = new ArrayDeque<>();
     private float strength;
     private float lastStrength;
+    private float opening;
+    private float lastOpening;
     /** Client only: how much open sand there is ahead of a diving worm, in widths. */
     private double sandAhead;
     /** Client only: where the worm came up, and how far it has moved since, in widths. */
@@ -75,6 +94,7 @@ public class WormEntity extends Entity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(AGE, WormAge.JUVENILE.ordinal());
         builder.define(DIVING, false);
+        builder.define(CHARGING, false);
     }
 
     public WormAge age() {
@@ -87,6 +107,20 @@ public class WormEntity extends Entity {
 
     public boolean isDiving() {
         return entityData.get(DIVING);
+    }
+
+    public boolean isCharging() {
+        return entityData.get(CHARGING);
+    }
+
+    /** How far the head is reared up with its mouth open, from 0 to 1. */
+    public float opening(float partialTick) {
+        return Mth.lerp(partialTick, lastOpening, opening);
+    }
+
+    /** Settles how this worm will strike. Left alone, it charges most of the time and rarely comes from below. */
+    public void strikeFromBelow(boolean below) {
+        fromBelow = below;
     }
 
     /** How far the wave has risen, from 0 to 1. */
@@ -153,6 +187,8 @@ public class WormEntity extends Entity {
             if (++divingFor > age().diveTicks) {
                 discard();
             }
+        } else if (isCharging()) {
+            chargeTick((ServerLevel) level());
         } else {
             huntTick();
         }
@@ -176,14 +212,10 @@ public class WormEntity extends Entity {
         WormAge age = age();
         Vec3 way = heardAt.subtract(position());
         if (way.horizontalDistance() < age.width * STRIKE) {
-            // It goes under just short of its prey and comes up beneath them, mouth first.
-            if (level() instanceof ServerLevel level) {
-                SinkholeEntity.open(level, heardAt, age);
-            }
             if (target != null) {
                 target.getData(ArrakisAttachments.WORM_NOISE).silence();
             }
-            dive();
+            strike((ServerLevel) level(), way);
             return;
         }
 
@@ -201,6 +233,58 @@ public class WormEntity extends Entity {
             return;
         }
         setPos(next.x, WormTerrain.height(level(), next.x, next.z), next.z);
+    }
+
+    /** Usually charges with its mouth open. Now and then it goes under instead and opens the sand beneath its prey. */
+    private void strike(ServerLevel level, Vec3 way) {
+        boolean below = fromBelow != null ? fromBelow : random.nextDouble() < ArrakisConfig.FROM_BELOW_CHANCE.get();
+        if (below && SinkholeEntity.open(level, heardAt, age()) != null) {
+            dive();
+            return;
+        }
+        // It aims once. Prey that runs to the side can still get out of the way.
+        chargeYaw = (float) (Mth.atan2(-way.x, way.z) * Mth.RAD_TO_DEG);
+        entityData.set(CHARGING, true);
+        float pitch = age() == WormAge.GRANDFATHER ? 0.8F : age() == WormAge.ADULT ? 1.25F : 1.5F;
+        level.playSound(null, getX(), getY(), getZ(), ArrakisEntities.WORM_SINKHOLE.get(), SoundSource.HOSTILE,
+                Math.max(3, age().width / 5F), pitch);
+    }
+
+    private void chargeTick(ServerLevel level) {
+        WormAge age = age();
+        setYRot(Mth.approachDegrees(getYRot(), chargeYaw, (float) age.turn * 2));
+        Vec3 ahead = direction(getYRot());
+        Vec3 next = position().add(ahead.scale(age.chargeSpeed));
+        charged += age.chargeSpeed / age.width;
+        if (charged > CHARGE_LENGTH || !WormTerrain.isOpenSand(level, next, ahead, age)) {
+            dive();
+            return;
+        }
+        setPos(next.x, WormTerrain.height(level, next.x, next.z), next.z);
+        eatAhead(level, age, ahead);
+    }
+
+    /** Swallows whatever is inside the open mouth, and breaks builds that it runs into. */
+    private void eatAhead(ServerLevel level, WormAge age, Vec3 ahead) {
+        double width = age.width;
+        Vec3 side = new Vec3(-ahead.z, 0, ahead.x);
+        if (level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+            for (double across = -MOUTH * width; across <= MOUTH * width; across++) {
+                Vec3 at = position().add(ahead.scale(NOSE * width)).add(side.scale(across));
+                SinkholeEntity.breakBuilds(level, Mth.floor(at.x), Mth.floor(at.z));
+            }
+        }
+        for (Entity entity : level.getEntities(this, getBoundingBox().inflate(width), SinkholeEntity::canBeTaken)) {
+            Vec3 way = entity.position().subtract(position());
+            double forward = way.dot(ahead);
+            if (forward > -0.5 * width && forward < 0.35 * width && Math.abs(way.dot(side)) < MOUTH * width
+                    && way.y > -0.35 * width && way.y < 0.6 * width) {
+                SinkholeEntity.swallow(level, entity);
+                if (entity instanceof Player) {
+                    charged = Math.max(charged, CHARGE_LENGTH - FOLLOW_THROUGH);
+                }
+            }
+        }
     }
 
     private boolean isSandAlong(double heading, double distance) {
@@ -231,6 +315,8 @@ public class WormEntity extends Entity {
         }
         lastStrength = strength;
         double width = age().width;
+        lastOpening = opening;
+        opening = Mth.clamp(opening + (isCharging() && !isDiving() ? 1F / OPEN_TICKS : -1F / SHUT_TICKS), 0, 1);
         if (isDiving()) {
             lastSurfaced = surfaced;
             if (divingFor++ == 0) {
@@ -278,7 +364,7 @@ public class WormEntity extends Entity {
         var sand = new BlockParticleOption(ParticleTypes.BLOCK, ArrakisBlocks.DUNE_SAND.get().defaultBlockState());
         Vec3 ahead = direction(getYRot());
         Vec3 side = new Vec3(-ahead.z, 0, ahead.x);
-        int count = Mth.ceil(strength * (2 + width * 0.35));
+        int count = Mth.ceil(strength * (2 + width * 0.35) * (1 + opening));
         if (surfacedAt != null && surfaced + diveTravel(0) < BODY_LENGTH) {
             // Sand keeps boiling where the rest of the body is still sliding out.
             for (int i = 0; i < Mth.ceil(count * 0.5); i++) {

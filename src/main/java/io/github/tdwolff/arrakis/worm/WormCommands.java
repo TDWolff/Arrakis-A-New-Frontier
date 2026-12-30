@@ -14,7 +14,9 @@ public final class WormCommands {
     public static void onRegister(RegisterCommandsEvent event) {
         var worm = Commands.literal("worm");
         for (WormAge age : WormAge.values()) {
-            worm.then(Commands.literal(age.getSerializedName()).executes(context -> summon(context.getSource(), age)));
+            worm.then(Commands.literal(age.getSerializedName()).executes(context -> summon(context.getSource(), age, null))
+                    .then(Commands.literal("ahead").executes(context -> summon(context.getSource(), age, false)))
+                    .then(Commands.literal("below").executes(context -> summon(context.getSource(), age, true))));
         }
         event.getDispatcher().register(Commands.literal("arrakis")
                 .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -29,7 +31,7 @@ public final class WormCommands {
     }
 
     /** Sends a worm to where the operator is standing, even in creative mode. */
-    private static int summon(CommandSourceStack source, WormAge age) throws CommandSyntaxException {
+    private static int summon(CommandSourceStack source, WormAge age, Boolean fromBelow) throws CommandSyntaxException {
         var player = source.getPlayerOrException();
         WormEntity worm = WormSpawner.summon(player.serverLevel(), player, age);
         if (worm == null) {
@@ -37,6 +39,9 @@ public final class WormCommands {
             return 0;
         }
         worm.stopListening();
+        if (fromBelow != null) {
+            worm.strikeFromBelow(fromBelow);
+        }
         source.sendSuccess(() -> Component.translatable("commands.arrakis.worm.coming"), true);
         return 1;
     }

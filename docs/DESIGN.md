@@ -41,7 +41,9 @@ A worm moves like a submarine or a breaching whale, never like a snake.
 
 **Diving.** The worm never stops and sinks flat. The head goes under first and the body keeps driving forward, following it down through the same spot until the tail is gone. The wave rolls on a little way ahead and settles.
 
-**Stopping to feed.** The loosened sand settles at once into a turning sinkhole that pulls in anything on the surface. When the worm is feeding, the ground first trembles by a few pixels, then everything sinks slowly together. Only at the end does the round mouth rise beneath the prey, lunge up around it and drag it down. Afterwards the sand fills back in.
+**Charging.** This is how a worm usually feeds. Close to its prey it rears its head out of the sand, opens its mouth to full width and charges in a straight line, faster than before. It aims once, so running sideways can save you and running straight away cannot. If it misses, or reaches rock, it dives.
+
+**Feeding from below.** Only now and then (15% by default). The loosened sand settles at once into a turning sinkhole that pulls in anything on the surface. When the worm is feeding, the ground first trembles by a few pixels, then everything sinks slowly together. Only at the end does the round mouth rise beneath the prey, lunge up around it and drag it down. Afterwards the sand fills back in.
 
 The wave, dust and sinkhole are visual unless a rule says otherwise, so that a passing worm does not permanently rewrite the terrain.
 
@@ -54,7 +56,7 @@ All five stages are built and pass their game tests; their values still need tun
    - Steps carry through up to 8 blocks of floor to the sand below. Two layers of rock (`arrakis:worm_proof`) or an air gap stop them.
    - Dimensions with worms are listed in the `arrakis:worm_territory` tag.
    - Creative and spectator players make no noise.
-2. **Hunting.** The worm heads for the last place it heard you, faster than a sprint. If you go quiet or reach rock, it loses you, then dives. It never enters rock.
+2. **Hunting.** Within 1.6 widths of the noise it strikes: usually a charge, rarely a sinkhole. The worm heads for the last place it heard you, faster than a sprint. If you go quiet or reach rock, it loses you, then dives. It never enters rock.
 3. **Wormsign.** Drawn on the client over the real dunes, without changing blocks.
 4. **Sinkhole.** Pacing sketch: `docs/concepts/sinkhole.html` (its hinged mouth was dropped). The warning tremble is only 1 to 4 pixels high; whole blocks move only once the sand starts sinking. When it reaches you, real sand blocks are removed to form the funnel. The entity must save which blocks it took and put them back at the end, when it is killed, or after a reload, so no scars are left. Remove and restore them without neighbour updates, or the surrounding sand will fall.
    - The hole takes sand, and the stone deep below it. Rock near the surface (under less than 6 blocks of sand) is left alone, and no hole opens where a mouth would not fit.

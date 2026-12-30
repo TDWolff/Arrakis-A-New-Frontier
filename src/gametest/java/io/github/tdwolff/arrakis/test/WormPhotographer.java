@@ -43,6 +43,8 @@ public final class WormPhotographer {
     private static final boolean SPEED = MODE.equals("speed");
     /** Drops a survival player with diamonds into an adult's sinkhole and reports what is left of them. */
     private static final boolean SWALLOW = MODE.equals("swallow");
+    /** Photographs an adult charging a cow from the side, then charges a survival player and reports what is left. */
+    private static final boolean CHARGE = MODE.equals("charge");
     private static final int[] DIVE_SHOTS = {25, 80, 130, 175};
     /** Speed only means something once the new world has finished generating around the player. */
     private static final int SETTLE = SPEED ? 800 : 200;
@@ -53,6 +55,7 @@ public final class WormPhotographer {
     private static boolean creating;
     private static int ticks;
     private static Vec3 scene;
+    private static int chargeTicks;
     private static volatile long worstTick;
     private static long tickStart;
 
@@ -84,8 +87,12 @@ public final class WormPhotographer {
             return;
         }
         int step = ticks - SETTLE;
-        if (!SINKHOLE && !SWALLOW && step / PER_AGE >= (DIVE ? 1 : WormAge.values().length)) {
+        if (!SINKHOLE && !SWALLOW && !CHARGE && step / PER_AGE >= (DIVE ? 1 : WormAge.values().length)) {
             minecraft.stop();
+            return;
+        }
+        if (CHARGE) {
+            photographCharge(minecraft, step);
             return;
         }
         if (SWALLOW) {
@@ -149,6 +156,74 @@ public final class WormPhotographer {
         }
     }
 
+    private static void photographCharge(Minecraft minecraft, int step) {
+        var server = minecraft.getSingleplayerServer();
+        int secondScene = CAMERA_SETTLE + 200;
+        boolean onPlayer = step >= secondScene;
+        int time = onPlayer ? step - secondScene : step - CAMERA_SETTLE;
+        if (step == 0) {
+            server.execute(() -> {
+                var player = server.getPlayerList().getPlayers().getFirst();
+                player.getAbilities().flying = true;
+                player.teleportTo(scene.x + 6, WormTerrain.height(server.overworld(), scene.x, scene.z) + 11, scene.z + 26);
+            });
+        }
+        if (time == 0) {
+            server.execute(() -> {
+                ServerLevel level = server.overworld();
+                var player = server.getPlayerList().getPlayers().getFirst();
+                level.getEntities(ArrakisEntities.WORM.get(), worm -> true).forEach(WormEntity::discard);
+                Vec3 prey = new Vec3(scene.x, WormTerrain.height(level, scene.x, scene.z), scene.z);
+                if (onPlayer) {
+                    player.setGameMode(GameType.SURVIVAL);
+                    player.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 12));
+                    player.teleportTo(prey.x, prey.y, prey.z);
+                } else {
+                    EntityType.COW.spawn(level, net.minecraft.core.BlockPos.containing(prey), MobSpawnType.COMMAND).setNoAi(true);
+                }
+                WormEntity worm = new WormEntity(ArrakisEntities.WORM.get(), level);
+                worm.setAge(WormAge.ADULT);
+                double x = scene.x - 50;
+                worm.setPos(x, WormTerrain.height(level, x, scene.z), scene.z);
+                worm.strikeFromBelow(false);
+                worm.headFor(prey);
+                level.addFreshEntity(worm);
+            });
+        }
+        WormEntity worm = null;
+        for (var entity : minecraft.level.entitiesForRendering()) {
+            if (entity instanceof WormEntity found) {
+                worm = found;
+            }
+        }
+        if (worm == null) {
+            if (onPlayer && time > 40) {
+                minecraft.stop();
+            }
+            return;
+        }
+        if (!onPlayer) {
+            minecraft.player.setDeltaMovement(Vec3.ZERO);
+        }
+        minecraft.player.lookAt(EntityAnchorArgument.Anchor.EYES, worm.position().add(onPlayer ? 0 : -4, 4, 0));
+        chargeTicks = worm.isCharging() ? chargeTicks + 1 : 0;
+        for (int shot : onPlayer ? new int[] {20, 27} : new int[] {8, 22, 34, 50}) {
+            if (chargeTicks == shot && !worm.isDiving()) {
+                Screenshot.grab(minecraft.gameDirectory, (onPlayer ? "charge_player_" : "charge_") + shot + ".png",
+                        minecraft.getMainRenderTarget(), message -> {});
+            }
+        }
+        if (onPlayer && time % 5 == 0) {
+            double gap = scene.x - worm.getX();
+            boolean charging = worm.isCharging();
+            server.execute(() -> {
+                var player = server.getPlayerList().getPlayers().getFirst();
+                Arrakis.LOGGER.info("CHARGE at {}: worm {} blocks away, charging {}, health {}, diamonds {}", time, (int) gap, charging,
+                        player.getHealth(), player.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND));
+            });
+        }
+    }
+
     private static void swallowPlayer(Minecraft minecraft, int step) {
         var server = minecraft.getSingleplayerServer();
         SinkholeShape shape = SinkholeShape.of(WormAge.ADULT);
@@ -173,7 +248,7 @@ public final class WormPhotographer {
             Screenshot.grab(minecraft.gameDirectory, time < shape.closeAt() ? "swallowed_open.png" : "swallowed_shut.png",
                     minecraft.getMainRenderTarget(), message -> {});
         }
-        if (time >= 0 && time % 10 == 0 && time <= shape.end()) {
+        if (time >= 0 && time % (time > shape.escape() && time < shape.closeAt() ? 2 : 10) == 0 && time <= shape.end()) {
             server.execute(() -> {
                 var player = server.getPlayerList().getPlayers().getFirst();
                 int items = server.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(40)).size();

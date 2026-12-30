@@ -11,7 +11,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -26,9 +28,8 @@ public final class WormHuntTests {
     public static void wormReachesNoise(GameTestHelper helper) {
         WormEntity worm = wormOn(helper, LENGTH);
         Vec3 goal = helper.absoluteVec(new Vec3(35, 2, 8));
-        travel(worm, goal);
-        double left = worm.position().subtract(goal).horizontalDistance();
-        helper.assertTrue(left < WormAge.JUVENILE.width * WormEntity.STRIKE, "the worm stopped " + left + " blocks away");
+        double furthest = travel(worm, goal);
+        helper.assertTrue(furthest > goal.x - 1, "the worm stopped " + (goal.x - furthest) + " blocks short");
         helper.succeed();
     }
 
@@ -40,6 +41,32 @@ public final class WormHuntTests {
         helper.assertTrue(worm.isDiving(), "the worm did not give up");
         helper.assertTrue(front > rock - 20, "the worm never set off");
         helper.assertTrue(front < rock, "the worm entered rock");
+        helper.succeed();
+    }
+
+    @GameTest(template = "field", skyAccess = true)
+    public static void chargingWormEatsWhatIsAhead(GameTestHelper helper) {
+        WormEntity worm = wormOn(helper, LENGTH);
+        var prey = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(28, 2, 8));
+        var bystander = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(28, 2, 14));
+        worm.strikeFromBelow(false);
+        travel(worm, helper.absoluteVec(new Vec3(28, 2, 8)));
+        helper.assertTrue(worm.isCharging(), "the worm never charged");
+        helper.assertTrue(!prey.isAlive(), "the worm missed what was ahead of it");
+        helper.assertTrue(bystander.isAlive(), "the worm ate something beside it");
+        helper.succeed();
+    }
+
+    @GameTest(template = "field", skyAccess = true)
+    public static void chargeBreaksBuilds(GameTestHelper helper) {
+        WormEntity worm = wormOn(helper, LENGTH);
+        helper.setBlock(new BlockPos(24, 2, 8), Blocks.OAK_PLANKS);
+        helper.setBlock(new BlockPos(24, 3, 8), Blocks.GLASS);
+        worm.strikeFromBelow(false);
+        travel(worm, helper.absoluteVec(new Vec3(28, 2, 8)));
+        helper.assertBlockPresent(Blocks.AIR, new BlockPos(24, 2, 8));
+        helper.assertBlockPresent(Blocks.AIR, new BlockPos(24, 3, 8));
+        helper.assertBlockPresent(ArrakisBlocks.DUNE_SAND.get(), new BlockPos(24, 1, 8));
         helper.succeed();
     }
 

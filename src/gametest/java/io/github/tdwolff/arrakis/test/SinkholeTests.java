@@ -105,6 +105,7 @@ public final class SinkholeTests {
         WormEntity worm = new WormEntity(ArrakisEntities.WORM.get(), helper.getLevel());
         worm.setAge(WormAge.JUVENILE);
         worm.setPos(helper.absoluteVec(new Vec3(1, SURFACE + 1, 8.5)));
+        worm.strikeFromBelow(true);
         worm.headFor(helper.absoluteVec(new Vec3(8.5, SURFACE + 1, 8.5)));
         worm.tick();
         var holes = helper.getLevel().getEntitiesOfClass(SinkholeEntity.class, new AABB(helper.absolutePos(CENTRE)).inflate(4));

@@ -7,13 +7,14 @@ Each version's section is also published as the description of its GitHub releas
 ## [Unreleased]
 
 ### Added
-- **Worms can now eat you.** When one reaches you, the sand trembles, then sinks into a wide bowl that drags you in. A huge round mouth rises beneath you, lunges up around you and drags you down. You have about 4 seconds to get out from under a juvenile, 5 for an adult and 8 for the grandfather.
+- **Worms can now eat you.** Close to you, a worm rears up out of the sand, opens its huge round mouth and charges. It aims once, so dodge to the side or reach rock. You can't outrun it in a straight line.
+- **Now and then one comes from below instead.** The sand trembles, then sinks into a wide bowl that drags you in, and the mouth rises beneath you. You have about 4 seconds to get out from under a juvenile, 5 for an adult and 8 for the grandfather.
 - Being swallowed destroys everything you carry: items, armour and experience. The `keepInventory` rule is respected, and creative and spectator players are safe.
-- Mobs and dropped items are swallowed too. Anything built on the sand above a feeding worm breaks and falls in, unless the `mobGriefing` rule is off.
+- Mobs and dropped items are swallowed too. Anything built on the sand in a feeding worm's way breaks, unless the `mobGriefing` rule is off.
 - The sand always fills back in afterwards, even if the game closes halfway through.
 
 ### Changed
-- Worms now go under a little before they reach you, and come up beneath you.
+- `/arrakis worm adult ahead` or `below` picks how the worm will attack. The server config sets how often they come from below.
 
 ## [0.0.1] - 2026-12-29
 
