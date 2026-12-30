@@ -448,7 +448,8 @@ public class SinkholeEntity extends Entity {
             level().addParticle(sand, true, x, y, z, (-Math.cos(angle) - Math.sin(angle)) * speed, rising ? 0.14 : 0.08,
                     (-Math.sin(angle) + Math.cos(angle)) * speed);
             if (i % 3 == 0 && time >= shape.trembleEnd()) {
-                level().addParticle(ArrakisEntities.SAND_HAZE.get(), true, x, y + 0.3, z, 0.8 + shape.radius() * 0.08, 0, 0);
+                level().addParticle(new SandHazeOptions((float) (1.5 + shape.radius() * 0.18), 30 + random.nextInt(35)), true,
+                        x, y + 0.3, z, -Math.cos(angle) * 0.02, 0.03, -Math.sin(angle) * 0.02);
             }
         }
     }

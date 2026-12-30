@@ -2,11 +2,7 @@ package io.github.tdwolff.arrakis.worm;
 
 import io.github.tdwolff.arrakis.ArrakisConfig;
 import io.github.tdwolff.arrakis.registry.ArrakisAttachments;
-import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -23,10 +19,10 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.List;
 
 /** A worm travelling under the sand towards the last place it heard someone. Nothing can hurt it. */
 public class WormEntity extends Entity {
@@ -48,11 +44,8 @@ public class WormEntity extends Entity {
     private static final int GIVE_UP_TICKS = 20 * 120;
     private static final double[] STEERING = {0, 15, -15, 30, -30, 50, -50, 75, -75, 100, -100};
 
-    private static final DustParticleOptions DUST = new DustParticleOptions(new Vector3f(0.86F, 0.68F, 0.42F), 4);
-
     /** Lengths are in worm widths. Points along the path are this far apart. */
     private static final double PATH_STEP = 0.1;
-    public static final double WAKE_LENGTH = 2.8;
     public static final double BODY_LENGTH = 8;
     /** How far the nose reaches ahead of the worm's position. A diving worm goes under here. */
     public static final double NOSE = 0.45;
@@ -77,8 +70,6 @@ public class WormEntity extends Entity {
     private float lastStrength;
     private float opening;
     private float lastOpening;
-    /** Client only: how much open sand there is ahead of a diving worm, in widths. */
-    private double sandAhead;
     /** Client only: where the worm came up, and how far it has moved since, in widths. */
     private Vec3 surfacedAt;
     private double surfaced;
@@ -125,7 +116,7 @@ public class WormEntity extends Entity {
         fromBelow = below && age().comesFromBelow;
     }
 
-    /** How far the wave has risen, from 0 to 1. */
+    /** How much dust the worm throws up as it surfaces, from 0 to 1. */
     public float strength(float partialTick) {
         return Mth.lerp(partialTick, lastStrength, strength);
     }
@@ -153,11 +144,6 @@ public class WormEntity extends Entity {
     /** How far the worm has moved since its nose broke the surface, in widths. The body slides out at that spot. */
     public double surfaceTravel(float partialTick) {
         return Mth.lerp(partialTick, lastSurfaced, surfaced);
-    }
-
-    /** How far the wave of a diving worm rolls on before it runs out of sand, in widths. */
-    public double sandAhead() {
-        return sandAhead;
     }
 
     public void hunt(Player player) {
@@ -356,9 +342,7 @@ public class WormEntity extends Entity {
         opening = Mth.clamp(opening + (isCharging() && !isDiving() ? 1F / OPEN_TICKS : -1F / SHUT_TICKS), 0, 1);
         if (isDiving()) {
             lastSurfaced = surfaced;
-            if (divingFor++ == 0) {
-                sandAhead = measureSandAhead(width);
-            }
+            divingFor++;
             if (isGoingUnder()) {
                 spray(width);
             }
@@ -387,47 +371,22 @@ public class WormEntity extends Entity {
         }
     }
 
-    private double measureSandAhead(double width) {
-        Vec3 ahead = direction(getYRot());
-        double distance = 0;
-        while (distance < 2 && WormTerrain.isOpenSand(level(), position().add(ahead.scale((distance + 0.9) * width)), ahead, age())) {
-            distance += 0.25;
-        }
-        return distance;
-    }
-
-    /** Sand boiling over the crest, and dust that hangs along both arms of the wake. */
+    /** Dust all around the moving body. See {@link WormDust}. */
     private void spray(double width) {
-        var sand = new BlockParticleOption(ParticleTypes.BLOCK, ArrakisBlocks.DUNE_SAND.get().defaultBlockState());
+        var dust = new WormDust(level(), random, age(), strength);
         Vec3 ahead = direction(getYRot());
-        Vec3 side = new Vec3(-ahead.z, 0, ahead.x);
-        int count = Mth.ceil(strength * (2 + width * 0.35) * (1 + opening));
-        if (surfacedAt != null && surfaced + diveTravel(0) < BODY_LENGTH) {
-            // Sand keeps boiling where the rest of the body is still sliding out.
-            for (int i = 0; i < Mth.ceil(count * 0.5); i++) {
-                double x = surfacedAt.x + random.nextGaussian() * width * 0.3;
-                double z = surfacedAt.z + random.nextGaussian() * width * 0.3;
-                double y = WormTerrain.height(level(), x, z) + 0.2;
-                level().addParticle(sand, true, x, y, z, random.nextGaussian() * 0.1, 0.15 + width * 0.01, random.nextGaussian() * 0.1);
-                level().addParticle(ArrakisEntities.SAND_HAZE.get(), true, x, y, z, 0.6 + width * 0.09, 0, 0);
-            }
+        double travel = diveTravel(0);
+        // The body shows from where it slides out of the sand to where it goes under again.
+        double exit = Math.min(surfaced - NOSE, BODY_LENGTH - travel);
+        dust.alongBody(position(), ahead, List.copyOf(path), travel - BODY_LENGTH, exit, opening, tickCount);
+        if (opening > 0) {
+            dust.aroundMouth(position(), ahead, opening);
         }
-        // A diving worm throws up sand where its body goes under.
-        Vec3 centre = isDiving() ? position().add(ahead.scale(width * 0.6)) : position();
-        for (int i = 0; i < count; i++) {
-            double across = random.nextGaussian() * width * 0.25;
-            Vec3 at = centre.add(side.scale(across)).add(ahead.scale(width * (0.4 - random.nextDouble() * 0.8)));
-            double y = WormTerrain.height(level(), at.x, at.z) + width * 0.22 * strength;
-            level().addParticle(sand, true, at.x, y, at.z, random.nextGaussian() * 0.1, 0.15 + width * 0.01, random.nextGaussian() * 0.1);
+        if (isDiving()) {
+            dust.atHole(position().add(ahead.scale(NOSE * width)));
         }
-        for (int i = 0; i < Mth.ceil(count * 0.5); i++) {
-            double back = random.nextDouble() * (isDiving() ? 0.5 : 1.6);
-            double across = (random.nextBoolean() ? 1 : -1) * width * (0.35 + back * 0.45);
-            Vec3 at = centre.add(ahead.scale(-back * width)).add(side.scale(across));
-            double y = WormTerrain.height(level(), at.x, at.z) + random.nextDouble() * width * 0.25;
-            level().addParticle(DUST, true, at.x, y, at.z, 0, 0.02, 0);
-            // The haze reads its size from the first speed value.
-            level().addParticle(ArrakisEntities.SAND_HAZE.get(), true, at.x, y, at.z, 0.6 + width * 0.09, 0, 0);
+        if (surfacedAt != null && surfaced + travel < BODY_LENGTH) {
+            dust.atHole(surfacedAt);
         }
     }
 

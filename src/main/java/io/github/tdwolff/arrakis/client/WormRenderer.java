@@ -22,20 +22,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Draws a travelling worm as a V-shaped wave of sand laid over the real dunes. No blocks change.
- * Distances along and across the wave are measured in worm widths.
+ * Draws a travelling worm riding through the real dunes. No blocks change, and the dust around it comes from particles.
+ * Distances along and across the body are measured in worm widths.
  */
 final class WormRenderer extends EntityRenderer<WormEntity> {
-    private static final ResourceLocation SAND = Arrakis.id("textures/block/dune_sand.png");
     private static final ResourceLocation PLATES = Arrakis.id("textures/block/dark_desert_rock.png");
 
-    private static final int COLUMNS = 40;
-    /** How far the bow wave reaches ahead of the worm. */
-    private static final double BOW = 0.9;
-    private static final double BOW_STEP = 0.1;
-    /** The outer edge of the wave sits this far under the ground, so it blends into the dune. */
-    private static final double SUNK = 0.4;
-    private static final double STEP = 0.7;
+    /** How far to look ahead for ground, enough to bend a diving head all the way under. */
+    private static final double AHEAD = 2;
+    private static final double AHEAD_STEP = 0.1;
 
     private static final double NOSE = WormEntity.NOSE;
     /** The length of one ring. */
@@ -62,26 +57,18 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
 
     @Override
     public ResourceLocation getTextureLocation(WormEntity worm) {
-        return SAND;
+        return PLATES;
     }
 
-    /** One line of points across the wave. */
+    /** One place along the path, with the direction across it. */
     private record Row(Vec3 centre, Vec3 side, double along) {
         Vec3 at(double across, double width) {
             return centre.add(side.scale(across * width));
-        }
-
-        double halfWidth() {
-            return 0.85 + 0.5 * Mth.clamp(along, 0, WormEntity.WAKE_LENGTH);
         }
     }
 
     @Override
     public void render(WormEntity worm, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
-        float strength = worm.strength(partialTick);
-        if (strength <= 0) {
-            return;
-        }
         double width = worm.age().width;
         double time = worm.tickCount + partialTick;
         Vec3 origin = worm.getPosition(partialTick);
@@ -89,19 +76,17 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
         float opening = (float) smooth(worm.opening(partialTick));
         double exit = worm.surfaceTravel(partialTick) - NOSE;
         List<Row> rows = rows(worm, origin, partialTick, width);
-        drawSand(worm, rows, origin, width, strength, travel, exit, opening, time, pose.last(), buffers);
         drawBody(worm.level(), rows, origin, width, travel, exit, opening, time, pose, buffers);
         super.render(worm, yaw, partialTick, pose, buffers, light);
     }
 
-    /** Lines across the wave from the bow back along the path the worm took. */
+    /** Places from ahead of the worm back along the path it took. */
     private static List<Row> rows(WormEntity worm, Vec3 origin, float partialTick, double width) {
         double yaw = Mth.rotLerp(partialTick, worm.yRotO, worm.getYRot()) * Mth.DEG_TO_RAD;
         Vec3 ahead = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
         List<Row> rows = new ArrayList<>();
-        double reach = BOW + (worm.isDiving() ? worm.sandAhead() + 0.5 : 0);
-        for (int i = (int) Math.round(reach / BOW_STEP); i >= 0; i--) {
-            rows.add(new Row(origin.add(ahead.scale(i * BOW_STEP * width)), sideOf(ahead), -i * BOW_STEP));
+        for (int i = (int) Math.round(AHEAD / AHEAD_STEP); i >= 0; i--) {
+            rows.add(new Row(origin.add(ahead.scale(i * AHEAD_STEP * width)), sideOf(ahead), -i * AHEAD_STEP));
         }
         Vec3 last = origin;
         double along = 0;
@@ -123,87 +108,9 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
         return new Vec3(-direction.z, 0, direction.x);
     }
 
-    /** Height of the wave in worm widths. */
-    private static double wave(double along, double across, double time, float opening) {
-        double fade = Mth.clamp(1 - along / WormEntity.WAKE_LENGTH, 0, 1);
-        // The bow wave is pushed up ahead of the nose, and the back follows it out of the sand.
-        // An open mouth scoops that wave up instead of pushing it.
-        double crest = 0.24 * (1 - 0.85 * opening) * Math.exp(-Mth.square((along + 0.4) / 0.35) - Mth.square(across / 0.42));
-        double arm = 0.36 + 0.5 * along;
-        double arms = along < -0.4 ? 0 : 0.17 * fade * Math.min(1, (along + 0.4) / 0.5)
-                * Math.exp(-Mth.square((Math.abs(across) - arm) / 0.15));
-        double height = Math.max(crest, arms);
-        double boil = Math.sin(across * 31 + time * 0.55) * Math.sin(along * 27 - time * 0.7);
-        return height * (1 + 0.14 * boil);
-    }
-
-    /** How far the wave stands above the ground, in blocks. Small waves get enough extra to clear a dune's steps. */
-    private static double lift(double along, double across, double time, double width, float strength, float opening) {
-        double wave = wave(along, across, time, opening);
-        return (wave * width + STEP * Math.min(1, wave * 10)) * strength - SUNK;
-    }
-
-    private static void drawSand(WormEntity worm, List<Row> rows, Vec3 origin, double width, float strength, double travel, double exit, float opening, double time,
-                                 PoseStack.Pose pose, MultiBufferSource buffers) {
-        Level level = worm.level();
-        // As the worm goes under, its wave rolls on ahead and settles. A mound churns where the body follows it down.
-        double drift = Math.min(travel, worm.sandAhead());
-        float rolling = strength * (float) (1 - smooth(travel / 2));
-        double mound = worm.isDiving() ? 0.16 * smooth(travel) * (1 - smooth(travel - WormEntity.BODY_LENGTH)) : 0;
-        // The same happens where the rest of the body is still sliding out.
-        double exitMound = 0.14 * smooth((exit + NOSE) * 3) * (1 - smooth(exit + travel - WormEntity.BODY_LENGTH));
-        Vec3[][] points = new Vec3[rows.size()][COLUMNS + 1];
-        int[] lights = new int[rows.size()];
-        for (int r = 0; r < rows.size(); r++) {
-            Row row = rows.get(r);
-            lights[r] = lightAt(level, row.centre, width);
-            for (int c = 0; c <= COLUMNS; c++) {
-                double across = (2.0 * c / COLUMNS - 1) * row.halfWidth();
-                Vec3 at = row.at(across, width);
-                double lift = lift(row.along + drift, across, time, width, rolling, opening);
-                double churn = Math.max(mound * Math.exp(-Mth.square((row.along + 0.85) / 0.35) - Mth.square(across / 0.5)),
-                        exitMound * Math.exp(-Mth.square((row.along - exit - 0.4) / 0.35) - Mth.square(across / 0.5)));
-                lift = Math.max(lift, churn * (1 + 0.2 * Math.sin(across * 23 + time * 0.6)) * width * strength - SUNK);
-                points[r][c] = new Vec3(at.x, ground(level, at.x, at.z) + lift, at.z);
-            }
-        }
-
-        VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(SAND));
-        // The texture repeats every block, so only the fraction matters.
-        double u0 = Mth.floor(origin.x);
-        double v0 = Mth.floor(origin.z);
-        int[][] corners = {{0, 0}, {0, 1}, {1, 1}, {1, 0}};
-        for (int r = 0; r + 1 < rows.size() && rows.get(r).along < Math.max(WormEntity.WAKE_LENGTH, exit + 1.2); r++) {
-            for (int c = 0; c < COLUMNS; c++) {
-                for (int[] corner : corners) {
-                    int row = r + corner[0];
-                    int column = c + corner[1];
-                    Vec3 point = points[row][column];
-                    Vec3 normal = normal(points, row, column);
-                    vertex(buffer, pose, point.subtract(origin), (float) (point.x - u0), (float) (point.z - v0),
-                            shade(normal), lights[row], normal);
-                }
-            }
-        }
-    }
-
     private static double smooth(double value) {
         double x = Mth.clamp(value, 0, 1);
         return x * x * (3 - 2 * x);
-    }
-
-    /** Matches the brightness of the dunes on flat ground, and darkens slopes, more so on the side away from the light. */
-    private static int shade(Vec3 normal) {
-        double shade = 0.92 - 0.55 * (1 - normal.y) - 0.18 * Math.max(0, -normal.x);
-        int value = (int) (255 * Mth.clamp(shade, 0.4, 1));
-        return 0xFF000000 | value << 16 | value << 8 | value;
-    }
-
-    private static Vec3 normal(Vec3[][] points, int row, int column) {
-        Vec3 along = points[Math.min(row + 1, points.length - 1)][column].subtract(points[Math.max(row - 1, 0)][column]);
-        Vec3 across = points[row][Math.min(column + 1, COLUMNS)].subtract(points[row][Math.max(column - 1, 0)]);
-        Vec3 normal = along.cross(across).normalize();
-        return normal.y < 0 ? normal.reverse() : normal;
     }
 
     /**

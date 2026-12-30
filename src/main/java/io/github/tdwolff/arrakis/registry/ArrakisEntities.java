@@ -1,10 +1,10 @@
 package io.github.tdwolff.arrakis.registry;
 
 import io.github.tdwolff.arrakis.Arrakis;
+import io.github.tdwolff.arrakis.worm.SandHazeOptions;
 import io.github.tdwolff.arrakis.worm.SinkholeEntity;
 import io.github.tdwolff.arrakis.worm.WormEntity;
 import net.minecraft.core.particles.ParticleType;
-import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
@@ -37,9 +37,8 @@ public final class ArrakisEntities {
     public static final DeferredHolder<SoundEvent, SoundEvent> WORM_RUMBLE = SOUNDS.register("worm.rumble",
             id -> SoundEvent.createVariableRangeEvent(id));
 
-    /** Always shown, so wormsign can be seen from far away even on low particle settings. */
-    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SAND_HAZE = PARTICLES.register("sand_haze",
-            () -> new SimpleParticleType(true));
+    public static final DeferredHolder<ParticleType<?>, SandHazeOptions.Type> SAND_HAZE =
+            PARTICLES.register("sand_haze", SandHazeOptions.Type::new);
 
     private ArrakisEntities() {}
 

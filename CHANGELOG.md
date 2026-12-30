@@ -14,6 +14,7 @@ Each version's section is also published as the description of its GitHub releas
 - The sand always fills back in afterwards, even if the game closes halfway through.
 
 ### Changed
+- Moving worms now throw up rolling clouds of dust, much thicker around the mouth when they charge. The smooth wave of sand they used to push along is gone, so the dunes always stay blocky.
 - `/arrakis worm adult ahead` or `below` picks how the worm will attack. The server config sets how often they come from below.
 
 ## [0.0.1] - 2026-12-29

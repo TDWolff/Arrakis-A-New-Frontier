@@ -26,7 +26,7 @@ public final class ArrakisClient {
         });
         modBus.addListener(RegisterParticleProvidersEvent.class,
                 event -> event.registerSpriteSet(ArrakisEntities.SAND_HAZE.get(), sprites ->
-                        (type, level, x, y, z, size, unusedY, unusedZ) -> new SandHaze(level, x, y, z, size, sprites)));
+                        (options, level, x, y, z, dx, dy, dz) -> new SandHaze(options, level, x, y, z, dx, dy, dz, sprites)));
         NeoForge.EVENT_BUS.addListener(EntityJoinLevelEvent.class, event -> {
             if (event.getLevel().isClientSide && event.getEntity() instanceof WormEntity worm) {
                 Minecraft.getInstance().getSoundManager().play(new WormRumble(worm));

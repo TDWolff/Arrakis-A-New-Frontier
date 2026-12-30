@@ -33,19 +33,19 @@ What has been decided, and what is still open.
 
 A worm moves like a submarine or a breaching whale, never like a snake.
 
-**Travelling (wormsign).** The long back rides just clear of the sand from nose to tail, as one connected body and never as loose rings. Slate-violet plates with pale rims overlap along it, with a double row of blunt fins down the spine. Players see a V-shaped wave of sand, like a ship's wake, with boiling sand above the worm, ridges slumping inward behind it, and low golden dust that hangs in a long trail.
+**Travelling (wormsign).** The long back rides just clear of the sand from nose to tail, as one connected body and never as loose rings. Slate-violet plates with pale rims overlap along it, with a double row of blunt fins down the spine. Players see pulsing clouds of golden dust around the nose and along both flanks, with a few grains of sand in them. The dunes stay blocky. A charge throws up far more: a low bank rolling ahead of the mouth, and a ring billowing off the whole rim.
 
 **Breaching.** The body is stiff. It leaves and re-enters the sand along one large arc, with sand pouring off overlapping rings. Neighbouring rings turn against each other. The maw opens like an iris.
 
 **Surfacing.** The nose breaks the surface first and the body slides out behind it from the same spot as the worm drives on. It never rises flat.
 
-**Diving.** The worm never stops and sinks flat. The head goes under first and the body keeps driving forward, following it down through the same spot until the tail is gone. The wave rolls on a little way ahead and settles.
+**Diving.** The worm never stops and sinks flat. The head goes under first and the body keeps driving forward, following it down through the same spot until the tail is gone. Dust rolls away from the spot where it goes under.
 
 **Charging.** This is how a worm usually feeds. Close to its prey it rears its head out of the sand, opens its mouth to full width and charges in a straight line, faster than before. It aims once, so running sideways can save you and running straight away cannot. If it misses, or reaches rock, it dives.
 
 **Feeding from below.** Only now and then (15% by default), and never the grandfather. The loosened sand settles at once into a turning sinkhole that pulls in anything on the surface. When the worm is feeding, the ground first trembles by a few pixels, then everything sinks slowly together. The worm goes under well short of its prey (20 blocks for a juvenile, 35 for an adult), so there is a quiet gap first. The sand never opens until its whole body is out of sight. The mouth then lies still under the sand, which slowly drains off it. Once it has fed, the worm only sinks, slowly, as the sand closes over it. Afterwards the sand fills back in.
 
-The wave, dust and sinkhole are visual unless a rule says otherwise, so that a passing worm does not permanently rewrite the terrain.
+The dust and sinkhole are visual unless a rule says otherwise, so that a passing worm does not permanently rewrite the terrain.
 
 ## Sandworm build plan
 
@@ -57,7 +57,7 @@ All five stages are built and pass their game tests; their values still need tun
    - Dimensions with worms are listed in the `arrakis:worm_territory` tag.
    - Creative and spectator players make no noise.
 2. **Hunting.** Within 1.6 widths of the noise it strikes: usually a charge, rarely a sinkhole. The worm heads for the last place it heard you, faster than a sprint. If you go quiet or reach rock, it loses you, then dives. It never enters rock.
-3. **Wormsign.** Drawn on the client over the real dunes, without changing blocks.
+3. **Wormsign.** Clouds of dust from particles (`WormDust`), without changing or covering any blocks. A smooth wave of sand was tried first and dropped, because it did not look like Minecraft. Preview: `docs/concepts/plumes.html`.
 4. **Sinkhole.** Pacing sketch: `docs/concepts/sinkhole.html` (its hinged mouth was dropped). The warning tremble is only 1 to 4 pixels high; whole blocks move only once the sand starts sinking. When it reaches you, real sand blocks are removed to form the funnel. The entity must save which blocks it took and put them back at the end, when it is killed, or after a reload, so no scars are left. Remove and restore them without neighbour updates, or the surrounding sand will fall.
    - The hole takes sand, and the stone deep below it. Rock near the surface (under less than 6 blocks of sand) is left alone, and no hole opens where a mouth would not fit.
    - Anything built on the sand breaks and falls in. Builds are left alone if the `mobGriefing` rule is off.
@@ -69,7 +69,6 @@ All five stages are built and pass their game tests; their values still need tun
 - Whether a walkway raised above the sand is safe. For now it makes no noise.
 - Whether worms destroy every block on sand or only what they pass through
 - The grandfather's attack from below, saved for when machinery is added. It should open the sand with no run-up: no travelling worm beforehand, unlike the younger ages. Its sizes are still in `SinkholeShape`.
-- Whether dust clouds replace the smooth sand wave around a moving worm, which does not look like Minecraft. Preview: `docs/concepts/plumes.html`.
 - What replaces wood, and how early each tool tier arrives
 - Sandworm lengths, breach heights and sinkhole sizes for each age. Proposals are in `docs/concepts/worm-ages.html`.
 - Final look of the stillsuit and character screen
