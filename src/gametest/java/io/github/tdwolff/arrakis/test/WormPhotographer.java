@@ -14,6 +14,7 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
@@ -300,8 +301,8 @@ public final class WormPhotographer {
                 EntityType.COW.spawn(level, net.minecraft.core.BlockPos.containing(centre.add(shape.radius() * 0.6, 0, 0)), MobSpawnType.COMMAND);
             });
         }
-        int[] shots = {shape.trembleEnd() / 2, (shape.trembleEnd() + shape.escape()) / 2 + 5, shape.openAt() + 5,
-                shape.closedAt() - 3, (shape.healAt() + shape.end()) / 2, shape.end() + 5};
+        int[] shots = {shape.escape() - 5, shape.escape() + shape.rise() / 2, shape.openAt() + 5,
+                Mth.lerpInt(0.4F, shape.closeAt(), shape.end()), Mth.lerpInt(0.65F, shape.closeAt(), shape.end()), shape.end() + 5};
         for (int i = 0; i < shots.length; i++) {
             if (time == shots[i] && !SPEED) {
                 Screenshot.grab(minecraft.gameDirectory, "sinkhole_" + age.getSerializedName() + "_" + i + ".png",

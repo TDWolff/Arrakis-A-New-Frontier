@@ -51,7 +51,8 @@ final class SinkholeRenderer extends EntityRenderer<SinkholeEntity> {
         if (time < shape.trembleEnd() + 12) {
             drawTremble(hole, shape, time, pose.last(), buffers);
         }
-        if (time > shape.escape() - 4 && time < shape.healAt()) {
+        // The mouth is there from the start, hidden until the sand sinks off it.
+        if (time > shape.trembleEnd() && time < shape.end()) {
             drawMouth(hole, shape, time, pose, buffers);
         }
         super.render(hole, yaw, partialTick, pose, buffers, light);
@@ -104,17 +105,12 @@ final class SinkholeRenderer extends EntityRenderer<SinkholeEntity> {
 
     private static void drawMouth(SinkholeEntity hole, SinkholeShape shape, double time, PoseStack pose, MultiBufferSource buffers) {
         float r = (float) shape.mouth();
-        double raise = ease(time, shape.escape() - 4, shape.openAt());
-        // It lunges up around its prey, then drags everything down.
-        double lunge = ease(time, shape.closeAt(), shape.closedAt()) * shape.lid() * 0.6;
-        double sink = ease(time, shape.closedAt(), shape.healAt());
-        double y = -shape.lid() - (1 - raise) * (r * 1.3 + shape.depth() * 0.4) + lunge - sink * (shape.depth() + shape.lid() + r);
         int light = LevelRenderer.getLightColor(hole.level(), BlockPos.containing(hole.getX(), hole.getY() + 2, hole.getZ()));
         VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(PLATES));
         pose.pushPose();
-        pose.translate(0, y, 0);
+        pose.translate(0, -shape.mouthDepth(time), 0);
         drawLip(r, pose.last(), buffer, light);
-        drawThroat(r, (float) (shape.fullDepth() - shape.lid() + lunge) - 0.03F, time, pose, buffer, light);
+        drawThroat(r, (float) (shape.fullDepth() - shape.lid()) - 0.03F, time, pose, buffer, light);
         pose.popPose();
     }
 

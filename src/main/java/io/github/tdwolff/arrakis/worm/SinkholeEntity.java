@@ -85,6 +85,8 @@ public class SinkholeEntity extends Entity {
 
     private final Long2ObjectOpenHashMap<Column> columns = new Long2ObjectOpenHashMap<>();
     private int time;
+    /** Client only: ticks to stand still until the server catches up. */
+    private int waiting;
 
     public SinkholeEntity(EntityType<? extends SinkholeEntity> type, Level level) {
         super(type, level);
@@ -93,6 +95,24 @@ public class SinkholeEntity extends Entity {
 
     /** Opens a sinkhole as near as possible to a place. Returns null if there is too much rock for a mouth to fit. */
     public static SinkholeEntity open(ServerLevel level, Vec3 place, WormAge age) {
+        BlockPos centre = findRoom(level, place, age);
+        if (centre == null) {
+            return null;
+        }
+        SinkholeEntity hole = new SinkholeEntity(ArrakisEntities.SINKHOLE.get(), level);
+        hole.entityData.set(AGE, age.ordinal());
+        hole.setPos(centre.getX() + 0.5, centre.getY() + 1, centre.getZ() + 0.5);
+        hole.survey(level);
+        level.addFreshEntity(hole);
+        return hole;
+    }
+
+    public static boolean hasRoom(ServerLevel level, Vec3 place, WormAge age) {
+        return findRoom(level, place, age) != null;
+    }
+
+    /** The top sand block nearest to a place where a mouth fits, or null. */
+    private static BlockPos findRoom(ServerLevel level, Vec3 place, WormAge age) {
         SinkholeShape shape = SinkholeShape.of(age);
         double step = Math.max(1, shape.mouth() / 3);
         for (double shift = 0; shift <= shape.radius(); shift += step) {
@@ -101,12 +121,7 @@ public class SinkholeEntity extends Entity {
                 int x = Mth.floor(place.x + Math.cos(angle) * shift);
                 int z = Mth.floor(place.z + Math.sin(angle) * shift);
                 if (hasRoomForMouth(level, x, z, shape)) {
-                    SinkholeEntity hole = new SinkholeEntity(ArrakisEntities.SINKHOLE.get(), level);
-                    hole.entityData.set(AGE, age.ordinal());
-                    hole.setPos(x + 0.5, sandTop(level, x, z) + 1, z + 0.5);
-                    hole.survey(level);
-                    level.addFreshEntity(hole);
-                    return hole;
+                    return new BlockPos(x, sandTop(level, x, z), z);
                 }
             }
         }
@@ -197,7 +212,7 @@ public class SinkholeEntity extends Entity {
     }
 
     public double time(float partialTick) {
-        return time + partialTick;
+        return waiting > 0 ? time : time + partialTick;
     }
 
     @Override
@@ -209,14 +224,21 @@ public class SinkholeEntity extends Entity {
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
-        if (TIME.equals(key) && level().isClientSide && Math.abs(entityData.get(TIME) - time) > 3) {
-            time = entityData.get(TIME);
+        if (TIME.equals(key) && level().isClientSide) {
+            // Skips ahead if this game has fallen behind, but only ever waits if it is early, so nothing moves backwards.
+            int early = time - entityData.get(TIME);
+            waiting = early > 3 ? early : 0;
+            time = early < -3 ? entityData.get(TIME) : time;
         }
     }
 
     @Override
     public void tick() {
         super.tick();
+        if (waiting > 0) {
+            waiting--;
+            return;
+        }
         time++;
         SinkholeShape shape = shape();
         if (level() instanceof ServerLevel level) {
@@ -320,7 +342,7 @@ public class SinkholeEntity extends Entity {
         double lid = getY() - shape.lid();
         double bottom = getY() - shape.fullDepth();
         boolean open = time > shape.escape() + shape.rise() / 2 && time <= shape.closedAt();
-        boolean shutting = open && time >= shape.closeAt() + shape.close() * 3 / 4;
+        boolean leaving = open && time >= shape.closeAt();
         for (Entity entity : level.getEntities(this, reach(shape), SinkholeEntity::canBeTaken)) {
             double distance = entity.position().subtract(position()).horizontalDistance();
             if (distance >= shape.radius()) {
@@ -328,9 +350,9 @@ public class SinkholeEntity extends Entity {
             }
             // The sand carries them down, so the drop itself doesn't hurt.
             entity.resetFallDistance();
-            // Hitting the bottom of the throat kills at once. The lunge gets anything still clinging on above it.
+            // Hitting the bottom of the throat kills at once. Anything still on the teeth goes down with the worm.
             boolean landed = entity.getY() < bottom + 1.5 || entity.onGround() && entity.getY() < lid - shape.throat() * 0.5;
-            if (distance < shape.shaftRadius() && (open && landed || shutting && entity.getY() < lid + 1)) {
+            if (distance < shape.shaftRadius() && (open && landed || leaving && entity.getY() < lid + 1)) {
                 swallow(level, entity);
             } else if (!(entity instanceof Player)) {
                 pull(entity, shape);
@@ -423,7 +445,7 @@ public class SinkholeEntity extends Entity {
             double y = WormTerrain.height(level(), x, z) + 0.1;
             double speed = time < shape.trembleEnd() ? 0 : 0.18;
             // Streams inwards and around, like the arms of sand turning in the bowl.
-            level().addParticle(sand, true, x, y, z, (-Math.cos(angle) - Math.sin(angle)) * speed, rising ? 0.35 : 0.08,
+            level().addParticle(sand, true, x, y, z, (-Math.cos(angle) - Math.sin(angle)) * speed, rising ? 0.14 : 0.08,
                     (-Math.sin(angle) + Math.cos(angle)) * speed);
             if (i % 3 == 0 && time >= shape.trembleEnd()) {
                 level().addParticle(ArrakisEntities.SAND_HAZE.get(), true, x, y + 0.3, z, 0.8 + shape.radius() * 0.08, 0, 0);

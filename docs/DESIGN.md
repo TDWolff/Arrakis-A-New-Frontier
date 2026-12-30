@@ -43,7 +43,7 @@ A worm moves like a submarine or a breaching whale, never like a snake.
 
 **Charging.** This is how a worm usually feeds. Close to its prey it rears its head out of the sand, opens its mouth to full width and charges in a straight line, faster than before. It aims once, so running sideways can save you and running straight away cannot. If it misses, or reaches rock, it dives.
 
-**Feeding from below.** Only now and then (15% by default). The loosened sand settles at once into a turning sinkhole that pulls in anything on the surface. When the worm is feeding, the ground first trembles by a few pixels, then everything sinks slowly together. Only at the end does the round mouth rise beneath the prey, lunge up around it and drag it down. Afterwards the sand fills back in.
+**Feeding from below.** Only now and then (15% by default). The loosened sand settles at once into a turning sinkhole that pulls in anything on the surface. When the worm is feeding, the ground first trembles by a few pixels, then everything sinks slowly together. The worm goes under well short of its prey (20, 35 or 50 blocks by age), so there is a quiet gap first. The sand never opens until its whole body is out of sight. The mouth then lies still under the sand, which slowly drains off it. Once it has fed, the worm only sinks, slowly, as the sand closes over it. Afterwards the sand fills back in.
 
 The wave, dust and sinkhole are visual unless a rule says otherwise, so that a passing worm does not permanently rewrite the terrain.
 

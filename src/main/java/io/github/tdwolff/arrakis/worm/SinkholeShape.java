@@ -9,15 +9,18 @@ import net.minecraft.util.Mth;
  * @param depth  how far the middle of the bowl sinks
  * @param mouth  radius of the mouth
  * @param throat how far the throat goes down below the mouth
- * @param escape time from the first tremble until the mouth rises
- * @param close  time the mouth takes to lunge up around its prey
+ * @param escape time from the first tremble until the sand starts draining into the mouth
+ * @param rise   time the sand takes to drain away and uncover the mouth
+ * @param hold   time the mouth lies open
+ * @param close  time from when the worm starts to sink until it stops feeding
+ * @param sink   time from then until the sand starts to return
  * @param step   how many ticks the chunks of a hole take turns over, to spare slower computers
  */
 public record SinkholeShape(double radius, double depth, double mouth, double throat,
                             int escape, int rise, int hold, int close, int sink, int heal, int step) {
-    private static final SinkholeShape JUVENILE = new SinkholeShape(5.5, 5, 3, 5.25, 80, 20, 25, 10, 20, 60, 1);
-    private static final SinkholeShape ADULT = new SinkholeShape(10.5, 9, 6, 10.5, 100, 24, 30, 12, 30, 80, 2);
-    private static final SinkholeShape GRANDFATHER = new SinkholeShape(37.5, 28, 21, 22, 160, 50, 50, 24, 60, 200, 5);
+    private static final SinkholeShape JUVENILE = new SinkholeShape(5.5, 5, 3, 5.25, 80, 30, 20, 10, 10, 80, 1);
+    private static final SinkholeShape ADULT = new SinkholeShape(10.5, 9, 6, 10.5, 100, 40, 25, 12, 15, 110, 2);
+    private static final SinkholeShape GRANDFATHER = new SinkholeShape(37.5, 28, 21, 22, 160, 70, 40, 24, 30, 260, 5);
 
     /** The shaft is a little wider than the mouth, to make room for its lip of plates. */
     private static final double SHAFT = 1.18;
@@ -92,11 +95,19 @@ public record SinkholeShape(double radius, double depth, double mouth, double th
         double bowl = depth * ease(time, trembleEnd(), escape) * Math.pow(1 - distance / radius, 0.75);
         double missing = bowl;
         if (distance < shaftRadius()) {
-            // Once the rim of the mouth is up, the bottom falls away from the middle outwards.
-            double open = ease(time - rise * 0.25 * distance / shaftRadius(), escape + rise * 0.5, escape + rise);
+            // The mouth already lies there. The sand drains out of it, from the middle outwards.
+            double open = ease(time - rise * 0.3 * distance / shaftRadius(), escape, escape + rise * 0.7);
             missing = Mth.lerp(open, bowl, Math.max(bowl, above + fullDepth()));
         }
         return Math.max(0, (int) Math.round(missing * (1 - ease(time, healAt(), end()))));
+    }
+
+    /**
+     * How far the rim of the mouth is below the ground. The worm lies still until it has fed, then only ever sinks,
+     * slowly, while the sand closes over it.
+     */
+    public double mouthDepth(double time) {
+        return lid() + ease(time, closeAt(), end()) * (fullDepth() + mouth * 0.3);
     }
 
     /** Height of the warning tremble at one column, in whole pixels. */

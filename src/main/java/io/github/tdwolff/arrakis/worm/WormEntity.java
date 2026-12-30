@@ -59,13 +59,15 @@ public class WormEntity extends Entity {
     /** How far a diving worm travels, enough to bring the tail under too. */
     private static final double DIVE_LENGTH = BODY_LENGTH + NOSE + 1.5;
 
-    /** How close the worm comes before it strikes, in widths. Outside the rim of a sinkhole. */
+    /** How close the worm comes before it charges, in widths. */
     public static final double STRIKE = 1.6;
 
     private Player target;
     private Vec3 heardAt;
     private int divingFor;
     private Boolean fromBelow;
+    /** Ticks until a worm that has gone under reaches its prey. */
+    private int tunnelling;
     private float chargeYaw;
     private double charged;
 
@@ -184,6 +186,7 @@ public class WormEntity extends Entity {
         if (level().isClientSide) {
             clientTick();
         } else if (isDiving()) {
+            tunnelTick((ServerLevel) level());
             if (++divingFor > age().diveTicks) {
                 discard();
             }
@@ -211,11 +214,22 @@ public class WormEntity extends Entity {
         }
         WormAge age = age();
         Vec3 way = heardAt.subtract(position());
-        if (way.horizontalDistance() < age.width * STRIKE) {
-            if (target != null) {
-                target.getData(ArrakisAttachments.WORM_NOISE).silence();
+        if (fromBelow == null) {
+            fromBelow = random.nextDouble() < ArrakisConfig.FROM_BELOW_CHANCE.get();
+        }
+        // Measured from the nose, which is where it goes under.
+        if (fromBelow && way.horizontalDistance() < age.tunnel + NOSE * age.width) {
+            if (SinkholeEntity.hasRoom((ServerLevel) level(), heardAt, age)) {
+                silenceTarget();
+                tunnelling = tunnelTicks(age);
+                dive();
+                return;
             }
-            strike((ServerLevel) level(), way);
+            fromBelow = false;
+        }
+        if (way.horizontalDistance() < age.width * STRIKE) {
+            silenceTarget();
+            charge((ServerLevel) level(), way);
             return;
         }
 
@@ -235,13 +249,36 @@ public class WormEntity extends Entity {
         setPos(next.x, WormTerrain.height(level(), next.x, next.z), next.z);
     }
 
-    /** Usually charges with its mouth open. Now and then it goes under instead and opens the sand beneath its prey. */
-    private void strike(ServerLevel level, Vec3 way) {
-        boolean below = fromBelow != null ? fromBelow : random.nextDouble() < ArrakisConfig.FROM_BELOW_CHANCE.get();
-        if (below && SinkholeEntity.open(level, heardAt, age()) != null) {
-            dive();
+    private void silenceTarget() {
+        if (target != null) {
+            target.getData(ArrakisAttachments.WORM_NOISE).silence();
+        }
+    }
+
+    /**
+     * How long a worm stays unseen before the ground trembles: long enough to cover the distance, and for its tail to be
+     * well under before the sand opens beneath its prey.
+     */
+    public static int tunnelTicks(WormAge age) {
+        return Math.max((int) (age.tunnel / age.chargeSpeed), age.diveTicks + 10 - SinkholeShape.of(age).escape());
+    }
+
+    /** Follows its prey unseen after going under, then opens the sand beneath the last place it heard them. */
+    private void tunnelTick(ServerLevel level) {
+        if (tunnelling == 0) {
             return;
         }
+        if (target != null && target.isAlive() && target.level() == level) {
+            Vec3 heard = target.getData(ArrakisAttachments.WORM_NOISE).heardAt;
+            heardAt = heard != null ? heard : heardAt;
+        }
+        if (--tunnelling == 0) {
+            SinkholeEntity.open(level, heardAt, age());
+        }
+    }
+
+    /** Rears up and runs its prey down with its mouth open. */
+    private void charge(ServerLevel level, Vec3 way) {
         // It aims once. Prey that runs to the side can still get out of the way.
         chargeYaw = (float) (Mth.atan2(-way.x, way.z) * Mth.RAD_TO_DEG);
         entityData.set(CHARGING, true);

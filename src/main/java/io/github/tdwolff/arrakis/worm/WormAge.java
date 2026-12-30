@@ -9,10 +9,10 @@ import java.util.function.IntFunction;
 
 /** A worm's age decides its size. The older the worm, the rarer it is. */
 public enum WormAge implements StringRepresentable {
-    JUVENILE("juvenile", 7, 0.44, 0.66, 6, 110),
-    ADULT("adult", 14, 0.42, 0.64, 3, 200),
+    JUVENILE("juvenile", 7, 0.44, 0.66, 6, 110, 20),
+    ADULT("adult", 14, 0.42, 0.64, 3, 200, 35),
     /** Rare, and only in the deep desert. */
-    GRANDFATHER("grandfather", 50, 0.40, 0.80, 0.8, 480);
+    GRANDFATHER("grandfather", 50, 0.40, 0.80, 0.8, 400, 50);
 
     public static final IntFunction<WormAge> BY_ID =
             ByIdMap.continuous(WormAge::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
@@ -33,14 +33,17 @@ public enum WormAge implements StringRepresentable {
     public final double turn;
     /** Ticks for the whole body to follow the head underground. */
     public final int diveTicks;
+    /** To come up from below, the worm goes under this many blocks away from its prey and tunnels the rest. */
+    public final int tunnel;
 
-    WormAge(String name, int width, double speed, double chargeSpeed, double turn, int diveTicks) {
+    WormAge(String name, int width, double speed, double chargeSpeed, double turn, int diveTicks, int tunnel) {
         this.name = name;
         this.width = width;
         this.speed = speed;
         this.chargeSpeed = chargeSpeed;
         this.turn = turn;
         this.diveTicks = diveTicks;
+        this.tunnel = tunnel;
     }
 
     /** @param remoteness 0 at the world spawn, 1 in the deep desert */

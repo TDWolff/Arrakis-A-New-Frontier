@@ -108,8 +108,13 @@ public final class SinkholeTests {
         worm.strikeFromBelow(true);
         worm.headFor(helper.absoluteVec(new Vec3(8.5, SURFACE + 1, 8.5)));
         worm.tick();
-        var holes = helper.getLevel().getEntitiesOfClass(SinkholeEntity.class, new AABB(helper.absolutePos(CENTRE)).inflate(4));
-        helper.assertTrue(worm.isDiving() && holes.size() == 1, "the worm did not feed");
+        helper.assertTrue(worm.isDiving(), "the worm did not go under");
+        helper.assertTrue(holesNear(helper).isEmpty(), "the sinkhole opened before the worm got there");
+        for (int i = 0; i < WormEntity.tunnelTicks(WormAge.JUVENILE); i++) {
+            worm.tick();
+        }
+        var holes = holesNear(helper);
+        helper.assertTrue(holes.size() == 1, "the worm did not feed");
         holes.getFirst().kill();
         assertSame(helper, before);
         helper.succeed();
@@ -128,7 +133,7 @@ public final class SinkholeTests {
         helper.succeed();
     }
 
-    @GameTest(template = "pit", skyAccess = true, timeoutTicks = 400)
+    @GameTest(template = "pit", skyAccess = true, timeoutTicks = 500)
     public static void mobsAndItemsAreSwallowed(GameTestHelper helper) {
         var before = pit(helper, SIZE);
         var cow = helper.spawnWithNoFreeWill(EntityType.COW, CENTRE.above());
@@ -165,6 +170,26 @@ public final class SinkholeTests {
     }
 
     @GameTest(template = "pit", skyAccess = true)
+    public static void bodyIsGoneBeforeTheSandOpens(GameTestHelper helper) {
+        for (WormAge age : WormAge.values()) {
+            helper.assertTrue(WormEntity.tunnelTicks(age) + SinkholeShape.of(age).escape() > age.diveTicks, age + " is still above ground");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "pit", skyAccess = true)
+    public static void mouthLiesStillThenOnlySinks(GameTestHelper helper) {
+        for (WormAge age : WormAge.values()) {
+            SinkholeShape shape = SinkholeShape.of(age);
+            for (int time = 1; time <= shape.end(); time++) {
+                double moved = shape.mouthDepth(time) - shape.mouthDepth(time - 1);
+                helper.assertTrue(time <= shape.closeAt() ? moved == 0 : moved >= 0, "the mouth moved by " + moved + " at " + time);
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "pit", skyAccess = true)
     public static void trembleStaysSmall(GameTestHelper helper) {
         for (WormAge age : WormAge.values()) {
             SinkholeShape shape = SinkholeShape.of(age);
@@ -195,6 +220,10 @@ public final class SinkholeTests {
             }
         }
         return blocks;
+    }
+
+    private static java.util.List<SinkholeEntity> holesNear(GameTestHelper helper) {
+        return helper.getLevel().getEntitiesOfClass(SinkholeEntity.class, new AABB(helper.absolutePos(CENTRE)).inflate(4));
     }
 
     private static SinkholeEntity open(GameTestHelper helper) {
