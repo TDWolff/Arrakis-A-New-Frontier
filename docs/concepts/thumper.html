@@ -67,7 +67,7 @@ function tick(dt){s.t+=dt;
 function draw(){M.drawImage(dunes,0,0);const dot=(p,r,c)=>{M.fillStyle=c;M.fillRect(Math.round(p[0]-r),Math.round(p[1]-r),r*2,r*2)};
  const at=s.at||s.you;M.strokeStyle='#2a1812';M.setLineDash([3,3]);M.beginPath();M.arc(...at,REACH,0,7);M.stroke();M.setLineDash([]);
  for(let i=s.trail.length-1;i>=0;i-=6)dot(s.trail[i],5,i%12?'#55435c':'#6b5670');
- if(s.at&&!s.gone){if(s.left>0){const k=s.t%BEAT/BEAT;M.globalAlpha=1-k;M.strokeStyle='#7c2f1c';M.beginPath();M.arc(...s.at,3+k*30,0,7);M.stroke();M.globalAlpha=1}dot(s.at,3,'#2a1812');dot(s.at,2,'#c96a44')}
+ if(s.at&&!s.gone){if(s.left>0){const k=s.t%BEAT/BEAT;M.globalAlpha=1-k;M.strokeStyle='#7c2f1c';M.beginPath();M.arc(...s.at,3+k*30,0,7);M.stroke();M.globalAlpha=1}dot(s.at,3,'#2a1812');dot(s.at,2,'#a3a6ab')}
  dot(s.worm,7,'#453650');dot(s.worm,4,'#1a1013');
  if(!s.end.includes('ate you')){dot(s.you,3,'#2a1812');dot(s.you,2,'#39b9c4')}}
 (function loop(now){const dt=Math.min(.05,(now-last)/1000)*2;last=now;if(s?.run)tick(dt);if(s)draw();requestAnimationFrame(loop)})(0);reset();
@@ -77,17 +77,18 @@ else{const T=THREE,R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.
  const S=new T.Scene(),C=new T.PerspectiveCamera(30,1,.1,100);S.background=new T.Color('#dcc49a');
  const sun=new T.DirectionalLight('#fff0d0',.6);sun.position.set(3,5,4);S.add(new T.HemisphereLight('#fff1d6','#7a5236',.75),sun);
  const tex=(base,vary)=>{const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d'),k=new T.Color();for(let y=0;y<16;y++)for(let x=0;x<16;x++){k.set(base).multiplyScalar(1-vary/2+Math.random()*vary);g.fillStyle='#'+k.getHexString();g.fillRect(x,y,1,1)}const t=new T.CanvasTexture(c);t.magFilter=t.minFilter=T.NearestFilter;return new T.MeshLambertMaterial({map:t})};
- const sand=tex('#d2a062',.1),clay=tex('#b5613f',.14),pale=tex('#e6cfa0',.1),dark=tex('#4a2a22',.14),brass=tex('#c99a3e',.16),stone=tex('#6f6468',.16);
+ // The greys are bluish because the desert light warms them.
+ const sand=tex('#d2a062',.1),shell=tex('#282b33',.22),plate=tex('#7f90ab',.1),dark=tex('#1b1c1f',.2),rim=tex('#576274',.14),steel=tex('#93a7c6',.1);
  // Measured in model pixels, 16 to a block.
  const box=(p,m,w,h,d,x,y,z)=>{const b=new T.Mesh(new T.BoxGeometry(w/16,h/16,d/16),m);b.position.set(x/16,y/16,z/16);p.add(b);return b};
  const G=new T.Group();for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++)box(S,sand,16,16,16,x*16,-8,z*16);S.add(G);
  // Rounded the blocky way: each layer is two crossed boxes around a core. The hairline height steps stop their tops flickering.
  const round=(p,m,w,h,y)=>{const c=w>7?2:1;box(p,m,w,h,w-c*4+(c>1?2:1),0,y,0);box(p,m,w-c*4+(c>1?2:1),h-.03,w,0,y,0);box(p,m,w-c,h-.06,w-c,0,y,0)};
- round(G,dark,3,4,-1.5);round(G,brass,2.4,4,-5);box(G,brass,1.4,3,1.4,0,-8.3,0);box(G,brass,.7,2,.7,0,-10.6,0);
- round(G,clay,6,1.5,.75);round(G,clay,8,1.5,2.25);round(G,clay,10,5,5.5);round(G,brass,11,1.2,8.6);
- round(G,stone,5,9,12);
- const top=new T.Group();G.add(top);round(top,brass,11,1.2,.6);round(top,clay,10,5,3.7);round(top,clay,8,1.5,6.95);round(top,clay,6,1.5,8.45);
- for(let i=0;i<4;i++)for(const[p,y]of[[G,5.5],[top,3.7]]){const a=i*Math.PI/2,b=box(p,pale,2,2.4,.4,Math.sin(a)*5,y,Math.cos(a)*5);b.rotation.y=a}
+ round(G,dark,3,4,-1.5);round(G,rim,2.4,4,-5);box(G,rim,1.4,3,1.4,0,-8.3,0);box(G,rim,.7,2,.7,0,-10.6,0);
+ round(G,shell,6,1.5,.75);round(G,shell,8,1.5,2.25);round(G,shell,10,5,5.5);round(G,rim,11,1.2,8.6);
+ round(G,steel,5,9,12);
+ const top=new T.Group();G.add(top);round(top,rim,11,1.2,.6);round(top,shell,10,5,3.7);round(top,shell,8,1.5,6.95);round(top,shell,6,1.5,8.45);
+ for(let i=0;i<4;i++)for(const[p,y]of[[G,5.5],[top,3.7]]){const a=i*Math.PI/2,b=box(p,plate,2,2.4,.4,Math.sin(a)*5,y,Math.cos(a)*5);b.rotation.y=a}
  const dust=[];for(let i=0;i<28;i++){const d=box(S,sand,1.4,1.4,1.4,0,0,0),a=i/28*Math.PI*2;d.way=[Math.sin(a),Math.cos(a),.7+Math.random()*.6];dust.push(d)}
  let yaw=.75,pitch=.3,drag;const c=R.domElement;c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};c.onpointerup=c.onpointercancel=()=>drag=null;c.onpointermove=e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.009;pitch=Math.min(1.4,Math.max(.05,pitch+(e.clientY-drag[1])*.007));drag=[e.clientX,e.clientY]};
  const size=()=>{const b=$('stage').getBoundingClientRect();R.setSize(b.width,b.height,false);C.aspect=b.width/b.height;C.updateProjectionMatrix()};addEventListener('resize',size);size();
