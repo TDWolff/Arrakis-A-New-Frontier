@@ -51,7 +51,7 @@ public final class WormCommands {
     /** Sends a worm to where the operator is standing, even in creative mode. */
     private static int summon(CommandSourceStack source, WormAge age, Boolean fromBelow) throws CommandSyntaxException {
         var player = source.getPlayerOrException();
-        WormEntity worm = WormSpawner.summon(player.serverLevel(), player, age);
+        WormEntity worm = WormSpawner.summon(player.serverLevel(), player.position(), age);
         if (worm == null) {
             source.sendFailure(Component.translatable("commands.arrakis.worm.no_room"));
             return 0;

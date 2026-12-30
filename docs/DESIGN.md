@@ -27,6 +27,7 @@ What has been decided, and what is still open.
 | Build order | Gameplay mechanics first. Crafting and ways to get items come later. |
 | First water | A dew collector on rock fills overnight. One collector gives 4 drinks a night, on rock under open sky. It fills gradually for as long as it stands out at night, including while players sleep or are far away, so one put up late gives less. Changing the clock with a command gives nothing. Water is carried in a dew flask, our own container, which holds 4 drinks. Neither has a recipe yet, and players do not start with them. |
 | Thirst switched off | The `arrakisThirst` game rule is off by default until survival players have a way to get water. Dry dimensions are listed in the `arrakis:dry` tag. |
+| Thumper | A stationary worm decoy planted on sand: an upright black and grey capsule, held by a spike, whose top half is pulled down by suction and pounds once every second and a half. Twisting the top gives 15 seconds a turn, up to 4 turns, and it starts at once. Worms of every age go for whatever is louder: it beats walking but not sprinting (`thumperNoise`). With no worm about, about 22 seconds of pounding calls one, so a single turn does not. The worm eats it, even where `mobGriefing` is off, and leaves. If it winds down first, the worm loses interest and it can be picked up. No recipe yet. Preview: `docs/concepts/thumper.html`. A decoy that runs across the sand was sketched first and dropped. |
 | Builds on sand | Never safe |
 | Character | Homeworld, background, allegiance, appearance. Origin is fixed; allegiance can change. |
 | Character perks | As shown on the concept sheet (`docs/concepts/index.html`) |
@@ -71,7 +72,6 @@ All five stages are built and pass their game tests; their values still need tun
 
 ## Open
 
-- The thumper, proposed in `docs/concepts/thumper.html`: a stationary worm decoy planted on sand. It is an upright capsule in black and grey: a spike under the bottom half holds it in the sand, and the top half pumps up and down on a cylinder. Twisting the top winds it. It thumps every second and a half, for 15 seconds a turn, up to 4 turns. Worms go for whatever is louder, and it is louder than walking but quieter than sprinting. The worm eats it and leaves, along with anyone standing too close. If it winds down first, you can pick it up again. With no worm about, it calls one. (A decoy that runs across the sand was sketched first and dropped.)
 - Whether a walkway raised above the sand is safe. For now it makes no noise.
 - Whether worms destroy every block on sand or only what they pass through
 - The grandfather's attack from below, saved for when machinery is added. It should open the sand with no run-up: no travelling worm beforehand, unlike the younger ages. Its sizes are still in `SinkholeShape`.

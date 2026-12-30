@@ -2,11 +2,14 @@ package io.github.tdwolff.arrakis.worm;
 
 import io.github.tdwolff.arrakis.ArrakisConfig;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
-/** Sends a worm after a player who has been heard. */
+import java.util.Comparator;
+
+/** Sends a worm after a player who has been heard, or to a thumper. */
 public final class WormSpawner {
     private static final double DISTANCE = 90;
     /** The grandfather needs a longer run-up, or it would surface almost on top of the player. */
@@ -24,18 +27,47 @@ public final class WormSpawner {
         if (player.tickCount % RETRY_TICKS != 0) {
             return;
         }
-        float remoteness = remoteness(level, player.position());
-        boolean grandfatherAllowed = remoteness >= 1;
-        for (WormEntity worm : level.getEntities(ArrakisEntities.WORM.get(), worm -> true)) {
-            if (worm.distanceToSqr(player) < SHARED * SHARED) {
-                return;
+        WormEntity worm = nearestWorm(level, player.position());
+        if (worm != null) {
+            worm.notice(player);
+        } else {
+            WormEntity called = call(level, player.position());
+            if (called != null) {
+                called.hunt(player);
             }
-            grandfatherAllowed &= worm.age() != WormAge.GRANDFATHER;
         }
-        if (!level.getEntities(ArrakisEntities.SINKHOLE.get(), hole -> hole.distanceToSqr(player) < SHARED * SHARED).isEmpty()) {
-            return;
+    }
+
+    /** Every worm in earshot hears a thump. If there are none and it has gone on for long enough, one is called. */
+    static void onThump(ServerLevel level, BlockPos thumper, boolean callsWorm) {
+        Vec3 place = Vec3.atBottomCenterOf(thumper);
+        boolean heard = false;
+        for (WormEntity worm : level.getEntities(ArrakisEntities.WORM.get(), worm -> worm.distanceToSqr(place) < SHARED * SHARED)) {
+            worm.hearThump(thumper);
+            heard = true;
         }
-        summon(level, player, WormAge.pick(level.random, remoteness, grandfatherAllowed));
+        if (callsWorm && !heard) {
+            WormEntity called = call(level, place);
+            if (called != null) {
+                called.hearThump(thumper);
+            }
+        }
+    }
+
+    private static WormEntity nearestWorm(ServerLevel level, Vec3 place) {
+        return level.getEntities(ArrakisEntities.WORM.get(), worm -> worm.distanceToSqr(place) < SHARED * SHARED).stream()
+                .min(Comparator.comparingDouble(worm -> worm.distanceToSqr(place))).orElse(null);
+    }
+
+    /** Brings a worm of a random age to a place, unless one is feeding nearby. */
+    private static WormEntity call(ServerLevel level, Vec3 place) {
+        if (!level.getEntities(ArrakisEntities.SINKHOLE.get(), hole -> hole.distanceToSqr(place) < SHARED * SHARED).isEmpty()) {
+            return null;
+        }
+        float remoteness = remoteness(level, place);
+        boolean grandfatherAllowed = remoteness >= 1
+                && level.getEntities(ArrakisEntities.WORM.get(), worm -> worm.age() == WormAge.GRANDFATHER).isEmpty();
+        return summon(level, place, WormAge.pick(level.random, remoteness, grandfatherAllowed));
     }
 
     /** How far out a place is: 0 at the world spawn, 1 in the deep desert, the only place the grandfather comes. */
@@ -45,20 +77,20 @@ public final class WormSpawner {
         return (float) Math.min(1, position.subtract(spawn).horizontalDistance() / deep);
     }
 
-    /** Brings up a worm on open sand around the player. Returns null if there is no room for one. */
-    public static WormEntity summon(ServerLevel level, Player player, WormAge age) {
+    /** Brings up a worm on open sand around a place and heads it there. Returns null if there is no room for one. */
+    public static WormEntity summon(ServerLevel level, Vec3 goal, WormAge age) {
         double distance = age == WormAge.GRANDFATHER ? GRANDFATHER_DISTANCE : DISTANCE;
         double start = level.random.nextDouble() * Math.PI * 2;
         for (int i = 0; i < DIRECTIONS * CLOSER.length; i++) {
             // Steps by a number that shares no factor with the total, so neighbouring tries point different ways.
             double angle = start + i * 11 * Math.PI * 2 / DIRECTIONS;
             Vec3 direction = new Vec3(Math.cos(angle), 0, Math.sin(angle));
-            Vec3 place = player.position().add(direction.scale(distance * CLOSER[i / DIRECTIONS]));
+            Vec3 place = goal.add(direction.scale(distance * CLOSER[i / DIRECTIONS]));
             if (WormTerrain.isOpenSand(level, place, direction, age)) {
                 WormEntity worm = new WormEntity(ArrakisEntities.WORM.get(), level);
                 worm.setAge(age);
                 worm.setPos(place.x, WormTerrain.height(level, place.x, place.z), place.z);
-                worm.hunt(player);
+                worm.headFor(goal);
                 level.addFreshEntity(worm);
                 return worm;
             }

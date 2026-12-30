@@ -13,5 +13,11 @@
     "sounds": [
       "arrakis:worm/sinkhole"
     ]
+  },
+  "thumper.thump": {
+    "subtitle": "subtitles.arrakis.thumper.thump",
+    "sounds": [
+      "arrakis:thumper/thump"
+    ]
   }
 }

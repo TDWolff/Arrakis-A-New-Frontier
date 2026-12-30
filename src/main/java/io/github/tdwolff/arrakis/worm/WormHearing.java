@@ -70,6 +70,7 @@ public final class WormHearing {
         if (made > fade / TICKS_PER_SECOND) {
             noise.heardAt = position;
         }
+        noise.make(made * TICKS_PER_SECOND);
         noise.change(made - fade / TICKS_PER_SECOND);
     }
 

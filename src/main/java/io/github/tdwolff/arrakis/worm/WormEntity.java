@@ -2,7 +2,9 @@ package io.github.tdwolff.arrakis.worm;
 
 import io.github.tdwolff.arrakis.ArrakisConfig;
 import io.github.tdwolff.arrakis.registry.ArrakisAttachments;
+import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -24,7 +26,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 
-/** A worm travelling under the sand towards the last place it heard someone. Nothing can hurt it. */
+/** A worm travelling under the sand towards the last place it heard someone, or a thumper. Nothing can hurt it. */
 public class WormEntity extends Entity {
     private static final EntityDataAccessor<Integer> AGE = SynchedEntityData.defineId(WormEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DIVING = SynchedEntityData.defineId(WormEntity.class, EntityDataSerializers.BOOLEAN);
@@ -55,7 +57,16 @@ public class WormEntity extends Entity {
     /** How close the worm comes before it charges, in widths. */
     public static final double STRIKE = 1.6;
 
+    /** A thumper that has made no sound for this long has stopped. */
+    private static final int THUMP_MEMORY = ThumperBlockEntity.BEAT + 10;
+
     private Player target;
+    /** The nearest thumper it hears, and when that last thumped. */
+    private BlockPos thumper;
+    private long thumpedAt;
+    /** Whether it is after the thumper rather than its target. */
+    private boolean afterThumper;
+    private boolean deaf;
     private Vec3 heardAt;
     private int divingFor;
     private Boolean fromBelow;
@@ -160,6 +171,25 @@ public class WormEntity extends Entity {
     /** Makes the worm go where it was sent, whatever it hears. */
     void stopListening() {
         target = null;
+        deaf = true;
+    }
+
+    public void hearThump(BlockPos place) {
+        if (!deaf && (thumper == null || place.distToCenterSqr(position()) <= thumper.distToCenterSqr(position()))) {
+            thumper = place;
+            thumpedAt = level().getGameTime();
+        }
+    }
+
+    /** A worm drawn by a thumper also hears players, and turns on one who is louder. */
+    public void notice(Player player) {
+        if (!deaf && target == null && thumper != null) {
+            target = player;
+        }
+    }
+
+    public boolean isAfterThumper() {
+        return afterThumper;
     }
 
     private void dive() {
@@ -184,17 +214,7 @@ public class WormEntity extends Entity {
     }
 
     private void huntTick() {
-        if (target != null) {
-            WormNoise noise = target.getData(ArrakisAttachments.WORM_NOISE);
-            if (!noise.heard() || !target.isAlive() || target.isRemoved() || target.level() != level()) {
-                dive();
-                return;
-            }
-            if (noise.heardAt != null) {
-                heardAt = noise.heardAt;
-            }
-        }
-        if (heardAt == null || tickCount > GIVE_UP_TICKS) {
+        if (!listen() || heardAt == null || tickCount > GIVE_UP_TICKS) {
             dive();
             return;
         }
@@ -235,9 +255,40 @@ public class WormEntity extends Entity {
         setPos(next.x, WormTerrain.height(level(), next.x, next.z), next.z);
     }
 
+    /** Goes for whichever is louder, its target or a thumper. Returns false once it has lost them both. */
+    private boolean listen() {
+        boolean lost = false;
+        if (thumper != null && level().getGameTime() - thumpedAt > THUMP_MEMORY) {
+            thumper = null;
+            lost = true;
+        }
+        if (target != null) {
+            WormNoise noise = target.getData(ArrakisAttachments.WORM_NOISE);
+            if (!noise.heard() || !target.isAlive() || target.isRemoved() || target.level() != level()) {
+                target = null;
+                lost = true;
+            } else if (thumper == null || noise.loudness() > ArrakisConfig.THUMPER_NOISE.get()) {
+                afterThumper = false;
+                if (noise.heardAt != null) {
+                    heardAt = noise.heardAt;
+                }
+                return true;
+            }
+        }
+        afterThumper = thumper != null;
+        if (afterThumper) {
+            heardAt = Vec3.atBottomCenterOf(thumper);
+        }
+        return afterThumper || !lost;
+    }
+
+    /** Once it strikes, its target is off the hook until they make more noise. */
     private void silenceTarget() {
         if (target != null) {
             target.getData(ArrakisAttachments.WORM_NOISE).silence();
+        }
+        if (afterThumper) {
+            target = null;
         }
     }
 
@@ -291,6 +342,17 @@ public class WormEntity extends Entity {
     private void eatAhead(ServerLevel level, WormAge age, Vec3 ahead) {
         double width = age.width;
         Vec3 side = new Vec3(-ahead.z, 0, ahead.x);
+        if (afterThumper) {
+            Vec3 way = heardAt.subtract(position());
+            if (way.dot(ahead) < NOSE * width && Math.abs(way.dot(side)) < MOUTH * width) {
+                // Bait is always eaten, even where worms may not break builds.
+                if (level.getBlockState(thumper).is(ArrakisBlocks.THUMPER)) {
+                    level.destroyBlock(thumper, false);
+                }
+                afterThumper = false;
+                charged = Math.max(charged, CHARGE_LENGTH - FOLLOW_THROUGH);
+            }
+        }
         if (level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
             for (double across = -MOUTH * width; across <= MOUTH * width; across++) {
                 Vec3 at = position().add(ahead.scale(NOSE * width)).add(side.scale(across));

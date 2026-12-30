@@ -14,6 +14,7 @@ public final class WormNoise {
 
     private float level;
     private boolean heard;
+    private double loudness;
     boolean onSand;
     boolean showReadout;
     Vec3 lastPosition;
@@ -35,9 +36,18 @@ public final class WormNoise {
         return heard;
     }
 
+    /** Noise being made right now, per second. Fades over about half a second, so a missed step changes nothing. */
+    public double loudness() {
+        return loudness;
+    }
+
     void silence() {
         level = 0;
         heard = false;
+    }
+
+    void make(double perSecond) {
+        loudness = Mth.lerp(0.1, loudness, perSecond);
     }
 
     void change(double amount) {

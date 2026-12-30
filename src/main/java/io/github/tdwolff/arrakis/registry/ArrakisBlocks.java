@@ -5,6 +5,8 @@ import io.github.tdwolff.arrakis.Arrakis;
 import io.github.tdwolff.arrakis.water.DewCollectorBlock;
 import io.github.tdwolff.arrakis.water.DewCollectorBlockEntity;
 import io.github.tdwolff.arrakis.water.DewFlaskItem;
+import io.github.tdwolff.arrakis.worm.ThumperBlock;
+import io.github.tdwolff.arrakis.worm.ThumperBlockEntity;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -39,10 +41,15 @@ public final class ArrakisBlocks {
     public static final DeferredBlock<DewCollectorBlock> DEW_COLLECTOR = BLOCKS.registerBlock("dew_collector", DewCollectorBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(1.5F).sound(SoundType.STONE).noOcclusion());
 
+    public static final DeferredBlock<ThumperBlock> THUMPER = BLOCKS.registerBlock("thumper", ThumperBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1).sound(SoundType.METAL).noOcclusion());
+
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Arrakis.MOD_ID);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DewCollectorBlockEntity>> DEW_COLLECTOR_ENTITY =
             BLOCK_ENTITIES.register("dew_collector", () -> BlockEntityType.Builder.of(DewCollectorBlockEntity::new, DEW_COLLECTOR.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ThumperBlockEntity>> THUMPER_ENTITY =
+            BLOCK_ENTITIES.register("thumper", () -> BlockEntityType.Builder.of(ThumperBlockEntity::new, THUMPER.get()).build(null));
 
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Arrakis.MOD_ID);

@@ -194,13 +194,19 @@ public class SinkholeEntity extends Entity {
                     continue;
                 }
                 int top = sandTop(level, x, z);
-                if (top == Integer.MIN_VALUE || !mayBreakBuilds && !level.getBlockState(new BlockPos(x, top + 1, z)).isAir()) {
+                if (top == Integer.MIN_VALUE || !mayBreakBuilds && !isBare(level, new BlockPos(x, top + 1, z))) {
                     continue;
                 }
                 int wanted = Math.max(shape.fullDepth() + top - (getBlockY() - 1), Mth.ceil(shape.depth())) + 1;
                 columns.put(ChunkPos.asLong(x, z), new Column(x, z, top, distance, wanted));
             }
         }
+    }
+
+    /** Whether nothing but bait stands here. A thumper is always eaten, even where worms may not break builds. */
+    private static boolean isBare(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.isAir() || state.is(ArrakisBlocks.THUMPER) && level.getBlockState(pos.above()).isAir();
     }
 
     public WormAge age() {
@@ -311,7 +317,7 @@ public class SinkholeEntity extends Entity {
             if (state.isAir() || state.getDestroySpeed(level, pos) < 0) {
                 return;
             }
-            level.destroyBlock(pos, true, null);
+            level.destroyBlock(pos, !state.is(ArrakisBlocks.THUMPER), null);
         }
     }
 

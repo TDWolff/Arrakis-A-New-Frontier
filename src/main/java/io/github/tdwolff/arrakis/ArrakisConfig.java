@@ -12,6 +12,8 @@ public final class ArrakisConfig {
     public static final ModConfigSpec.DoubleValue FADE_ON_SAND;
     public static final ModConfigSpec.DoubleValue FADE_OFF_SAND;
 
+    public static final ModConfigSpec.DoubleValue THUMPER_NOISE;
+
     public static final ModConfigSpec.IntValue DEEP_DESERT_DISTANCE;
     public static final ModConfigSpec.DoubleValue FROM_BELOW_CHANCE;
 
@@ -28,6 +30,8 @@ public final class ArrakisConfig {
         SNEAK_NOISE = builder.comment("Noise per block sneaked on sand").defineInRange("sneakNoise", 0.05, 0, 100);
         FADE_ON_SAND = builder.comment("Noise lost per second on sand").defineInRange("fadeOnSand", 1.5, 0, 100);
         FADE_OFF_SAND = builder.comment("Noise lost per second on rock").defineInRange("fadeOffSand", 8.0, 0, 100);
+        THUMPER_NOISE = builder.comment("Noise per second from a thumper. Walking makes about 3.5 and sprinting 9. Worms go for the louder one.")
+                .defineInRange("thumperNoise", 6.0, 0, 100);
         builder.pop();
         builder.push("worms");
         DEEP_DESERT_DISTANCE = builder.comment("Blocks from the world spawn before the grandfather worm can come")
