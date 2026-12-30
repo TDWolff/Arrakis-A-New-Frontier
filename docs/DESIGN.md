@@ -71,6 +71,7 @@ All five stages are built and pass their game tests; their values still need tun
 
 ## Open
 
+- The worm decoy, proposed in `docs/concepts/decoy.html`: a wind-up clay beetle called a skitter that runs in a straight line across sand and rattles. Worms go for whatever is louder, and it is louder than walking but quieter than sprinting. The worm eats it and leaves. If it winds down first, you can pick it up again. With no worm about, it calls one.
 - Whether a walkway raised above the sand is safe. For now it makes no noise.
 - Whether worms destroy every block on sand or only what they pass through
 - The grandfather's attack from below, saved for when machinery is added. It should open the sand with no run-up: no travelling worm beforehand, unlike the younger ages. Its sizes are still in `SinkholeShape`.
