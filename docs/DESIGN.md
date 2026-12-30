@@ -71,7 +71,7 @@ All five stages are built and pass their game tests; their values still need tun
 
 ## Open
 
-- The thumper, proposed in `docs/concepts/thumper.html`: a stationary worm decoy planted on sand. Winding it lifts a stone weight that drops on its base every second and a half, for 15 seconds a turn, up to 4 turns. Worms go for whatever is louder, and it is louder than walking but quieter than sprinting. The worm eats it and leaves, along with anyone standing too close. If it winds down first, you can pick it up again. With no worm about, it calls one. (A decoy that runs across the sand was sketched first and dropped.)
+- The thumper, proposed in `docs/concepts/thumper.html`: a stationary worm decoy planted on sand. It is an upright capsule: a spike under the bottom half holds it in the sand, and the top half pumps up and down on a cylinder. Twisting the top winds it. It thumps every second and a half, for 15 seconds a turn, up to 4 turns. Worms go for whatever is louder, and it is louder than walking but quieter than sprinting. The worm eats it and leaves, along with anyone standing too close. If it winds down first, you can pick it up again. With no worm about, it calls one. (A decoy that runs across the sand was sketched first and dropped.)
 - Whether a walkway raised above the sand is safe. For now it makes no noise.
 - Whether worms destroy every block on sand or only what they pass through
 - The grandfather's attack from below, saved for when machinery is added. It should open the sand with no run-up: no travelling worm beforehand, unlike the younger ages. Its sizes are still in `SinkholeShape`.
