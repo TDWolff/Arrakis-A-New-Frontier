@@ -1,9 +1,10 @@
 name: Release
 
-# Publishes a release when mod_version on main has no tag yet.
+# Publishes a release when mod_version has no tag yet.
+# dev publishes test versions, such as 0.0.2-alpha. main publishes final versions, such as 0.0.1.
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
 
 permissions:
   contents: write
@@ -19,6 +20,8 @@ jobs:
           fetch-depth: 0
       - name: Check version
         id: version
+        env:
+          BRANCH: ${{ github.ref_name }}
         run: |
           version=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')
           if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(dev|(alpha|beta|rc)(\.[0-9]+)?))?$ ]]; then
@@ -26,7 +29,12 @@ jobs:
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          if [[ "$version" == *-dev ]] || git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
+          if [[ "$BRANCH" == main && "$version" == *-* ]]; then
+            echo "::error::main only publishes final versions, and $version is a test version. Publish it from dev."
+            exit 1
+          elif [[ "$BRANCH" == dev && "$version" != *-* ]]; then
+            echo "$version is a final version. It is published once dev is merged to main."
+          elif [[ "$version" == *-dev ]] || git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
             echo "Nothing to release for $version"
           else
             echo "publish=true" >> "$GITHUB_OUTPUT"

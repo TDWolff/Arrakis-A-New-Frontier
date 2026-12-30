@@ -44,7 +44,7 @@ It is designed for solo play and small co-op groups.
 Test builds are for invited testers while the project is private.
 
 1. Install [NeoForge](https://neoforged.net/) for Minecraft 1.21.1, version 21.1.200 or later.
-2. Download the jar from [Releases](https://github.com/TDWolff/ArrakisAwakens/releases).
+2. Download the jar from [Releases](https://github.com/TDWolff/Arrakis-A-New-Frontier/releases).
 3. Put it in your `mods` folder.
 
 In multiplayer, the server and every player need the mod.
@@ -67,7 +67,7 @@ See [docs/DESIGN.md](docs/DESIGN.md) for the design decisions.
 
 ## Feedback
 
-Bugs and ideas go in [Issues](https://github.com/TDWolff/ArrakisAwakens/issues). For a crash, please attach the crash report and your mod list.
+Bugs and ideas go in [Issues](https://github.com/TDWolff/Arrakis-A-New-Frontier/issues). For a crash, please attach the crash report and your mod list.
 
 ## Licence
 
