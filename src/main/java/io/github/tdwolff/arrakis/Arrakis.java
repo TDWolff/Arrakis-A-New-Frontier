@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import io.github.tdwolff.arrakis.registry.ArrakisAttachments;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
+import io.github.tdwolff.arrakis.water.Thirst;
 import io.github.tdwolff.arrakis.world.ArrakisSpawn;
 import io.github.tdwolff.arrakis.world.DuneProfile;
 import io.github.tdwolff.arrakis.worm.SinkholeEntity;
@@ -15,6 +16,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.slf4j.Logger;
@@ -32,7 +34,10 @@ public final class Arrakis {
         modBus.addListener(RegisterEvent.class, event -> event.register(
                 Registries.DENSITY_FUNCTION_TYPE, id("dune_profile"), DuneProfile.CODEC::codec));
         NeoForge.EVENT_BUS.addListener(ArrakisSpawn::onCreateSpawn);
+        modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(Thirst::registerRule));
         NeoForge.EVENT_BUS.addListener(WormHearing::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(Thirst::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(Thirst::onHeal);
         NeoForge.EVENT_BUS.addListener(SinkholeEntity::onDrops);
         NeoForge.EVENT_BUS.addListener(SinkholeEntity::onExperienceDrop);
         NeoForge.EVENT_BUS.addListener(WormCommands::onRegister);

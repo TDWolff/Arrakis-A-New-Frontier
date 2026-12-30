@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "arrakis:item/dew_flask_0"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "arrakis:drinks": 0.25
+      },
+      "model": "arrakis:item/dew_flask_1"
+    },
+    {
+      "predicate": {
+        "arrakis:drinks": 0.5
+      },
+      "model": "arrakis:item/dew_flask_2"
+    },
+    {
+      "predicate": {
+        "arrakis:drinks": 0.75
+      },
+      "model": "arrakis:item/dew_flask_3"
+    },
+    {
+      "predicate": {
+        "arrakis:drinks": 1.0
+      },
+      "model": "arrakis:item/dew_flask_4"
+    }
+  ]
+}

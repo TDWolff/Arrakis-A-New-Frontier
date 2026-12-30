@@ -15,6 +15,8 @@ public final class ArrakisConfig {
     public static final ModConfigSpec.IntValue DEEP_DESERT_DISTANCE;
     public static final ModConfigSpec.DoubleValue FROM_BELOW_CHANCE;
 
+    public static final ModConfigSpec.IntValue WATER_TICKS;
+
     static {
         var builder = new ModConfigSpec.Builder();
         builder.comment("How well sandworms hear players. A worm is called when a player's noise reaches 100.").push("worm_hearing");
@@ -29,6 +31,10 @@ public final class ArrakisConfig {
                 .defineInRange("deepDesertDistance", 2000, 0, 30_000_000);
         FROM_BELOW_CHANCE = builder.comment("How often a worm opens a sinkhole beneath its prey instead of charging it, from 0 to 1")
                 .defineInRange("fromBelowChance", 0.15, 0, 1);
+        builder.pop();
+        builder.push("water");
+        WATER_TICKS = builder.comment("Ticks a full bar of water lasts when taking it easy in the open. Sprinting and midday sun on sand use it faster.")
+                .defineInRange("fullBarTicks", 24000, 200, 10_000_000);
         builder.pop();
         SPEC = builder.build();
     }

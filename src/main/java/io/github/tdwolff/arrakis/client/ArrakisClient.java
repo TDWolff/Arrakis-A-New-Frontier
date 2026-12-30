@@ -1,17 +1,23 @@
 package io.github.tdwolff.arrakis.client;
 
 import io.github.tdwolff.arrakis.Arrakis;
+import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
+import io.github.tdwolff.arrakis.water.DewFlaskItem;
 import io.github.tdwolff.arrakis.worm.WormEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 
@@ -24,6 +30,11 @@ public final class ArrakisClient {
             event.registerEntityRenderer(ArrakisEntities.WORM.get(), WormRenderer::new);
             event.registerEntityRenderer(ArrakisEntities.SINKHOLE.get(), SinkholeRenderer::new);
         });
+        modBus.addListener(RegisterGuiLayersEvent.class,
+                event -> event.registerAbove(VanillaGuiLayers.FOOD_LEVEL, Arrakis.id("thirst"), ThirstBar::render));
+        modBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(() -> ItemProperties.register(
+                ArrakisBlocks.DEW_FLASK.get(), Arrakis.id("drinks"),
+                (stack, level, entity, seed) -> (float) DewFlaskItem.drinks(stack) / DewFlaskItem.CAPACITY)));
         modBus.addListener(RegisterParticleProvidersEvent.class,
                 event -> event.registerSpriteSet(ArrakisEntities.SAND_HAZE.get(), sprites ->
                         (options, level, x, y, z, dx, dy, dz) -> new SandHaze(options, level, x, y, z, dx, dy, dz, sprites)));

@@ -1,13 +1,16 @@
 package io.github.tdwolff.arrakis.worm;
 
 import io.github.tdwolff.arrakis.registry.ArrakisAttachments;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import io.github.tdwolff.arrakis.water.Thirst;
+import io.github.tdwolff.arrakis.water.ThirstData;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** Operator commands for testing and tuning worms. */
+/** Operator commands for testing and tuning. */
 public final class WormCommands {
     private WormCommands() {}
 
@@ -24,6 +27,12 @@ public final class WormCommands {
         event.getDispatcher().register(Commands.literal("arrakis")
                 .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(worm)
+                .then(Commands.literal("water").then(Commands.argument("amount", IntegerArgumentType.integer(0, ThirstData.FULL)).executes(context -> {
+                    int amount = IntegerArgumentType.getInteger(context, "amount");
+                    Thirst.setWater(context.getSource().getPlayerOrException(), amount);
+                    context.getSource().sendSuccess(() -> Component.translatable("commands.arrakis.water.set", amount), false);
+                    return amount;
+                })))
                 .then(Commands.literal("noise").executes(context -> {
                     WormNoise noise = context.getSource().getPlayerOrException().getData(ArrakisAttachments.WORM_NOISE);
                     noise.showReadout = !noise.showReadout;
