@@ -11,9 +11,13 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -28,11 +32,13 @@ public final class Thirst {
 
     private static final int DAMAGE_TICKS = 40;
     private static final float DAMAGE = 1;
-    private static final int DAY = 24000;
     /** Cooling from one drink. */
     private static final double DRINK_COOLS = 0.1;
-    private static final int HOT_FROM = 3000;
-    private static final int HOT_UNTIL = 9000;
+    /** How far away something can stand and still cast its shadow on a player. */
+    private static final double SHADOW_REACH = 96;
+    /** Above this share of its full height the sun is at its strongest. Lower down it heats more slowly. */
+    private static final double HIGH_SUN = 0.7;
+    private static final int SUN_CHECK_TICKS = 5;
 
     private Thirst() {}
 
@@ -65,12 +71,13 @@ public final class Thirst {
     /** Uses water for one tick of a player who gets thirsty here, and hurts a player who has none left. Returns whether the bar changed. */
     public static boolean tick(Player player, ThirstData data) {
         data.active = true;
-        BlockPos pos = player.blockPosition();
         Level level = player.level();
         boolean onSand = level.getBlockState(player.getOnPos()).is(BlockTags.SAND);
-        boolean openSky = level.canSeeSky(pos);
-        boolean changed = data.setHeat(data.heat() + heatChange(player.isSprinting(), openSky, onSand, level.getDayTime()));
-        double rate = rate(player.isSprinting(), openSky, level.getDayTime(), data.heat());
+        if (player.tickCount % SUN_CHECK_TICKS == 0) {
+            data.sunlight = sunlight(level, player.getEyePosition(), level.getTimeOfDay(1));
+        }
+        boolean changed = data.setHeat(data.heat() + heatChange(player.isSprinting(), data.sunlight, onSand));
+        double rate = rate(player.isSprinting(), data.sunlight, data.heat());
         double lost = rate * ThirstData.FULL / ArrakisConfig.WATER_TICKS.get();
         double share = StillsuitItem.caught(player);
         // Someone who has run dry has nothing left to catch.
@@ -89,20 +96,39 @@ public final class Thirst {
         return changed;
     }
 
-    /** How much hotter or cooler a player gets in one tick. Only direct midday sun heats them up. */
-    public static double heatChange(boolean sprinting, boolean openSky, boolean onSand, long dayTime) {
-        long time = Math.floorMod(dayTime, DAY);
-        if (!openSky || time < HOT_FROM || time >= HOT_UNTIL) {
-            return -1.0 / ArrakisConfig.COOL_TICKS.get();
+    /**
+     * How strongly the sun shines on a place, from 0 in any shadow or at night to 1 under a high sun. Looks along the line
+     * to the sun, so walls, cliffs and overhangs shade whatever is behind them. Glass lets it through.
+     *
+     * @param timeOfDay where the sun is, as from {@link Level#getTimeOfDay}: 0 overhead, 0.25 setting, 0.75 rising
+     */
+    public static double sunlight(Level level, Vec3 eye, float timeOfDay) {
+        double angle = timeOfDay * Math.PI * 2;
+        double height = Math.cos(angle);
+        if (height <= 0) {
+            return 0;
         }
-        return (onSand ? 1 : 0.5) * (sprinting ? 1.5 : 1) / ArrakisConfig.HEAT_TICKS.get();
+        Vec3 sun = new Vec3(-Math.sin(angle), height, 0);
+        double reach = SHADOW_REACH;
+        // Never loads land just to see whether it casts a shadow.
+        while (reach > 1 && !level.hasChunkAt(BlockPos.containing(eye.add(sun.scale(reach))))) {
+            reach /= 2;
+        }
+        var line = new ClipContext(eye, eye.add(sun.scale(reach)), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, CollisionContext.empty());
+        return level.clip(line).getType() == HitResult.Type.MISS ? Math.min(1, height / HIGH_SUN) : 0;
     }
 
-    /** How fast water is used, where 1 is taking it easy in the open while cool. Grows exponentially with heat. */
-    public static double rate(boolean sprinting, boolean openSky, long dayTime, double heat) {
-        long time = Math.floorMod(dayTime, DAY);
-        boolean night = time >= DewCollectorBlockEntity.DUSK && time < DewCollectorBlockEntity.DAWN;
-        double rate = Math.pow(ArrakisConfig.HEAT_DRAIN.get(), heat) * (night || !openSky ? 0.75 : 1);
+    /** How much hotter or cooler a player gets in one tick. Standing in the sun is enough to heat them up. */
+    public static double heatChange(boolean sprinting, double sunlight, boolean onSand) {
+        if (sunlight <= 0) {
+            return -1.0 / ArrakisConfig.COOL_TICKS.get();
+        }
+        return sunlight * (onSand ? 1 : 0.5) * (sprinting ? 1.5 : 1) / ArrakisConfig.HEAT_TICKS.get();
+    }
+
+    /** How fast water is used, where 1 is taking it easy in the sun while still cool. Grows exponentially with heat. */
+    public static double rate(boolean sprinting, double sunlight, double heat) {
+        double rate = Math.pow(ArrakisConfig.HEAT_DRAIN.get(), heat) * (sunlight > 0 ? 1 : 0.75);
         return sprinting ? rate + 1 : rate;
     }
 

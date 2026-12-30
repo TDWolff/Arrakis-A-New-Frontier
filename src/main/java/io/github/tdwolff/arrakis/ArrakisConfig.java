@@ -42,8 +42,9 @@ public final class ArrakisConfig {
         builder.push("water");
         WATER_TICKS = builder.comment("Ticks a full bar of water lasts when taking it easy in the open. Sprinting and heat use it faster.")
                 .defineInRange("fullBarTicks", 24000, 200, 10_000_000);
-        HEAT_TICKS = builder.comment("Ticks in midday sun on sand until a player is as hot as they can get. Rock takes twice as long.")
-                .defineInRange("heatUpTicks", 4800, 20, 10_000_000);
+        // Renamed from heatUpTicks, so that worlds with the old, slower value in their config get this one.
+        HEAT_TICKS = builder.comment("Ticks under a high sun on sand until a player is as hot as they can get, even standing still. Rock takes twice as long.")
+                .defineInRange("sunHeatTicks", 2000, 20, 10_000_000);
         COOL_TICKS = builder.comment("Ticks out of the sun to cool down from there").defineInRange("coolDownTicks", 1800, 20, 10_000_000);
         HEAT_DRAIN = builder.comment("How many times faster water is used at full heat. It grows exponentially up to this.")
                 .defineInRange("heatDrain", 8.0, 1, 100);

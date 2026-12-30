@@ -9,6 +9,9 @@ Each version's section is also published as the description of its GitHub releas
 ### Added
 - **Stillsuits.** Two suits that catch part of the water your body loses, so a full bar lasts much longer. The patchwork suit catches up to 40% and the stillsuit up to 75%. You need the helmet and the chest before anything is caught. Leggings and boots add more, and it jumps once all four pieces match and the suit is sealed. Caught water collects in a pocket on the chest, shown beside your water bar. Press `G` to sip it before the pocket is full. They also protect you a little, like leather and chainmail. Creative only for now.
 
+### Changed
+- **Heat follows the sun.** You heat up whenever the sun can see you, all day long and even if you stand still, by about 1% a second when it is high. Step into any shadow to cool down: a roof, a cliff, a wall or an arch. Shadows move with the sun.
+
 ## [0.0.3-alpha] - 2026-12-30
 
 The desert itself is now against you. You get thirsty, the midday sun wears you down, and past the rock islands lies the Deep Desert, home of the grandfather. This is a test build, so expect rough edges.

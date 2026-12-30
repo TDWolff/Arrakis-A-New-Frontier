@@ -36,6 +36,8 @@ public final class ThirstData {
     /** Whether this player gets thirsty where they are. The bar only shows if so. */
     boolean active;
     int dryTicks;
+    /** How strongly the sun shone on this player when last checked. */
+    double sunlight;
 
     public ThirstData() {
         this(FULL, 0, 0, 0);

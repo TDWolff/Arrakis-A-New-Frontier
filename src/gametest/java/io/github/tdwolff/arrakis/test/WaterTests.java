@@ -22,6 +22,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -33,30 +34,28 @@ public final class WaterTests {
     private static final int NIGHT = DewCollectorBlockEntity.DAWN - DewCollectorBlockEntity.DUSK;
 
     /** Runs a full bar down without a world. Returns how many ticks it lasted. */
-    private static int ticksUntilDry(boolean sprinting, boolean openSky, boolean onSand, long dayTime) {
+    private static int ticksUntilDry(boolean sprinting, double sunlight, boolean onSand) {
         double heat = 0;
         double water = ThirstData.FULL;
         int ticks = 0;
         while (water > 0 && ticks < 200_000) {
-            heat = Math.clamp(heat + Thirst.heatChange(sprinting, openSky, onSand, dayTime), 0, 1);
-            water -= Thirst.rate(sprinting, openSky, dayTime, heat) * ThirstData.FULL / ArrakisConfig.WATER_TICKS.get();
+            heat = Math.clamp(heat + Thirst.heatChange(sprinting, sunlight, onSand), 0, 1);
+            water -= Thirst.rate(sprinting, sunlight, heat) * ThirstData.FULL / ArrakisConfig.WATER_TICKS.get();
             ticks++;
         }
         return ticks;
     }
 
     @GameTest(template = "empty")
-    public static void heatDecidesHowLongWaterLasts(GameTestHelper helper) {
-        int morning = ticksUntilDry(false, true, true, 1000);
-        int midday = ticksUntilDry(false, true, true, 6000);
-        int rock = ticksUntilDry(false, true, false, 6000);
-        int shade = ticksUntilDry(false, false, true, 6000);
-        int sprint = ticksUntilDry(true, true, true, 6000);
-        helper.assertTrue(Math.abs(morning - ArrakisConfig.WATER_TICKS.get()) < 50, "an easy morning lasted " + morning);
-        helper.assertTrue(midday > 5400 && midday < 6200, "midday on sand lasted " + midday);
-        helper.assertTrue(rock > midday && rock < morning, "midday on rock lasted " + rock);
-        helper.assertTrue(shade > morning, "shade lasted only " + shade);
-        helper.assertTrue(sprint < midday, "sprinting at midday lasted " + sprint);
+    public static void sunDecidesHowLongWaterLasts(GameTestHelper helper) {
+        int sand = ticksUntilDry(false, 1, true);
+        int rock = ticksUntilDry(false, 1, false);
+        int early = ticksUntilDry(false, 0.3, true);
+        int shade = ticksUntilDry(false, 0, true);
+        int sprint = ticksUntilDry(true, 1, true);
+        helper.assertTrue(sand > 3600 && sand < 4800, "high sun on sand lasted " + sand);
+        helper.assertTrue(rock > sand && early > sand && sprint < sand, "wrong order: " + sprint + ", " + sand + ", " + rock + ", " + early);
+        helper.assertTrue(shade > ArrakisConfig.WATER_TICKS.get(), "shade lasted only " + shade);
         helper.succeed();
     }
 
@@ -64,11 +63,11 @@ public final class WaterTests {
     public static void drainGrowsFasterAndFaster(GameTestHelper helper) {
         double last = 0;
         for (int step = 0; step < 10; step++) {
-            double growth = Thirst.rate(false, true, 6000, (step + 1) / 10.0) - Thirst.rate(false, true, 6000, step / 10.0);
+            double growth = Thirst.rate(false, 1, (step + 1) / 10.0) - Thirst.rate(false, 1, step / 10.0);
             helper.assertTrue(growth > last, "the drain stopped speeding up at step " + step);
             last = growth;
         }
-        helper.assertTrue(Math.abs(Thirst.rate(false, true, 6000, 1) - ArrakisConfig.HEAT_DRAIN.get()) < 0.001, "wrong drain at full heat");
+        helper.assertTrue(Math.abs(Thirst.rate(false, 1, 1) - ArrakisConfig.HEAT_DRAIN.get()) < 0.001, "wrong drain at full heat");
         helper.succeed();
     }
 
@@ -91,11 +90,44 @@ public final class WaterTests {
     }
 
     @GameTest(template = "empty")
-    public static void onlyMiddaySunHeatsYouUp(GameTestHelper helper) {
-        helper.assertTrue(Thirst.heatChange(false, true, true, 6000) > 0, "midday sun does not heat");
-        helper.assertTrue(Thirst.heatChange(false, false, true, 6000) < 0, "shade does not cool");
-        helper.assertTrue(Thirst.heatChange(false, true, true, DAY * 3 + 18000) < 0, "night does not cool");
-        helper.assertTrue(Thirst.heatChange(false, true, true, 1000) < 0, "early morning heats");
+    public static void standingInTheSunHeatsYouUp(GameTestHelper helper) {
+        double heat = 0;
+        for (int tick = 0; tick < 200; tick++) {
+            heat += Thirst.heatChange(false, 1, true);
+        }
+        helper.assertTrue(Math.abs(heat - 0.1) < 0.001, "ten seconds in the sun gave " + heat);
+        helper.assertTrue(Thirst.heatChange(false, 0, true) < 0, "shade does not cool");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", skyAccess = true)
+    public static void shadowsFollowTheSun(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var sky = level.dimensionType();
+        Vec3 eye = helper.absoluteVec(new Vec3(1.5, 100, 1.5));
+        BlockPos at = BlockPos.containing(eye);
+        float morning = sky.timeOfDay(2000);
+        float noon = sky.timeOfDay(6000);
+        float evening = sky.timeOfDay(10000);
+        helper.assertTrue(Thirst.sunlight(level, eye, noon) == 1, "no sun at noon");
+        helper.assertTrue(Thirst.sunlight(level, eye, sky.timeOfDay(500)) > 0, "no sun in the morning");
+        helper.assertTrue(Thirst.sunlight(level, eye, sky.timeOfDay(500)) < 0.6, "the low sun is too strong");
+        helper.assertTrue(Thirst.sunlight(level, eye, sky.timeOfDay(18000)) == 0, "the sun shines at night");
+        // A wall to the east, where the sun comes up.
+        for (int up = -1; up <= 2; up++) {
+            level.setBlockAndUpdate(at.offset(1, up, 0), Blocks.STONE.defaultBlockState());
+        }
+        helper.assertTrue(Thirst.sunlight(level, eye, morning) == 0, "the wall casts no shadow in the morning");
+        helper.assertTrue(Thirst.sunlight(level, eye, noon) == 1, "the wall casts a shadow at noon");
+        helper.assertTrue(Thirst.sunlight(level, eye, evening) > 0, "the wall casts its shadow the wrong way");
+        level.setBlockAndUpdate(at.above(20), Blocks.STONE.defaultBlockState());
+        helper.assertTrue(Thirst.sunlight(level, eye, noon) == 0, "a roof gives no shade");
+        level.setBlockAndUpdate(at.above(20), Blocks.GLASS.defaultBlockState());
+        helper.assertTrue(Thirst.sunlight(level, eye, noon) == 1, "glass gives shade");
+        for (int up = -1; up <= 2; up++) {
+            level.removeBlock(at.offset(1, up, 0), false);
+        }
+        level.removeBlock(at.above(20), false);
         helper.succeed();
     }
 
