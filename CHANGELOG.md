@@ -6,7 +6,13 @@ Each version's section is also published as the description of its GitHub releas
 
 ## [Unreleased]
 
-### Changed
+## [0.0.1] - 2026-12-29
+
+The first complete build of the desert and the worms that hunt you across it. Explore an all-desert world of rock islands and dunes, where noise on the sand calls a worm: a juvenile, an adult or, far from home, the grandfather. Reach rock or go quiet to escape. Worms can't hurt you yet.
+
+To play, create a new world and set **World Type** to **Arrakis** on the World tab. You need NeoForge 21.1.200 or later for Minecraft 1.21.1.
+
+### Changed since 0.0.1-alpha.1
 - Worms now slide out of the sand nose first, with the body following from the same spot, instead of rising all at once.
 - Worms move smoothly instead of in small steps.
 - Worms now burrow when they leave. The head goes under first and the whole body follows it down, still moving, until the tail slips out of sight.
