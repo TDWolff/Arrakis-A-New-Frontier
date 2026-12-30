@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Water, rough sketch</title>
+<style>
+:root{--sand:#d9a566;--dune:#b8763e;--ink:#2a1812;--pale:#f3dcb4;--eye:#1f6fd6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:var(--sand);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif}
+.w{max-width:1100px;margin:auto;padding:24px 16px}
+h1,h2{line-height:1.1;margin:0}h2{margin-top:36px}p{margin:8px 0;max-width:68ch}
+canvas{display:block}
+#hud{width:100%;image-rendering:pixelated;background:#e3c48f;margin-top:12px}
+#stage{height:min(56vh,460px);background:#dcc49a;margin-top:12px;touch-action:pan-y}#stage canvas{width:100%;height:100%;cursor:grab}
+label{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0;font-weight:700}
+input[type=range]{flex:1 1 240px;min-height:44px;accent-color:var(--ink)}
+input:focus-visible{outline:3px solid var(--eye);outline-offset:2px}
+.items{display:flex;flex-wrap:wrap;gap:28px;margin-top:12px}.items canvas{width:128px;height:128px;image-rendering:pixelated;background:#c08a50}
+.items p{margin:6px 0 0;font-weight:700}
+</style></head><body><main class="w">
+<h1>Water</h1>
+<p>Rough sketch for critique. Nothing here is in the game yet.</p>
+<h2>Water bar</h2>
+<p>Ten drops, right above the hunger bar. They empty from the left, one half at a time, like hunger. At zero you start losing hearts at once, until you drink or die.</p>
+<canvas id="hud" width="224" height="62" role="img" aria-label="Health, hunger and water bars above the hotbar"></canvas>
+<label>Water <input id="water" type="range" min="0" max="20" value="13"><span id="waterText" aria-live="polite"></span></label>
+<h2>Dew collector</h2>
+<p>One block. A woven sail leans over a stone basin: dew forms on it at night, runs down to the lip and drips in. It only works on rock, under open sky. Drag to turn it.</p>
+<div id="stage"></div>
+<label>Time of night <input id="night" type="range" min="0" max="100" value="60"><span id="nightText" aria-live="polite"></span></label>
+<h2>Dew flask</h2>
+<p>A squat clay flask with a shoulder strap. The window in its side shows how much is left. Use it on a full collector to fill it, and hold it to drink.</p>
+<div class="items" id="flasks"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+function sprite(g,rows,pal,x,y,flip){rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(pal[c]){g.fillStyle=pal[c];g.fillRect(x+(flip?r.length-1-i:i),y+j,1,1)}}))}
+// 9x9 icons, drawn for this mod.
+const DROP=['....o....','...oao...','...oao...','..oabbo..','.oabbbbo.','.oabbbco.','.obbbbco.','..obbco..','...ooo...'];
+const FULL={o:'#10333b',a:'#c9f6f0',b:'#39b9c4',c:'#1f8391'},EMPTY={o:'#10333b',a:'#4b4038',b:'#3b322c',c:'#2f2823'};
+const HEART=['.........','.oo...oo.','oaro.orro','orrrorrro','orrrrrrro','.orrrrro.','..orrro..','...oro...','....o....'],HP={o:'#2a0d10',a:'#f6c1b4',r:'#c23a34'},HE={o:'#2a0d10',a:'#4b3434',r:'#3f2b2b'};
+const FOOD=['.....oo..','....obbo.','...obabbo','...obbbbo','...obbbo.','..oboo...','.owo.....','owwo.....','.oo......'],FD={o:'#2b170b',a:'#d9975a',b:'#a5602f',w:'#efe2c8'};
+function half(g,x,y){// left half empty, right half full
+ sprite(g,DROP,EMPTY,x,y);g.save();g.beginPath();g.rect(x+4,y,5,9);g.clip();sprite(g,DROP,FULL,x,y);g.restore()}
+let hearts=20,hurt=0;
+function hud(){const g=$('hud').getContext('2d'),v=+$('water').value;g.clearRect(0,0,224,62);
+ const shake=v<=4?()=>Math.random()<.25?1:0:()=>0,x0=21,right=x0+182;
+ for(let i=0;i<9;i++){g.fillStyle='#4a3a30';g.fillRect(x0+i*20,38,22,22);g.fillStyle='#8c7a68';g.fillRect(x0+1+i*20,39,20,20);g.fillStyle='#6d5d4e';g.fillRect(x0+2+i*20,40,18,18)}
+ sprite(g,FLASK,flaskPal(1),x0+3,41);
+ g.fillStyle='#4a3a30';g.fillRect(x0,33,182,3);g.fillStyle='#8fae3c';g.fillRect(x0+1,34,70,1);
+ for(let i=0;i<10;i++){sprite(g,HEART,hearts>i*2?HP:HE,x0+i*8,23+(hurt>0&&i%2?1:0));
+  sprite(g,FOOD,FD,right-9-i*8,23);const y=13-shake(),x=right-9-i*8;if(v>=i*2+2)sprite(g,DROP,FULL,x,y);else if(v===i*2+1)half(g,x,y);else sprite(g,DROP,EMPTY,x,y)}
+ $('waterText').textContent=v?`${v/2} drops`:'Dying of thirst'}
+const FLASK=['................','......kkkk......','......kppk......','.......cc.......','.....cccccc.....','...sclllcccdd...','..sclllcccccdd..','..sclwwwwwwcdd..','..sccwwwwwwcddd.','..sccwwwwwwcddd.','..sccwwwwwwcddd.','..sscwwwwwwcdds.','...sscccccddds..','....ssdddddss...','......ssss......','................'];
+function flaskPal(){return{k:'#3b2a20',p:'#c9a26a',c:'#8a5a44',l:'#ab755a',d:'#6a4132',s:'#d8c39a',w:'#2b211c'}}
+function flask(level){const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');sprite(g,FLASK,flaskPal(),0,0);
+ for(let j=0;j<5;j++)if(5-j<=level)for(let i=5;i<11;i++){g.fillStyle=5-j===level?'#a8ece8':(i+j)%4?'#39b9c4':'#1f8391';g.fillRect(i,7+j,1,1)}return c}
+[['Empty',0],['Half full',3],['Full',5]].forEach(([n,l])=>{const d=document.createElement('div'),c=flask(l);c.setAttribute('role','img');c.setAttribute('aria-label',n+' dew flask');d.append(c);d.insertAdjacentHTML('beforeend',`<p>${n}</p>`);$('flasks').append(d)});
+$('water').oninput=()=>{if(+$('water').value)hearts=20;hud()};
+setInterval(()=>{if(+$('water').value===0){hearts=hearts>0?hearts-1:20;hurt=2}else hurt=0;hud()},700);hud();
+
+if(!window.THREE)$('stage').innerHTML='<p class="w">The 3D view needs an internet connection to load.</p>';
+else{const T=THREE,R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));$('stage').append(R.domElement);
+ const S=new T.Scene(),C=new T.PerspectiveCamera(34,1,.1,100),day=new T.Color('#dcc49a'),dusk=new T.Color('#2c3047');S.background=day.clone();
+ const hemi=new T.HemisphereLight('#fff1d6','#7a5236',.75),sun=new T.DirectionalLight('#fff0d0',.55);sun.position.set(3,5,4);S.add(hemi,sun);
+ const tex=(base,vary,weave)=>{const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d'),k=new T.Color();for(let y=0;y<16;y++)for(let x=0;x<16;x++){k.set(base).multiplyScalar(1-vary/2+Math.random()*vary);if(weave&&(x+y)%2)k.multiplyScalar(.82);g.fillStyle='#'+k.getHexString();g.fillRect(x,y,1,1)}const t=new T.CanvasTexture(c);t.magFilter=t.minFilter=T.NearestFilter;return new T.MeshLambertMaterial({map:t})};
+ const rock=tex('#9a5f42',.16),dark=tex('#5a3a34',.14),cloth=tex('#e6d6b0',.08,true),wood=tex('#7b5a3a',.14),sand=tex('#d2a062',.1),water=new T.MeshLambertMaterial({color:'#39b9c4',transparent:true,opacity:.88}),bead=new T.MeshLambertMaterial({color:'#bff3ee'});
+ // Measured in model pixels, 16 to a block.
+ const G=new T.Group();S.add(G);const box=(p,m,w,h,d,x,y,z)=>{const b=new T.Mesh(new T.BoxGeometry(w/16,h/16,d/16),m);b.position.set(x/16,y/16,z/16);p.add(b);return b};
+ for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++)box(G,rock,16,16,16,x*16,-8,z*16);
+ box(G,dark,14,2,14,0,1,0);
+ for(const s of[-1,1]){box(G,rock,12,4,2,0,4,s*5);box(G,rock,2,4,8,s*5,4,0)}
+ for(const s of[-1,1]){box(G,wood,1.5,13,1.5,s*6.2,8.5,-6);box(G,wood,1.5,5,1.5,s*6.2,4.5,5.5)}
+ const sail=new T.Group();sail.position.set(0,10.2/16,-.6/16);sail.rotation.x=.62;G.add(sail);
+ box(sail,cloth,12,.6,13,0,0,0);box(sail,wood,14,1.2,1.2,0,0,-6.6);box(sail,wood,14,1.2,1.2,0,0,6.6);
+ const beads=[];for(let i=0;i<26;i++){const b=box(sail,bead,.7,.6,.7,-5+Math.random()*10,.5,-5.5+Math.random()*11);b.at=Math.random();beads.push(b)}
+ const pool=box(G,water,8,1,8,0,2.5,0),drip=box(G,bead,.7,1,.7,0,5,3.4);
+ let yaw=.6,pitch=.42,drag;const c=R.domElement;c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};c.onpointerup=c.onpointercancel=()=>drag=null;c.onpointermove=e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.009;pitch=Math.min(1.4,Math.max(.05,pitch+(e.clientY-drag[1])*.007));drag=[e.clientX,e.clientY]};
+ const size=()=>{const b=$('stage').getBoundingClientRect();R.setSize(b.width,b.height,false);C.aspect=b.width/b.height;C.updateProjectionMatrix()};addEventListener('resize',size);size();
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ (function loop(now){const n=$('night').value/100,level=Math.floor(n*4)/4,k=Math.sin(n*Math.PI);S.background.copy(day).lerp(dusk,k*.85);hemi.intensity=.75-.32*k;sun.intensity=.55-.38*k;
+  pool.visible=level>0;pool.scale.y=Math.max(.1,level*3);pool.position.y=(2+level*1.5)/16;
+  beads.forEach(b=>b.visible=n>.05&&n<.98&&b.at<k+.15);const t=still?.4:(now/900)%1;drip.visible=n>.1&&n<.98;drip.position.y=(7-t*4.5)/16;
+  $('nightText').textContent=n<.05?'Dusk: empty':n>.97?'Dawn: full, 4 drinks':`${Math.floor(n*4)} of 4 drinks`;
+  C.position.set(Math.sin(yaw)*Math.cos(pitch)*3.4,.45+Math.sin(pitch)*3.4,Math.cos(yaw)*Math.cos(pitch)*3.4);C.lookAt(0,.4,0);R.render(S,C);requestAnimationFrame(loop)})(0)}
+</script></body></html>
