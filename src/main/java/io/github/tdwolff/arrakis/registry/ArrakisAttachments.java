@@ -1,0 +1,24 @@
+package io.github.tdwolff.arrakis.registry;
+
+import io.github.tdwolff.arrakis.Arrakis;
+import io.github.tdwolff.arrakis.worm.WormNoise;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+public final class ArrakisAttachments {
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
+            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Arrakis.MOD_ID);
+
+    /** Saved with the player, so logging out does not silence them. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<WormNoise>> WORM_NOISE = ATTACHMENTS.register(
+            "worm_noise", () -> AttachmentType.builder(() -> new WormNoise()).serialize(WormNoise.CODEC).build());
+
+    private ArrakisAttachments() {}
+
+    public static void register(IEventBus modBus) {
+        ATTACHMENTS.register(modBus);
+    }
+}

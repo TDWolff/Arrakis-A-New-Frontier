@@ -1,0 +1,34 @@
+package io.github.tdwolff.arrakis;
+
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/** Difficulty settings, decided by the server. */
+public final class ArrakisConfig {
+    public static final ModConfigSpec SPEC;
+
+    public static final ModConfigSpec.DoubleValue SPRINT_NOISE;
+    public static final ModConfigSpec.DoubleValue WALK_NOISE;
+    public static final ModConfigSpec.DoubleValue SNEAK_NOISE;
+    public static final ModConfigSpec.DoubleValue FADE_ON_SAND;
+    public static final ModConfigSpec.DoubleValue FADE_OFF_SAND;
+
+    public static final ModConfigSpec.IntValue DEEP_DESERT_DISTANCE;
+
+    static {
+        var builder = new ModConfigSpec.Builder();
+        builder.comment("How well sandworms hear players. A worm is called when a player's noise reaches 100.").push("worm_hearing");
+        SPRINT_NOISE = builder.comment("Noise per block sprinted or ridden on sand").defineInRange("sprintNoise", 1.6, 0, 100);
+        WALK_NOISE = builder.comment("Noise per block walked on sand").defineInRange("walkNoise", 0.8, 0, 100);
+        SNEAK_NOISE = builder.comment("Noise per block sneaked on sand").defineInRange("sneakNoise", 0.05, 0, 100);
+        FADE_ON_SAND = builder.comment("Noise lost per second on sand").defineInRange("fadeOnSand", 1.5, 0, 100);
+        FADE_OFF_SAND = builder.comment("Noise lost per second on rock").defineInRange("fadeOffSand", 8.0, 0, 100);
+        builder.pop();
+        builder.push("worms");
+        DEEP_DESERT_DISTANCE = builder.comment("Blocks from the world spawn before the grandfather worm can come")
+                .defineInRange("deepDesertDistance", 2000, 0, 30_000_000);
+        builder.pop();
+        SPEC = builder.build();
+    }
+
+    private ArrakisConfig() {}
+}

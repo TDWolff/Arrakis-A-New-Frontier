@@ -1,0 +1,62 @@
+name: Release
+
+# Publishes a release when mod_version on main has no tag yet.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check version
+        id: version
+        run: |
+          version=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(dev|(alpha|beta|rc)(\.[0-9]+)?))?$ ]]; then
+            echo "::error::'$version' is not a version like 0.0.1-alpha, 0.0.1 or 1.0.0-rc.1"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$version" == *-dev ]] || git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
+            echo "Nothing to release for $version"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Read release notes
+        if: steps.version.outputs.publish
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: python3 scripts/release_notes.py "$VERSION" > "$RUNNER_TEMP/notes.md"
+      - uses: actions/setup-java@v4
+        if: steps.version.outputs.publish
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.version.outputs.publish
+      - run: ./gradlew build runGameTestServer
+        if: steps.version.outputs.publish
+      - name: Publish
+        if: steps.version.outputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          flags=()
+          # Everything before 1.0.0 is a pre-release, whatever its suffix.
+          if [[ "$VERSION" == *-* || "$VERSION" == 0.* ]]; then
+            flags+=(--prerelease)
+          fi
+          gh release create "v$VERSION" build/libs/*.jar \
+            --target "$GITHUB_SHA" \
+            --title "Arrakis: A New Frontier $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"

@@ -1,0 +1,51 @@
+package io.github.tdwolff.arrakis.worm;
+
+import com.mojang.serialization.Codec;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+
+/** How much noise one player has built up on the sand. */
+public final class WormNoise {
+    public static final float MAX = 100;
+    /** A worm that has heard a player keeps after them until their noise fades to this. */
+    private static final float LOST = 30;
+
+    public static final Codec<WormNoise> CODEC = Codec.FLOAT.xmap(WormNoise::new, WormNoise::level);
+
+    private float level;
+    private boolean heard;
+    boolean onSand;
+    boolean showReadout;
+    Vec3 lastPosition;
+    /** The last place the player was loud enough to hear. */
+    Vec3 heardAt;
+
+    public WormNoise() {}
+
+    private WormNoise(float level) {
+        this.level = Mth.clamp(level, 0, MAX);
+    }
+
+    public float level() {
+        return level;
+    }
+
+    /** Whether a worm has heard this player and not yet lost them. */
+    public boolean heard() {
+        return heard;
+    }
+
+    void silence() {
+        level = 0;
+        heard = false;
+    }
+
+    void change(double amount) {
+        level = Mth.clamp((float) (level + amount), 0, MAX);
+        if (level >= MAX) {
+            heard = true;
+        } else if (level <= LOST) {
+            heard = false;
+        }
+    }
+}

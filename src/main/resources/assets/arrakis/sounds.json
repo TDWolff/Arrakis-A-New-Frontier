@@ -1,0 +1,11 @@
+{
+  "worm.rumble": {
+    "subtitle": "subtitles.arrakis.worm.rumble",
+    "sounds": [
+      {
+        "name": "arrakis:worm/rumble",
+        "attenuation_distance": 96
+      }
+    ]
+  }
+}

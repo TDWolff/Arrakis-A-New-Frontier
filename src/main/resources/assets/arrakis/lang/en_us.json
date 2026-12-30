@@ -1,0 +1,18 @@
+{
+  "itemGroup.arrakis": "Arrakis: A New Frontier",
+  "generator.arrakis.arrakis": "Arrakis",
+  "biome.arrakis.open_desert": "Open Desert",
+  "biome.arrakis.rock_islands": "Rock Islands",
+  "block.arrakis.dune_sand": "Dune Sand",
+  "block.arrakis.desert_rock": "Desert Rock",
+  "block.arrakis.dark_desert_rock": "Dark Desert Rock",
+  "arrakis.noise.quiet": "Noise %s: off the sand",
+  "arrakis.noise.sand": "Noise %s: on sand",
+  "arrakis.noise.heard": "Noise %s: a worm has heard you",
+  "entity.arrakis.worm": "Worm",
+  "subtitles.arrakis.worm.rumble": "Sand rumbles",
+  "commands.arrakis.worm.coming": "A worm is on its way",
+  "commands.arrakis.worm.no_room": "There isn't enough open sand nearby",
+  "commands.arrakis.noise.on": "Showing how much noise you make",
+  "commands.arrakis.noise.off": "Hiding how much noise you make"
+}

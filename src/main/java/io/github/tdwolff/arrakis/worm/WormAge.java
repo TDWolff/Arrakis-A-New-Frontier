@@ -1,0 +1,52 @@
+package io.github.tdwolff.arrakis.worm;
+
+import net.minecraft.util.ByIdMap;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
+
+import java.util.function.IntFunction;
+
+/** A worm's age decides its size. The older the worm, the rarer it is. */
+public enum WormAge implements StringRepresentable {
+    JUVENILE("juvenile", 7, 0.44, 6),
+    ADULT("adult", 14, 0.42, 3),
+    /** Rare, and only in the deep desert. */
+    GRANDFATHER("grandfather", 50, 0.40, 0.8);
+
+    public static final IntFunction<WormAge> BY_ID =
+            ByIdMap.continuous(WormAge::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
+
+    /** Adults become more common with distance, from the world spawn to the edge of the deep desert. */
+    private static final float ADULT_CHANCE_AT_SPAWN = 0.15F;
+    private static final float ADULT_CHANCE_IN_DEEP_DESERT = 0.45F;
+    private static final float GRANDFATHER_CHANCE = 0.05F;
+
+    private final String name;
+    /** Blocks across. */
+    public final int width;
+    /** Blocks per tick. A sprinting player manages 0.28. */
+    public final double speed;
+    /** Sharpest turn, in degrees per tick. */
+    public final double turn;
+
+    WormAge(String name, int width, double speed, double turn) {
+        this.name = name;
+        this.width = width;
+        this.speed = speed;
+        this.turn = turn;
+    }
+
+    /** @param remoteness 0 at the world spawn, 1 in the deep desert */
+    public static WormAge pick(RandomSource random, float remoteness, boolean grandfatherAllowed) {
+        if (grandfatherAllowed && random.nextFloat() < GRANDFATHER_CHANCE) {
+            return GRANDFATHER;
+        }
+        return random.nextFloat() < Mth.lerp(remoteness, ADULT_CHANCE_AT_SPAWN, ADULT_CHANCE_IN_DEEP_DESERT) ? ADULT : JUVENILE;
+    }
+
+    @Override
+    public String getSerializedName() {
+        return name;
+    }
+}

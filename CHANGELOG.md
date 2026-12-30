@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to Arrakis: A New Frontier are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+Each version's section is also published as the description of its GitHub release.
+
+## [Unreleased]
+
+## [0.0.1-alpha] - 2026-12-29
+
+The first test build: the desert, and the first worms to hunt you across it. Worms can't hurt you yet.
+
+### Added
+- **Arrakis world type.** Choose it when creating a world. Rock islands rise in cliffs out of open dunes, with no water, Nether or End. You start on rock.
+- Dunes shaped by the wind, with a long slope on one side and a steep slip face on the other.
+- Dusty, cloudless skies.
+- Dune Sand, Desert Rock and Dark Desert Rock, with their own creative tab. Both rocks work as cobblestone in recipes.
+- Worm hearing. Moving on sand makes noise: sprinting is loudest, sneaking is close to silent, and rock at least two blocks thick hides you. Floors built on sand do not.
+- Worms travelling under the sand. Make too much noise and one comes for the last place it heard you, faster than you can sprint. Its long ridged back breaks the surface behind a V-shaped wave of sand and a trail of dust, and you can hear it rumble. It can't enter rock, and it can't do any harm yet.
+- Three ages of worm: juveniles (7 blocks wide), adults (14) and the grandfather (50). Older worms are rarer, and adults become more common the further you go from the world spawn. The grandfather only comes in the deep desert, 2,000 blocks out or more, and is a rare sight even there.
+- `/arrakis worm juvenile`, `adult` or `grandfather` lets operators call a worm.
+- `/arrakis noise` shows operators how much noise they are making. The values can be changed in the server config.

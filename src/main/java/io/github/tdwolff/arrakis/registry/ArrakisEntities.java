@@ -1,0 +1,43 @@
+package io.github.tdwolff.arrakis.registry;
+
+import io.github.tdwolff.arrakis.Arrakis;
+import io.github.tdwolff.arrakis.worm.WormEntity;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ArrakisEntities {
+    private static final DeferredRegister<EntityType<?>> ENTITIES =
+            DeferredRegister.create(Registries.ENTITY_TYPE, Arrakis.MOD_ID);
+    private static final DeferredRegister<SoundEvent> SOUNDS =
+            DeferredRegister.create(Registries.SOUND_EVENT, Arrakis.MOD_ID);
+
+    private static final DeferredRegister<ParticleType<?>> PARTICLES =
+            DeferredRegister.create(Registries.PARTICLE_TYPE, Arrakis.MOD_ID);
+
+    /** Not saved: a worm that unloads has gone back into the deep. */
+    public static final DeferredHolder<EntityType<?>, EntityType<WormEntity>> WORM = ENTITIES.register("worm",
+            () -> EntityType.Builder.<WormEntity>of(WormEntity::new, MobCategory.MISC)
+                    .sized(1, 1).fireImmune().noSave().clientTrackingRange(16).updateInterval(1).build("worm"));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> WORM_RUMBLE = SOUNDS.register("worm.rumble",
+            id -> SoundEvent.createVariableRangeEvent(id));
+
+    /** Always shown, so wormsign can be seen from far away even on low particle settings. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SAND_HAZE = PARTICLES.register("sand_haze",
+            () -> new SimpleParticleType(true));
+
+    private ArrakisEntities() {}
+
+    public static void register(IEventBus modBus) {
+        ENTITIES.register(modBus);
+        SOUNDS.register(modBus);
+        PARTICLES.register(modBus);
+    }
+}

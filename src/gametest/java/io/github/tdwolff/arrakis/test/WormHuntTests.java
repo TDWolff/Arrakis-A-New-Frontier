@@ -1,0 +1,101 @@
+package io.github.tdwolff.arrakis.test;
+
+import io.github.tdwolff.arrakis.Arrakis;
+import io.github.tdwolff.arrakis.ArrakisConfig;
+import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
+import io.github.tdwolff.arrakis.registry.ArrakisEntities;
+import io.github.tdwolff.arrakis.worm.WormAge;
+import io.github.tdwolff.arrakis.worm.WormEntity;
+import io.github.tdwolff.arrakis.worm.WormSpawner;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+@GameTestHolder(Arrakis.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class WormHuntTests {
+    private static final int LENGTH = 40;
+    private static final int WIDTH = 16;
+
+    @GameTest(template = "field", skyAccess = true)
+    public static void wormReachesNoise(GameTestHelper helper) {
+        WormEntity worm = wormOn(helper, LENGTH);
+        Vec3 goal = helper.absoluteVec(new Vec3(35, 2, 8));
+        travel(worm, goal);
+        double left = worm.position().subtract(goal).horizontalDistance();
+        helper.assertTrue(left < WormAge.JUVENILE.width * 0.75, "the worm stopped " + left + " blocks away");
+        helper.succeed();
+    }
+
+    @GameTest(template = "field", skyAccess = true)
+    public static void wormStopsAtRock(GameTestHelper helper) {
+        WormEntity worm = wormOn(helper, 24);
+        double front = travel(worm, helper.absoluteVec(new Vec3(38, 2, 8)));
+        double rock = helper.absoluteVec(new Vec3(24, 0, 0)).x;
+        helper.assertTrue(worm.isDiving(), "the worm did not give up");
+        helper.assertTrue(front > rock - 20, "the worm never set off");
+        helper.assertTrue(front < rock, "the worm entered rock");
+        helper.succeed();
+    }
+
+    @GameTest(template = "field", skyAccess = true)
+    public static void olderWormsAreRarer(GameTestHelper helper) {
+        int[] near = countAges(0, false);
+        int[] deep = countAges(1, true);
+        helper.assertTrue(near[0] > near[1] && near[2] == 0, "wrong mix of ages near spawn");
+        helper.assertTrue(deep[0] > deep[1] && deep[1] > deep[2], "wrong mix of ages in the deep desert");
+        helper.assertTrue(deep[1] > near[1] * 2, "adults are not more common in the deep desert");
+        helper.assertTrue(deep[2] > 400 && deep[2] < 600, "the grandfather came " + deep[2] + " times in 10000");
+        helper.succeed();
+    }
+
+    @GameTest(template = "field", skyAccess = true)
+    public static void deepDesertStartsFarFromSpawn(GameTestHelper helper) {
+        var level = helper.getLevel();
+        Vec3 spawn = level.getSharedSpawnPos().getCenter();
+        double distance = ArrakisConfig.DEEP_DESERT_DISTANCE.get();
+        helper.assertTrue(!(WormSpawner.remoteness(level, spawn.add(distance - 1, 0, 0)) >= 1), "too close to spawn");
+        helper.assertTrue(WormSpawner.remoteness(level, spawn.add(distance + 1, 0, 0)) >= 1, "not deep enough");
+        helper.succeed();
+    }
+
+    private static int[] countAges(float remoteness, boolean grandfatherAllowed) {
+        int[] counts = new int[WormAge.values().length];
+        var random = RandomSource.create(1);
+        for (int i = 0; i < 10000; i++) {
+            counts[WormAge.pick(random, remoteness, grandfatherAllowed).ordinal()]++;
+        }
+        return counts;
+    }
+
+    /** Lays sand up to a distance and rock beyond it, with a juvenile at the near end. */
+    private static WormEntity wormOn(GameTestHelper helper, int sandLength) {
+        for (int x = 0; x < LENGTH; x++) {
+            Block block = x < sandLength ? ArrakisBlocks.DUNE_SAND.get() : ArrakisBlocks.DESERT_ROCK.get();
+            for (int z = 0; z < WIDTH; z++) {
+                helper.setBlock(new BlockPos(x, 0, z), ArrakisBlocks.DARK_DESERT_ROCK.get());
+                helper.setBlock(new BlockPos(x, 1, z), block);
+            }
+        }
+        WormEntity worm = new WormEntity(ArrakisEntities.WORM.get(), helper.getLevel());
+        worm.setAge(WormAge.JUVENILE);
+        worm.setPos(helper.absoluteVec(new Vec3(2, 2, 8)));
+        return worm;
+    }
+
+    /** Runs a worm until it dives. Returns the furthest it got along the field. */
+    private static double travel(WormEntity worm, Vec3 goal) {
+        worm.headFor(goal);
+        double furthest = worm.getX();
+        for (int i = 0; i < 1000 && !worm.isDiving(); i++) {
+            worm.tick();
+            furthest = Math.max(furthest, worm.getX());
+        }
+        return furthest;
+    }
+}

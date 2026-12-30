@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sandworm ages, rough sketch</title>
+<style>
+:root{--sand:#d9a566;--dune:#b8763e;--rock:#3a2620;--ink:#2a1812;--pale:#f3dcb4}
+*{box-sizing:border-box}
+body{margin:0;color-scheme:light;background:var(--sand);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif}
+.w{max-width:1240px;margin:auto;padding:28px 16px}
+h1,h2{line-height:1.1;margin:0}h2{margin-top:36px}
+p{margin:8px 0;max-width:68ch}
+.scroll{overflow-x:auto;margin-top:12px}
+svg{display:block;width:100%;min-width:760px}
+text{font:700 7px system-ui,sans-serif;fill:var(--ink)}
+table{border-collapse:collapse;width:100%;min-width:620px;margin-top:12px}
+th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--dune);vertical-align:top}
+</style></head><body><main class="w">
+<h1>Sandworm ages</h1>
+<p>Rough sketch for critique. Everything is drawn to one scale. Widths are decided. Lengths, breach heights and sinkholes are proposals.</p>
+<h2>Wormsign from above</h2>
+<p>The wake tells you the age before you see any worm. The dark lines are the ring tops cutting through the crest.</p>
+<div class="scroll"><svg id="top" viewBox="0 0 420 150" role="img" aria-label="Wakes of the three ages from above, beside a player and a rock mesa"></svg></div>
+<h2>Breaching from the side</h2>
+<p>The mesa is as tall as the highest ones the world generates, about 90 blocks.</p>
+<div class="scroll"><svg id="side" viewBox="0 0 420 135" role="img" aria-label="Breaching arcs of the three ages beside a 90 block mesa"></svg></div>
+<h2>Numbers</h2>
+<div class="scroll"><table><thead><tr><th>Age</th><th>Width</th><th>Length</th><th>Breach height</th><th>Sinkhole across</th><th>How many</th></tr></thead><tbody id="rows"></tbody></table></div>
+</main><script>
+const AGES=[['Juvenile',7,'Most common'],['Adult',14,'Uncommon'],['Grandfather',50,'One in the whole world']];
+const length=w=>w*8,rise=w=>Math.round(w*1.7),hole=w=>Math.round(w*1.5);
+const $=id=>document.getElementById(id);
+let s='<rect width="420" height="150" fill="#d9a566"/>';
+for(let y=6;y<150;y+=16)s+=`<path d="M0 ${y}q52 -9 105 0t105 0t105 0t105 0" fill="none" stroke="#c98f50"/>`;
+// Wakes head right. Each is a V of raised sand with ring tops at its point.
+[[40,22,7],[52,62,14],[236,75,50]].forEach(([x,y,w],n)=>{
+ const back=w*2.4,half=w*1.25;
+ s+=`<path d="M${x} ${y}L${x-back} ${y-half}L${x-back*.72} ${y}L${x-back} ${y+half}Z" fill="#edc68c" opacity=".75"/>`;
+ s+=`<path d="M${x-back} ${y-half}L${x} ${y}L${x-back} ${y+half}" fill="none" stroke="#9c6231" stroke-width="${w*.09}" stroke-linejoin="round"/>`;
+ s+=`<ellipse cx="${x-w*.5}" cy="${y}" rx="${w*.75}" ry="${w*.5}" fill="#c08a50"/>`;
+ for(let i=0;i<4;i++){const r=w*(.44-.05*i),cx=x-w*(.05+.3*i);
+  s+=`<path d="M${cx} ${y-r}q${w*.16} ${r} 0 ${r*2}" fill="none" stroke="#3a2620" stroke-width="${w*.07}" stroke-dasharray="${w*.13} ${w*.05}"/>`}
+ s+=n<2?`<text x="${x+8}" y="${y+2.5}">${AGES[n][0]}, ${w}</text>`:`<text x="${x-60}" y="146">${AGES[n][0]}, ${w}</text>`});
+s+='<path d="M322 28l34 -12l42 9l14 38l-9 44l-36 19l-40 -14l-13 -42z" fill="#8a5237"/><path d="M340 42l22 -8l26 8l8 24l-9 26l-24 9l-22 -10l-8 -26z" fill="#6d3f2c"/><text x="350" y="72" style="fill:#f3dcb4">Mesa</text>';
+s+='<rect x="279" y="74.5" width="1" height="1" fill="#1f3f8a"/><circle cx="279.5" cy="75" r="4" fill="none" stroke="#1f3f8a" stroke-width=".7"/><text x="270" y="90">Player</text>';
+$('top').innerHTML=s;
+
+const G=115;
+s=`<rect width="420" height="135" fill="#ecc48b"/>`;
+[[45,7],[112,14],[238,50]].forEach(([x,w],n)=>{
+ // One stiff arc. The outer edge reaches the breach height.
+ const h=rise(w)-w/2,rx=w*1.1;
+ const arc=`M${x-rx} ${G+w}L${x-rx} ${G}A${rx} ${h} 0 0 1 ${x+rx} ${G}L${x+rx} ${G+w}`;
+ s+=`<path d="${arc}" fill="none" stroke="#5b3a2c" stroke-width="${w}"/><path d="${arc}" fill="none" stroke="#8a5c40" stroke-width="${w*.9}" stroke-dasharray="${w*.22} ${w*.06}"/>`});
+s+='<path d="M335 115V95h12V74h12V51h14V23h47V115z" fill="#8a5237"/><text x="378" y="75" style="fill:#f3dcb4">Mesa</text>';
+s+=`<rect y="${G}" width="420" height="20" fill="#c98f50"/><rect x="75" y="${G-1.8}" width=".8" height="1.8" fill="#1f3f8a"/><circle cx="75.4" cy="${G-1}" r="3.5" fill="none" stroke="#1f3f8a" stroke-width=".7"/>`;
+s+=`<text x="26" y="128">Juvenile</text><text x="66" y="107">You</text><text x="100" y="128">Adult</text><text x="212" y="128">Grandfather</text>`;
+$('side').innerHTML=s;
+$('rows').innerHTML=AGES.map(([a,w,c])=>`<tr><th>${a}</th><td>${w} blocks</td><td>${length(w)}</td><td>${rise(w)}</td><td>${hole(w)}</td><td>${c}</td></tr>`).join('');
+</script></body></html>

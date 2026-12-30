@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "arrakis:block/dark_desert_rock"
+      },
+      {
+        "model": "arrakis:block/dark_desert_rock",
+        "y": 90
+      },
+      {
+        "model": "arrakis:block/dark_desert_rock",
+        "y": 180
+      },
+      {
+        "model": "arrakis:block/dark_desert_rock",
+        "y": 270
+      }
+    ]
+  }
+}

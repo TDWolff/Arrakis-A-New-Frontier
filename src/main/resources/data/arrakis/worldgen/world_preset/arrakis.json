@@ -1,0 +1,46 @@
+{
+  "dimensions": {
+    "minecraft:overworld": {
+      "type": "arrakis:arrakis",
+      "generator": {
+        "type": "minecraft:noise",
+        "settings": "arrakis:arrakis",
+        "biome_source": {
+          "type": "minecraft:multi_noise",
+          "biomes": [
+            {
+              "biome": "arrakis:open_desert",
+              "parameters": {
+                "temperature": 0,
+                "humidity": 0,
+                "continentalness": [
+                  -2,
+                  0.22
+                ],
+                "erosion": 0,
+                "weirdness": 0,
+                "depth": 0,
+                "offset": 0
+              }
+            },
+            {
+              "biome": "arrakis:rock_islands",
+              "parameters": {
+                "temperature": 0,
+                "humidity": 0,
+                "continentalness": [
+                  0.22,
+                  2
+                ],
+                "erosion": 0,
+                "weirdness": 0,
+                "depth": 0,
+                "offset": 0
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
