@@ -126,7 +126,7 @@ public final class WormHuntTests {
         int[] counts = new int[WormAge.values().length];
         var random = RandomSource.create(1);
         for (int i = 0; i < 10000; i++) {
-            counts[WormAge.pick(random, remoteness, grandfatherAllowed).ordinal()]++;
+            counts[WormAge.pick(random, remoteness, grandfatherAllowed, 0).ordinal()]++;
         }
         return counts;
     }

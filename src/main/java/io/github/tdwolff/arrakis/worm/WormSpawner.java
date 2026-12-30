@@ -31,7 +31,7 @@ public final class WormSpawner {
         if (worm != null) {
             worm.notice(player);
         } else {
-            WormEntity called = call(level, player.position());
+            WormEntity called = call(level, player.position(), false);
             if (called != null) {
                 called.hunt(player);
             }
@@ -47,7 +47,7 @@ public final class WormSpawner {
             heard = true;
         }
         if (callsWorm && !heard) {
-            WormEntity called = call(level, place);
+            WormEntity called = call(level, place, true);
             if (called != null) {
                 called.hearThump(thumper);
             }
@@ -59,15 +59,19 @@ public final class WormSpawner {
                 .min(Comparator.comparingDouble(worm -> worm.distanceToSqr(place))).orElse(null);
     }
 
-    /** Brings a worm of a random age to a place, unless one is feeding nearby. */
-    private static WormEntity call(ServerLevel level, Vec3 place) {
+    /**
+     * Brings a worm of a random age to a place, unless one is feeding nearby. A thumper brings older worms the further it
+     * stands from rock, and the grandfather only on wide open sand.
+     */
+    private static WormEntity call(ServerLevel level, Vec3 place, boolean byThumper) {
         if (!level.getEntities(ArrakisEntities.SINKHOLE.get(), hole -> hole.distanceToSqr(place) < SHARED * SHARED).isEmpty()) {
             return null;
         }
         float remoteness = remoteness(level, place);
-        boolean grandfatherAllowed = remoteness >= 1
+        float lure = byThumper ? WormTerrain.openness(level, place) : 0;
+        boolean grandfatherAllowed = remoteness >= 1 && (!byThumper || lure >= 1)
                 && level.getEntities(ArrakisEntities.WORM.get(), worm -> worm.age() == WormAge.GRANDFATHER).isEmpty();
-        return summon(level, place, WormAge.pick(level.random, remoteness, grandfatherAllowed));
+        return summon(level, place, WormAge.pick(level.random, remoteness, grandfatherAllowed, lure));
     }
 
     /** How far out a place is: 0 at the world spawn, 1 in the deep desert, the only place the grandfather comes. */

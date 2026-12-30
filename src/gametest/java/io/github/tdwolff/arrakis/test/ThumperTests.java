@@ -10,9 +10,11 @@ import io.github.tdwolff.arrakis.worm.ThumperBlockEntity;
 import io.github.tdwolff.arrakis.worm.WormAge;
 import io.github.tdwolff.arrakis.worm.WormEntity;
 import io.github.tdwolff.arrakis.worm.WormHearing;
+import io.github.tdwolff.arrakis.worm.WormTerrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
@@ -138,6 +140,45 @@ public final class ThumperTests {
         helper.assertBlockPresent(Blocks.AIR, place);
         helper.assertBlockPresent(ArrakisBlocks.DUNE_SAND.get(), place.below());
         helper.succeed();
+    }
+
+    @GameTest(template = "field", skyAccess = true)
+    public static void thumpersCallOlderWorms(GameTestHelper helper) {
+        for (float remoteness : new float[]{0, 1}) {
+            int[] footsteps = countAges(remoteness, 0);
+            int[] halfway = countAges(remoteness, 0.5F);
+            int[] open = countAges(remoteness, 1);
+            helper.assertTrue(footsteps[1] < halfway[1] && halfway[1] < open[1], "adults did not become more common");
+            if (remoteness == 0) {
+                helper.assertTrue(open[2] == 0, "the grandfather came near spawn");
+            } else {
+                helper.assertTrue(open[2] > 1800 && open[2] < 2200, "the grandfather came " + open[2] + " times in 10000");
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "field", skyAccess = true)
+    public static void rockKeepsOlderWormsAway(GameTestHelper helper) {
+        helper.assertTrue(WormTerrain.openness(Vec3.ZERO, column -> true) == 1, "open sand did not count as open");
+        helper.assertTrue(WormTerrain.openness(Vec3.ZERO, column -> column.getX() < 30) == 0.375F, "rock 30 blocks away was misjudged");
+        field(helper);
+        for (int z = 0; z < 16; z++) {
+            helper.setBlock(new BlockPos(30, 1, z), ArrakisBlocks.DESERT_ROCK.get());
+            helper.setBlock(new BlockPos(30, 2, z), ArrakisBlocks.DESERT_ROCK.get());
+        }
+        float beside = WormTerrain.openness(helper.getLevel(), helper.absoluteVec(new Vec3(22.5, 2, 8.5)));
+        helper.assertTrue(beside == 0, "a place beside rock counted as open: " + beside);
+        helper.succeed();
+    }
+
+    private static int[] countAges(float remoteness, float lure) {
+        int[] counts = new int[WormAge.values().length];
+        var random = RandomSource.create(1);
+        for (int i = 0; i < 10000; i++) {
+            counts[WormAge.pick(random, remoteness, remoteness >= 1, lure).ordinal()]++;
+        }
+        return counts;
     }
 
     private static void assertEaten(GameTestHelper helper) {

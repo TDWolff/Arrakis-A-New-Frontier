@@ -22,6 +22,11 @@ public enum WormAge implements StringRepresentable {
     private static final float ADULT_CHANCE_IN_DEEP_DESERT = 0.45F;
     private static final float GRANDFATHER_CHANCE = 0.05F;
 
+    /** The same chances for a worm called by a thumper on wide open sand. */
+    private static final float THUMPER_ADULT_CHANCE_AT_SPAWN = 0.45F;
+    private static final float THUMPER_ADULT_CHANCE_IN_DEEP_DESERT = 0.75F;
+    private static final float THUMPER_GRANDFATHER_CHANCE = 0.2F;
+
     private final String name;
     /** Blocks across. */
     public final int width;
@@ -49,12 +54,17 @@ public enum WormAge implements StringRepresentable {
         this.comesFromBelow = comesFromBelow;
     }
 
-    /** @param remoteness 0 at the world spawn, 1 in the deep desert */
-    public static WormAge pick(RandomSource random, float remoteness, boolean grandfatherAllowed) {
-        if (grandfatherAllowed && random.nextFloat() < GRANDFATHER_CHANCE) {
+    /**
+     * @param remoteness 0 at the world spawn, 1 in the deep desert
+     * @param lure       0 for footsteps, up to 1 for a thumper far from any rock
+     */
+    public static WormAge pick(RandomSource random, float remoteness, boolean grandfatherAllowed, float lure) {
+        if (grandfatherAllowed && random.nextFloat() < Mth.lerp(lure, GRANDFATHER_CHANCE, THUMPER_GRANDFATHER_CHANCE)) {
             return GRANDFATHER;
         }
-        return random.nextFloat() < Mth.lerp(remoteness, ADULT_CHANCE_AT_SPAWN, ADULT_CHANCE_IN_DEEP_DESERT) ? ADULT : JUVENILE;
+        float footsteps = Mth.lerp(remoteness, ADULT_CHANCE_AT_SPAWN, ADULT_CHANCE_IN_DEEP_DESERT);
+        float thumper = Mth.lerp(remoteness, THUMPER_ADULT_CHANCE_AT_SPAWN, THUMPER_ADULT_CHANCE_IN_DEEP_DESERT);
+        return random.nextFloat() < Mth.lerp(lure, footsteps, thumper) ? ADULT : JUVENILE;
     }
 
     @Override

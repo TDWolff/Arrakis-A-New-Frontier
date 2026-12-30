@@ -11,7 +11,7 @@ Each version's section is also published as the description of its GitHub releas
 - **Heat, for testing.** Midday sun slowly heats you up, faster on sand than on rock. An orange-red glow closes in from the edges of the screen, and your water runs out faster and faster. Shade, night and drinking cool you down. It is switched on and off together with thirst.
 - **Dew collector.** Fills little by little through the night, up to 4 drinks, if it stands on rock under open sky. Put it up halfway through the night and you get half. Creative only for now.
 - **Dew flask.** Fill it at a dew collector. It holds 4 drinks and shows how much is left. Creative only for now.
-- **Thumper.** Plant this capsule on sand, right-click to wind it up to 4 turns, and get away. It pounds the ground for 15 seconds a turn and worms go for it instead of you, unless you sprint, which is louder. The worm swallows it and leaves. If it winds down first, pick it up and use it again. With no worm about, it calls one after about 22 seconds. Creative only for now.
+- **Thumper.** Plant this capsule on sand, right-click to wind it up to 4 turns, and get away. It pounds the ground for 15 seconds a turn and worms go for it instead of you, unless you sprint, which is louder. The worm swallows it and leaves. If it winds down first, pick it up and use it again. With no worm about, it calls one after about 22 seconds, and the further it stands from rock, the bigger that worm is likely to be. Creative only for now.
 - `/arrakis water <0-20>` and `/arrakis heat <0-100>` let operators set their water and heat.
 
 ## [0.0.2-alpha] - 2026-12-29
