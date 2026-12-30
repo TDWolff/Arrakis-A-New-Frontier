@@ -55,7 +55,7 @@ public enum WormAge implements StringRepresentable {
     }
 
     /**
-     * @param remoteness 0 at the world spawn, 1 in the deep desert
+     * @param remoteness 0 at the world spawn, 1 where adults are as common as they get
      * @param lure       0 for footsteps, up to 1 for a thumper far from any rock
      */
     public static WormAge pick(RandomSource random, float remoteness, boolean grandfatherAllowed, float lure) {

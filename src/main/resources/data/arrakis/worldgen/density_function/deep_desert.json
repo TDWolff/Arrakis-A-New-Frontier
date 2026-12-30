@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:flat_cache",
+  "argument": {
+    "type": "minecraft:min",
+    "argument1": 1,
+    "argument2": {
+      "type": "minecraft:add",
+      "argument1": {
+        "type": "minecraft:mul",
+        "argument1": 0.001,
+        "argument2": {
+          "type": "minecraft:add",
+          "argument1": -2000,
+          "argument2": {
+            "type": "arrakis:origin_distance"
+          }
+        }
+      },
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": 0.15,
+        "argument2": {
+          "type": "minecraft:noise",
+          "noise": "arrakis:deep_desert",
+          "xz_scale": 1,
+          "y_scale": 0
+        }
+      }
+    }
+  }
+}

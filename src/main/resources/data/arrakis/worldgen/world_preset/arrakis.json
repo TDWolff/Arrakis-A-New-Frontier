@@ -17,7 +17,28 @@
                   -2,
                   0.22
                 ],
-                "erosion": 0,
+                "erosion": [
+                  -2,
+                  0
+                ],
+                "weirdness": 0,
+                "depth": 0,
+                "offset": 0
+              }
+            },
+            {
+              "biome": "arrakis:deep_desert",
+              "parameters": {
+                "temperature": 0,
+                "humidity": 0,
+                "continentalness": [
+                  -2,
+                  0.22
+                ],
+                "erosion": [
+                  0,
+                  2
+                ],
                 "weirdness": 0,
                 "depth": 0,
                 "offset": 0
@@ -32,7 +53,10 @@
                   0.22,
                   2
                 ],
-                "erosion": 0,
+                "erosion": [
+                  -2,
+                  2
+                ],
                 "weirdness": 0,
                 "depth": 0,
                 "offset": 0

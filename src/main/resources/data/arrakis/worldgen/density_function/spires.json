@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:flat_cache",
+  "argument": {
+    "type": "arrakis:spires",
+    "where": {
+      "type": "minecraft:add",
+      "argument1": -0.06,
+      "argument2": "arrakis:deep_desert"
+    },
+    "scatter": {
+      "type": "minecraft:noise",
+      "noise": "arrakis:spire_scatter",
+      "xz_scale": 1,
+      "y_scale": 0
+    },
+    "spacing": 512,
+    "chance": 0.8
+  }
+}

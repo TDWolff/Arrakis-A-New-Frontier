@@ -2,6 +2,7 @@
   "itemGroup.arrakis": "Arrakis: A New Frontier",
   "generator.arrakis.arrakis": "Arrakis",
   "biome.arrakis.open_desert": "Open Desert",
+  "biome.arrakis.deep_desert": "Deep Desert",
   "biome.arrakis.rock_islands": "Rock Islands",
   "block.arrakis.dune_sand": "Dune Sand",
   "block.arrakis.desert_rock": "Desert Rock",

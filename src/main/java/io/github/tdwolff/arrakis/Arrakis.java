@@ -8,6 +8,8 @@ import io.github.tdwolff.arrakis.water.SleptNights;
 import io.github.tdwolff.arrakis.water.Thirst;
 import io.github.tdwolff.arrakis.world.ArrakisSpawn;
 import io.github.tdwolff.arrakis.world.DuneProfile;
+import io.github.tdwolff.arrakis.world.OriginDistance;
+import io.github.tdwolff.arrakis.world.Spires;
 import io.github.tdwolff.arrakis.worm.SinkholeEntity;
 import io.github.tdwolff.arrakis.worm.WormCommands;
 import io.github.tdwolff.arrakis.worm.WormHearing;
@@ -32,8 +34,11 @@ public final class Arrakis {
         ArrakisAttachments.register(modBus);
         ArrakisEntities.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, ArrakisConfig.SPEC);
-        modBus.addListener(RegisterEvent.class, event -> event.register(
-                Registries.DENSITY_FUNCTION_TYPE, id("dune_profile"), DuneProfile.CODEC::codec));
+        modBus.addListener(RegisterEvent.class, event -> event.register(Registries.DENSITY_FUNCTION_TYPE, types -> {
+            types.register(id("dune_profile"), DuneProfile.CODEC.codec());
+            types.register(id("origin_distance"), OriginDistance.CODEC.codec());
+            types.register(id("spires"), Spires.CODEC.codec());
+        }));
         NeoForge.EVENT_BUS.addListener(ArrakisSpawn::onCreateSpawn);
         modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(Thirst::registerRule));
         NeoForge.EVENT_BUS.addListener(WormHearing::onPlayerTick);

@@ -23,13 +23,34 @@
     "lava": 0,
     "temperature": 0,
     "vegetation": 0,
-    "erosion": 0,
+    "erosion": "arrakis:deep_desert",
     "depth": 0,
     "ridges": 0,
     "vein_toggle": 0,
     "vein_ridged": 0,
     "vein_gap": 0,
-    "continents": "arrakis:rock_mask",
+    "continents": {
+      "type": "minecraft:max",
+      "argument1": "arrakis:rock_mask",
+      "argument2": {
+        "type": "minecraft:spline",
+        "spline": {
+          "coordinate": "arrakis:spires",
+          "points": [
+            {
+              "location": 0,
+              "value": -1,
+              "derivative": 0
+            },
+            {
+              "location": 0.5,
+              "value": 0.5,
+              "derivative": 0
+            }
+          ]
+        }
+      }
+    },
     "initial_density_without_jaggedness": "arrakis:surface",
     "final_density": {
       "type": "minecraft:interpolated",
@@ -77,7 +98,8 @@
         "if_true": {
           "type": "minecraft:biome",
           "biome_is": [
-            "arrakis:open_desert"
+            "arrakis:open_desert",
+            "arrakis:deep_desert"
           ]
         },
         "then_run": {

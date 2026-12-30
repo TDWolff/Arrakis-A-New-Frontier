@@ -1,10 +1,14 @@
 package io.github.tdwolff.arrakis.worm;
 
+import io.github.tdwolff.arrakis.Arrakis;
 import io.github.tdwolff.arrakis.ArrakisConfig;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Comparator;
@@ -20,6 +24,9 @@ public final class WormSpawner {
     private static final int DIRECTIONS = 32;
     private static final double[] CLOSER = {1, 0.85, 0.7};
     private static final int RETRY_TICKS = 20;
+
+    /** The only places the grandfather comes. */
+    public static final TagKey<Biome> DEEP_DESERT = TagKey.create(Registries.BIOME, Arrakis.id("deep_desert"));
 
     private WormSpawner() {}
 
@@ -69,12 +76,12 @@ public final class WormSpawner {
         }
         float remoteness = remoteness(level, place);
         float lure = byThumper ? WormTerrain.openness(level, place) : 0;
-        boolean grandfatherAllowed = remoteness >= 1 && (!byThumper || lure >= 1)
+        boolean grandfatherAllowed = level.getBiome(BlockPos.containing(place)).is(DEEP_DESERT) && (!byThumper || lure >= 1)
                 && level.getEntities(ArrakisEntities.WORM.get(), worm -> worm.age() == WormAge.GRANDFATHER).isEmpty();
         return summon(level, place, WormAge.pick(level.random, remoteness, grandfatherAllowed, lure));
     }
 
-    /** How far out a place is: 0 at the world spawn, 1 in the deep desert, the only place the grandfather comes. */
+    /** How far out a place is: 0 at the world spawn, 1 where adults are as common as they get. */
     public static float remoteness(ServerLevel level, Vec3 position) {
         Vec3 spawn = level.getSharedSpawnPos().getCenter();
         double deep = Math.max(1, ArrakisConfig.DEEP_DESERT_DISTANCE.get());

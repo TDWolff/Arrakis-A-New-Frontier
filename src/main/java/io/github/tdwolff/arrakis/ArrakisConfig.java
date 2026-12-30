@@ -34,7 +34,7 @@ public final class ArrakisConfig {
                 .defineInRange("thumperNoise", 6.0, 0, 100);
         builder.pop();
         builder.push("worms");
-        DEEP_DESERT_DISTANCE = builder.comment("Blocks from the world spawn before the grandfather worm can come")
+        DEEP_DESERT_DISTANCE = builder.comment("Blocks from the world spawn until adult worms are as common as they get")
                 .defineInRange("deepDesertDistance", 2000, 0, 30_000_000);
         FROM_BELOW_CHANCE = builder.comment("How often a worm opens a sinkhole beneath its prey instead of charging it, from 0 to 1")
                 .defineInRange("fromBelowChance", 0.15, 0, 1);

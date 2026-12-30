@@ -15,10 +15,11 @@ What has been decided, and what is still open.
 | --- | --- |
 | World | Arrakis is the world itself, as its own world type. Other world types are untouched. |
 | Layout | Rock islands (outcrops, mesas, plateaus) separated by open dunes |
+| Deep desert | Its own biome, in a ring: from about 2,000 blocks from the middle of the world (the spawn is close to it) with a slightly wavy edge, there is nothing else. Mostly flat with patches of dunes. The only rock is lone spires, at most one to each 512-block square, about 30 to 55 blocks tall with a skirt that can be walked up from the sand. Rock islands thin out before the edge. The spires themselves count as Rock Islands, which is what makes them rock. Places where the grandfather comes are listed in the `arrakis:deep_desert` biome tag. |
 | Vanilla content | No Nether or End on Arrakis. Dune resources and progression replace vanilla's. |
 | Sandworm look | Our own creature: overlapping dark plates with pale rims and a double row of blunt fins. The mouth is the front end of the same body: one solid, round ring that never closes, in the same plates and colours, lined with staggered rows of crooked plated teeth that hook downward. No hinged jaws, no glow and no bristles. |
 | Sandworm | Cannot realistically be killed. Swallows players, mobs and machines on sand. |
-| Sandworm ages | Age sets the size: juveniles are 7 blocks wide, adults 14, the grandfather 50. Each is rarer than the last, and adults are more common further out. The grandfather has a 5% chance, only in the deep desert (2,000 blocks from the world spawn). Seeing two should be very unlikely. |
+| Sandworm ages | Age sets the size: juveniles are 7 blocks wide, adults 14, the grandfather 50. Each is rarer than the last, and adults are more common further out. The grandfather has a 5% chance, only in the deep desert biome. Seeing two should be very unlikely. |
 | Worm spawning | Random, weighted by place. Worms are never saved or tracked while nobody is near, to avoid lag. |
 | Placed rock | Two layers protect you, from being heard and from worms. One layer does not. |
 | Being swallowed | You lose everything on you: items, armour and experience. Nothing is recoverable. |

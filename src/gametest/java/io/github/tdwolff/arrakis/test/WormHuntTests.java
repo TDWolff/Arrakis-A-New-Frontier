@@ -113,12 +113,12 @@ public final class WormHuntTests {
     }
 
     @GameTest(template = "field", skyAccess = true)
-    public static void deepDesertStartsFarFromSpawn(GameTestHelper helper) {
+    public static void adultsPeakFarFromSpawn(GameTestHelper helper) {
         var level = helper.getLevel();
         Vec3 spawn = level.getSharedSpawnPos().getCenter();
         double distance = ArrakisConfig.DEEP_DESERT_DISTANCE.get();
         helper.assertTrue(!(WormSpawner.remoteness(level, spawn.add(distance - 1, 0, 0)) >= 1), "too close to spawn");
-        helper.assertTrue(WormSpawner.remoteness(level, spawn.add(distance + 1, 0, 0)) >= 1, "not deep enough");
+        helper.assertTrue(WormSpawner.remoteness(level, spawn.add(distance + 1, 0, 0)) >= 1, "not far enough");
         helper.succeed();
     }
 
