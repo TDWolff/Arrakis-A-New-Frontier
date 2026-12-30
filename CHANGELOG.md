@@ -7,8 +7,8 @@ Each version's section is also published as the description of its GitHub releas
 ## [Unreleased]
 
 ### Added
-- **Thirst, for testing.** Ten water drops sit above the hunger bar. Sprinting and heat use them up faster, and shade and night slower. When they run out you start dying at once, and wounds stop healing until you drink. It is off by default, because there is no way to get water in survival yet. Turn it on with `/gamerule arrakisThirst true`.
-- **Heat, for testing.** Midday sun slowly heats you up, faster on sand than on rock. An orange-red glow closes in from the edges of the screen, and your water runs out faster and faster. Shade, night and drinking cool you down. It is switched on and off together with thirst.
+- **Thirst.** Ten water drops sit above the hunger bar. Sprinting and heat use them up faster, and shade and night slower. When they run out you start dying at once, and wounds stop healing until you drink. It is on in new worlds and only affects Arrakis. There is no way to get water in survival yet, so turn it off with `/gamerule arrakisThirst false` if you want to survive for long. Worlds made with 0.0.2-alpha or earlier start with it on too.
+- **Heat.** Midday sun slowly heats you up, faster on sand than on rock. An orange-red glow closes in from the edges of the screen, and your water runs out faster and faster. Shade, night and drinking cool you down. It is switched on and off together with thirst.
 - **Dew collector.** Fills little by little through the night, up to 4 drinks, if it stands on rock under open sky. Put it up halfway through the night and you get half. Creative only for now.
 - **Dew flask.** Fill it at a dew collector. It holds 4 drinks and shows how much is left. Creative only for now.
 - **Deep Desert.** A new biome that rings the world: from about 2,000 blocks out in every direction, it is all there is. Mostly flat sand with patches of dunes, and only scattered rocks to run to. They come in eight designs, no two the same: needles, tables, mushrooms, stacked boulders, arches, walls with holes worn through, crowns of towers, and pairs joined by a natural bridge. You need to create a new world to get it.

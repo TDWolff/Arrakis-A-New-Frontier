@@ -16,6 +16,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -175,7 +176,7 @@ public final class WaterTests {
 
     @GameTest(template = "empty")
     public static void thirstIsOffByDefaultAndOnlyOnArrakis(GameTestHelper helper) {
-        helper.assertTrue(!helper.getLevel().getGameRules().getBoolean(Thirst.rule), "thirst is on by default");
+        helper.assertTrue(new GameRules().getBoolean(Thirst.rule), "thirst is off by default");
         var dry = helper.getLevel().registryAccess().lookupOrThrow(Registries.DIMENSION_TYPE).getOrThrow(Thirst.DRY);
         helper.assertTrue(dry.size() == 1 && dry.get(0).is(Arrakis.id("arrakis")), "wrong dry dimensions");
         helper.succeed();

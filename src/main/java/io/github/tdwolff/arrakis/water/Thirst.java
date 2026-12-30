@@ -23,7 +23,7 @@ public final class Thirst {
     public static final TagKey<DimensionType> DRY = TagKey.create(Registries.DIMENSION_TYPE, Arrakis.id("dry"));
     public static final ResourceKey<DamageType> THIRST = ResourceKey.create(Registries.DAMAGE_TYPE, Arrakis.id("thirst"));
 
-    /** Off until players have a way to get water in survival. */
+    /** On by default. It only matters in dry dimensions, so other worlds never notice it. */
     public static GameRules.Key<GameRules.BooleanValue> rule;
 
     private static final int DAMAGE_TICKS = 40;
@@ -37,7 +37,7 @@ public final class Thirst {
     private Thirst() {}
 
     public static void registerRule() {
-        rule = GameRules.register("arrakisThirst", GameRules.Category.PLAYER, GameRules.BooleanValue.create(false));
+        rule = GameRules.register("arrakisThirst", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true));
     }
 
     public static void onPlayerTick(PlayerTickEvent.Post event) {

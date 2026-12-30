@@ -14,7 +14,7 @@
   "item.arrakis.dew_flask": "Dew Flask",
   "item.arrakis.dew_flask.drinks": "%s of %s drinks",
   "gamerule.arrakisThirst": "Arrakis: players get thirsty",
-  "gamerule.arrakisThirst.description": "Off for now, because there is no way to get water in survival yet.",
+  "gamerule.arrakisThirst.description": "Turns thirst and heat on or off. Only matters on Arrakis.",
   "death.attack.arrakis.thirst": "%1$s died of thirst",
   "death.attack.arrakis.thirst.player": "%1$s died of thirst while fighting %2$s",
   "commands.arrakis.heat.set": "Set heat to %s%%",
