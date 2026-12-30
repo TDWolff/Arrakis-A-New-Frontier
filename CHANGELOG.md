@@ -6,6 +6,11 @@ Each version's section is also published as the description of its GitHub releas
 
 ## [Unreleased]
 
+## [0.0.1-alpha.1] - 2026-12-29
+
+### Fixed
+- The mod asked for a NeoForge version newer than some launchers offer. It now runs on NeoForge 21.1.200 and later.
+
 ## [0.0.1-alpha] - 2026-12-29
 
 The first test build: the desert, and the first worms to hunt you across it. Worms can't hurt you yet.
