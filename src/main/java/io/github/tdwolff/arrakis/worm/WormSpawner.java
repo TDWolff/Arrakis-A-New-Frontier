@@ -13,7 +13,9 @@ public final class WormSpawner {
     private static final double GRANDFATHER_DISTANCE = 140;
     /** A worm this close is already the answer to the noise. */
     private static final double SHARED = 200;
-    private static final int TRIES = 24;
+    /** Directions to look in, evenly spread, and how much closer to look if the first distance has no room. */
+    private static final int DIRECTIONS = 32;
+    private static final double[] CLOSER = {1, 0.85, 0.7};
     private static final int RETRY_TICKS = 20;
 
     private WormSpawner() {}
@@ -46,10 +48,12 @@ public final class WormSpawner {
     /** Brings up a worm on open sand around the player. Returns null if there is no room for one. */
     public static WormEntity summon(ServerLevel level, Player player, WormAge age) {
         double distance = age == WormAge.GRANDFATHER ? GRANDFATHER_DISTANCE : DISTANCE;
-        for (int i = 0; i < TRIES; i++) {
-            double angle = level.random.nextDouble() * Math.PI * 2;
+        double start = level.random.nextDouble() * Math.PI * 2;
+        for (int i = 0; i < DIRECTIONS * CLOSER.length; i++) {
+            // Steps by a number that shares no factor with the total, so neighbouring tries point different ways.
+            double angle = start + i * 11 * Math.PI * 2 / DIRECTIONS;
             Vec3 direction = new Vec3(Math.cos(angle), 0, Math.sin(angle));
-            Vec3 place = player.position().add(direction.scale(distance));
+            Vec3 place = player.position().add(direction.scale(distance * CLOSER[i / DIRECTIONS]));
             if (WormTerrain.isOpenSand(level, place, direction, age)) {
                 WormEntity worm = new WormEntity(ArrakisEntities.WORM.get(), level);
                 worm.setAge(age);

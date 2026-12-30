@@ -58,6 +58,20 @@ public final class WormHuntTests {
     }
 
     @GameTest(template = "field", skyAccess = true)
+    public static void wormFromBelowNeverChargesFirst(GameTestHelper helper) {
+        for (WormAge age : WormAge.values()) {
+            WormEntity worm = wormOn(helper, LENGTH);
+            worm.setAge(age);
+            worm.strikeFromBelow(true);
+            // Just before the place where it should go under.
+            worm.headFor(worm.position().add(age.tunnel + WormEntity.NOSE * age.width + 1, 0, 0));
+            worm.tick();
+            helper.assertTrue(!worm.isCharging(), age + " charged instead of going under");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "field", skyAccess = true)
     public static void chargeBreaksBuilds(GameTestHelper helper) {
         WormEntity worm = wormOn(helper, LENGTH);
         helper.setBlock(new BlockPos(24, 2, 8), Blocks.OAK_PLANKS);

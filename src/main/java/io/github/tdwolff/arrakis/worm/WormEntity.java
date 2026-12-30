@@ -227,7 +227,8 @@ public class WormEntity extends Entity {
             }
             fromBelow = false;
         }
-        if (way.horizontalDistance() < age.width * STRIKE) {
+        // A large worm would charge from further off than it goes under, so one that means to come from below must hold back.
+        if (!fromBelow && way.horizontalDistance() < age.width * STRIKE) {
             silenceTarget();
             charge((ServerLevel) level(), way);
             return;
