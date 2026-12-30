@@ -44,6 +44,23 @@ public final class WormHuntTests {
     }
 
     @GameTest(template = "field", skyAccess = true)
+    public static void divingWormGoesUnderAndLeaves(GameTestHelper helper) {
+        WormEntity worm = wormOn(helper, LENGTH);
+        travel(worm, helper.absoluteVec(new Vec3(35, 2, 8)));
+        double last = worm.diveTravel(0);
+        int ticks = 0;
+        while (!worm.isRemoved() && ticks < 1000) {
+            worm.tick();
+            ticks++;
+            helper.assertTrue(worm.diveTravel(0) >= last, "the body moved backwards");
+            last = worm.diveTravel(0);
+        }
+        helper.assertTrue(last > WormEntity.BODY_LENGTH + WormEntity.NOSE, "the tail was still above ground");
+        helper.assertTrue(Math.abs(ticks - WormAge.JUVENILE.diveTicks) <= 1, "the dive took " + ticks + " ticks");
+        helper.succeed();
+    }
+
+    @GameTest(template = "field", skyAccess = true)
     public static void olderWormsAreRarer(GameTestHelper helper) {
         int[] near = countAges(0, false);
         int[] deep = countAges(1, true);

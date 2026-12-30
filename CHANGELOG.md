@@ -6,6 +6,11 @@ Each version's section is also published as the description of its GitHub releas
 
 ## [Unreleased]
 
+### Changed
+- Worms now slide out of the sand nose first, with the body following from the same spot, instead of rising all at once.
+- Worms move smoothly instead of in small steps.
+- Worms now burrow when they leave. The head goes under first and the whole body follows it down, still moving, until the tail slips out of sight.
+
 ## [0.0.1-alpha.1] - 2026-12-29
 
 ### Fixed

@@ -36,11 +36,13 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
     private static final double SUNK = 0.4;
     private static final double STEP = 0.7;
 
-    /** How far the nose reaches ahead of the worm's position, and the length of one ring. */
-    private static final double NOSE = 0.45;
+    private static final double NOSE = WormEntity.NOSE;
+    /** The length of one ring. */
     private static final double RING = 0.24;
     /** How much of the back stands clear of the sand. */
     private static final double SHOWING = 0.2;
+    /** The body is out of sight once it is this far past the place where it goes under. */
+    private static final double BURIED = 1.3;
     private static final int STIFFNESS = 7;
     private static final int BODY_SIDES = 14;
     private static final double BODY_ARC = Math.toRadians(80);
@@ -64,7 +66,7 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
         }
 
         double halfWidth() {
-            return 0.85 + 0.5 * Math.max(0, along);
+            return 0.85 + 0.5 * Mth.clamp(along, 0, WormEntity.WAKE_LENGTH);
         }
     }
 
@@ -77,9 +79,11 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
         double width = worm.age().width;
         double time = worm.tickCount + partialTick;
         Vec3 origin = worm.getPosition(partialTick);
+        double travel = worm.diveTravel(partialTick);
+        double exit = worm.surfaceTravel(partialTick) - NOSE;
         List<Row> rows = rows(worm, origin, partialTick, width);
-        drawSand(worm.level(), rows, origin, width, strength, time, pose.last(), buffers);
-        drawBody(worm.level(), rows, origin, width, strength, time, pose.last(), buffers);
+        drawSand(worm, rows, origin, width, strength, travel, exit, time, pose.last(), buffers);
+        drawBody(worm.level(), rows, origin, width, travel, exit, time, pose.last(), buffers);
         super.render(worm, yaw, partialTick, pose, buffers, light);
     }
 
@@ -88,7 +92,8 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
         double yaw = Mth.rotLerp(partialTick, worm.yRotO, worm.getYRot()) * Mth.DEG_TO_RAD;
         Vec3 ahead = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
         List<Row> rows = new ArrayList<>();
-        for (int i = (int) Math.round(BOW / BOW_STEP); i >= 0; i--) {
+        double reach = BOW + (worm.isDiving() ? worm.sandAhead() + 0.5 : 0);
+        for (int i = (int) Math.round(reach / BOW_STEP); i >= 0; i--) {
             rows.add(new Row(origin.add(ahead.scale(i * BOW_STEP * width)), sideOf(ahead), -i * BOW_STEP));
         }
         Vec3 last = origin;
@@ -130,8 +135,15 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
         return (wave * width + STEP * Math.min(1, wave * 10)) * strength - SUNK;
     }
 
-    private static void drawSand(Level level, List<Row> rows, Vec3 origin, double width, float strength, double time,
+    private static void drawSand(WormEntity worm, List<Row> rows, Vec3 origin, double width, float strength, double travel, double exit, double time,
                                  PoseStack.Pose pose, MultiBufferSource buffers) {
+        Level level = worm.level();
+        // As the worm goes under, its wave rolls on ahead and settles. A mound churns where the body follows it down.
+        double drift = Math.min(travel, worm.sandAhead());
+        float rolling = strength * (float) (1 - smooth(travel / 2));
+        double mound = worm.isDiving() ? 0.16 * smooth(travel) * (1 - smooth(travel - WormEntity.BODY_LENGTH)) : 0;
+        // The same happens where the rest of the body is still sliding out.
+        double opening = 0.14 * smooth((exit + NOSE) * 3) * (1 - smooth(exit + travel - WormEntity.BODY_LENGTH));
         Vec3[][] points = new Vec3[rows.size()][COLUMNS + 1];
         int[] lights = new int[rows.size()];
         for (int r = 0; r < rows.size(); r++) {
@@ -140,7 +152,10 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
             for (int c = 0; c <= COLUMNS; c++) {
                 double across = (2.0 * c / COLUMNS - 1) * row.halfWidth();
                 Vec3 at = row.at(across, width);
-                double lift = lift(row.along, across, time, width, strength);
+                double lift = lift(row.along + drift, across, time, width, rolling);
+                double churn = Math.max(mound * Math.exp(-Mth.square((row.along + 0.85) / 0.35) - Mth.square(across / 0.5)),
+                        opening * Math.exp(-Mth.square((row.along - exit - 0.4) / 0.35) - Mth.square(across / 0.5)));
+                lift = Math.max(lift, churn * (1 + 0.2 * Math.sin(across * 23 + time * 0.6)) * width * strength - SUNK);
                 points[r][c] = new Vec3(at.x, ground(level, at.x, at.z) + lift, at.z);
             }
         }
@@ -150,7 +165,7 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
         double u0 = Mth.floor(origin.x);
         double v0 = Mth.floor(origin.z);
         int[][] corners = {{0, 0}, {0, 1}, {1, 1}, {1, 0}};
-        for (int r = 0; r + 1 < rows.size() && rows.get(r).along < WormEntity.WAKE_LENGTH; r++) {
+        for (int r = 0; r + 1 < rows.size() && rows.get(r).along < Math.max(WormEntity.WAKE_LENGTH, exit + 1.2); r++) {
             for (int c = 0; c < COLUMNS; c++) {
                 for (int[] corner : corners) {
                     int row = r + corner[0];
@@ -162,6 +177,11 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
                 }
             }
         }
+    }
+
+    private static double smooth(double value) {
+        double x = Mth.clamp(value, 0, 1);
+        return x * x * (3 - 2 * x);
     }
 
     /** Matches the brightness of the dunes on flat ground, and darkens slopes, more so on the side away from the light. */
@@ -182,21 +202,23 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
      * The long back of the worm, riding just clear of the sand from nose to tail. Overlapping rings of plates run its
      * whole length, each sliding against the next, with a double row of blunt fins along the spine.
      */
-    private static void drawBody(Level level, List<Row> rows, Vec3 origin, double width, float strength, double time,
+    private static void drawBody(Level level, List<Row> rows, Vec3 origin, double width, double travel, double exit, double time,
                                  PoseStack.Pose pose, MultiBufferSource buffers) {
         VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(PLATES));
         double[] heights = spine(level, rows, width);
-        double end = Math.min(rows.getLast().along, WormEntity.BODY_LENGTH);
-        int rings = (int) ((end + NOSE) / RING);
+        int rings = (int) ((WormEntity.BODY_LENGTH + NOSE) / RING);
         for (int ring = 0; ring < rings; ring++) {
             double front = -NOSE + ring * RING;
+            if (travel - front - RING - NOSE > BURIED || front - travel - exit > BURIED) {
+                continue;
+            }
             // Each ring starts wide and narrows towards the lip of the next one, so they overlap like scales.
             double[] along = {front, front, front + RING * 0.22, front + RING};
             double[] flare = {0.93, 1.05, 1.06, 0.95};
             int[] colors = {GAP, RIM, HIDE, HIDE};
             Hoop[] hoops = new Hoop[along.length];
             for (int i = 0; i < hoops.length; i++) {
-                hoops[i] = hoop(rows, heights, along[i], flare[i], end, width, strength);
+                hoops[i] = hoop(rows, heights, along[i], travel, exit, flare[i], width);
             }
             int light = lightAt(level, hoops[0].centre, width);
             float slide = (float) ((ring % 2 == 0 ? time : -time) * width * 0.003);
@@ -226,22 +248,44 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
         }
     }
 
-    private static Hoop hoop(List<Row> rows, double[] heights, double along, double flare, double end, double width, float strength) {
-        int next = 1;
-        while (next < rows.size() - 1 && rows.get(next).along < along) {
-            next++;
-        }
+    /**
+     * @param along  the place on the body, measured back from the worm's position before any dive
+     * @param travel how far the body has moved forward since the dive began
+     * @param exit   where along the path the body comes out of the ground
+     */
+    private static Hoop hoop(List<Row> rows, double[] heights, double along, double travel, double exit, double flare, double width) {
+        double end = WormEntity.BODY_LENGTH;
+        double place = along - travel;
+        int next = rowAfter(rows, place);
         Row a = rows.get(next - 1);
         Row b = rows.get(next);
-        double part = Mth.clamp((along - a.along) / Math.max(1e-6, b.along - a.along), 0, 1);
+        double part = Mth.clamp((place - a.along) / Math.max(1e-6, b.along - a.along), 0, 1);
         double nose = Mth.clamp((along + NOSE) / 0.7, 0, 1);
         double tail = Mth.clamp((end - along) / (end * 0.6), 0, 1);
         double girth = Math.sqrt(1 - Mth.square(1 - nose)) * (0.15 + 0.85 * Math.sin(tail * Math.PI / 2));
         double radius = width * 0.5 * girth;
-        // Rising and diving move the whole back through the surface.
-        double top = Mth.lerp(part, heights[next - 1], heights[next]) + width * (SHOWING * girth - 0.35 * (1 - strength));
+        double ground = Mth.lerp(part, heights[next - 1], heights[next]);
+        // Every part of the body bends at the same two spots: up where the nose came out, and down where it goes under.
+        ground = bend(ground, heights[rowAfter(rows, exit)], place - exit, width);
+        if (travel > 0) {
+            ground = bend(ground, heights[rowAfter(rows, -NOSE)], -place - NOSE, width);
+        }
+        double top = ground + width * SHOWING * girth;
         Vec3 centre = a.centre.lerp(b.centre, part);
         return new Hoop(new Vec3(centre.x, top - radius, centre.z), a.side.lerp(b.side, part).normalize(), radius * flare);
+    }
+
+    /** Lowers the body once it is past the spot where it meets the ground. */
+    private static double bend(double ground, double groundAtSpot, double past, double width) {
+        return past <= 0 ? ground : Math.min(ground, groundAtSpot) - 0.6 * past * past * width;
+    }
+
+    private static int rowAfter(List<Row> rows, double along) {
+        int next = 1;
+        while (next < rows.size() - 1 && rows.get(next).along < along) {
+            next++;
+        }
+        return next;
     }
 
     /** Ground heights along the path, averaged so the stiff body bridges small dips instead of bending into them. */

@@ -25,12 +25,16 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
-/** Development only: ./gradlew runPhotos makes a fresh world, photographs each age of worm, then quits. */
+/** Development only: ./gradlew runPhotos (or runPhotos -Pphotos=dive) makes a fresh world, photographs each age of worm, then quits. */
 @EventBusSubscriber(modid = Arrakis.MOD_ID, value = Dist.CLIENT)
 public final class WormPhotographer {
-    private static final boolean ENABLED = Boolean.getBoolean("arrakis.photos");
+    private static final String MODE = System.getProperty("arrakis.photos", "");
+    private static final boolean ENABLED = !MODE.isEmpty();
+    /** Photographs one adult coming up and going under, instead of each age travelling. */
+    private static final boolean DIVE = MODE.equals("dive");
+    private static final int[] DIVE_SHOTS = {25, 80, 130, 175};
     private static final int SETTLE = 200;
-    private static final int PER_AGE = 230;
+    private static final int PER_AGE = DIVE ? 400 : 230;
     /** Time for the terrain around the new camera spot to load and draw. */
     private static final int CAMERA_SETTLE = 70;
 
@@ -66,11 +70,11 @@ public final class WormPhotographer {
             return;
         }
         int step = ticks - SETTLE;
-        if (step / PER_AGE >= WormAge.values().length) {
+        if (step / PER_AGE >= (DIVE ? 1 : WormAge.values().length)) {
             minecraft.stop();
             return;
         }
-        WormAge age = WormAge.values()[step / PER_AGE];
+        WormAge age = DIVE ? WormAge.ADULT : WormAge.values()[step / PER_AGE];
         int time = step % PER_AGE;
         // The worm travels along x past the scene, with the camera off to one side.
         double run = age.width * 2.5 + 20;
@@ -102,7 +106,22 @@ public final class WormPhotographer {
                 minecraft.player.lookAt(EntityAnchorArgument.Anchor.EYES, worm.position().add(-age.width * 1.5, 0, 0));
             }
         });
-        if (time == CAMERA_SETTLE + 150) {
+        if (DIVE) {
+            int diving = time - CAMERA_SETTLE - 130;
+            if (diving == 0) {
+                server.execute(() -> server.overworld().getEntities(ArrakisEntities.WORM.get(), worm -> true).forEach(WormEntity::kill));
+            }
+            for (int shot : new int[] {-115, -80, -20}) {
+                if (diving == shot) {
+                    Screenshot.grab(minecraft.gameDirectory, "rise_" + (130 + shot) + ".png", minecraft.getMainRenderTarget(), message -> {});
+                }
+            }
+            for (int shot : DIVE_SHOTS) {
+                if (diving == shot) {
+                    Screenshot.grab(minecraft.gameDirectory, "dive_" + shot + ".png", minecraft.getMainRenderTarget(), message -> {});
+                }
+            }
+        } else if (time == CAMERA_SETTLE + 150) {
             Screenshot.grab(minecraft.gameDirectory, age.getSerializedName() + ".png",
                     minecraft.getMainRenderTarget(), message -> {});
         }

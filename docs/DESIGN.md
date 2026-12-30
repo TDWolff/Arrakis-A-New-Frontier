@@ -37,7 +37,11 @@ A worm moves like a submarine or a breaching whale, never like a snake.
 
 **Breaching.** The body is stiff. It leaves and re-enters the sand along one large arc, with sand pouring off overlapping rings. Neighbouring rings turn against each other. The maw opens like an iris.
 
-**Diving or stopping.** The loosened sand settles at once into a turning sinkhole that pulls in anything on the surface. When the worm is feeding, the middle drains away and slowly uncovers its huge open maw, bristles and all. Afterwards the sand fills back in.
+**Surfacing.** The nose breaks the surface first and the body slides out behind it from the same spot as the worm drives on. It never rises flat.
+
+**Diving.** The worm never stops and sinks flat. The head goes under first and the body keeps driving forward, following it down through the same spot until the tail is gone. The wave rolls on a little way ahead and settles.
+
+**Stopping to feed.** The loosened sand settles at once into a turning sinkhole that pulls in anything on the surface. When the worm is feeding, the middle drains away and slowly uncovers its huge open maw, bristles and all. Afterwards the sand fills back in.
 
 The wave, dust and sinkhole are visual unless a rule says otherwise, so that a passing worm does not permanently rewrite the terrain.
 

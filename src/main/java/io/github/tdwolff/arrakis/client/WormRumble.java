@@ -38,7 +38,8 @@ final class WormRumble extends AbstractTickableSoundInstance {
             case ADULT -> 1;
             case GRANDFATHER -> 0.6F;
         };
-        volume = worm.strength(1) * (age == WormAge.GRANDFATHER ? 2 : age == WormAge.ADULT ? 1 : 0.7F);
+        float fade = worm.isDiving() ? Math.max(0, 1 - (float) (worm.diveTravel(0) / WormEntity.BODY_LENGTH)) : 1;
+        volume = fade * worm.strength(1) * (age == WormAge.GRANDFATHER ? 2 : age == WormAge.ADULT ? 1 : 0.7F);
     }
 
     @Override

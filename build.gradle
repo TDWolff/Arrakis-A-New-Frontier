@@ -74,7 +74,7 @@ neoForge {
         photos {
             client()
             gameDirectory = project.file('run/photos')
-            systemProperty 'arrakis.photos', 'true'
+            systemProperty 'arrakis.photos', project.findProperty('photos') ?: 'ages'
             programArguments.addAll '--width', '1280', '--height', '720'
         }
 
