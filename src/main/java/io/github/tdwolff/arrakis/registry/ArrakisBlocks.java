@@ -5,15 +5,23 @@ import io.github.tdwolff.arrakis.Arrakis;
 import io.github.tdwolff.arrakis.water.DewCollectorBlock;
 import io.github.tdwolff.arrakis.water.DewCollectorBlockEntity;
 import io.github.tdwolff.arrakis.water.DewFlaskItem;
+import io.github.tdwolff.arrakis.water.StillsuitItem;
 import io.github.tdwolff.arrakis.worm.ThumperBlock;
 import io.github.tdwolff.arrakis.worm.ThumperBlockEntity;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ColorRGBA;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ColoredFallingBlock;
@@ -26,6 +34,10 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 public final class ArrakisBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Arrakis.MOD_ID);
@@ -59,7 +71,19 @@ public final class ArrakisBlocks {
     public static final DeferredItem<DewFlaskItem> DEW_FLASK =
             ITEMS.registerItem("dew_flask", DewFlaskItem::new, new Item.Properties().stacksTo(1));
 
+    /** Half drops of caught water in the pocket of a stillsuit. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> POCKET = COMPONENTS.registerComponentType("pocket",
+            builder -> builder.persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    private static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
+            DeferredRegister.create(Registries.ARMOR_MATERIAL, Arrakis.MOD_ID);
+    /** Every piece of both suits, from the helmet down. */
+    public static final List<DeferredItem<StillsuitItem>> SUITS = new ArrayList<>();
+
     static {
+        // As strong as leather and as chainmail.
+        suit(StillsuitItem.Kind.PATCHWORK, SoundEvents.ARMOR_EQUIP_LEATHER, 15, 1, 3, 2, 1);
+        suit(StillsuitItem.Kind.STILLSUIT, SoundEvents.ARMOR_EQUIP_CHAIN, 12, 2, 5, 4, 1);
         BLOCKS.getEntries().forEach(block -> ITEMS.registerSimpleBlockItem(block.getId().getPath(), block));
         TABS.register("main", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.arrakis"))
@@ -73,6 +97,16 @@ public final class ArrakisBlocks {
 
     private ArrakisBlocks() {}
 
+    private static void suit(StillsuitItem.Kind kind, Holder<SoundEvent> sound, int enchantability, int helmet, int chest, int leggings, int boots) {
+        var defense = Map.of(ArmorItem.Type.HELMET, helmet, ArmorItem.Type.CHESTPLATE, chest, ArmorItem.Type.LEGGINGS, leggings,
+                ArmorItem.Type.BOOTS, boots, ArmorItem.Type.BODY, chest);
+        var material = ARMOR_MATERIALS.register(kind.id, id -> new ArmorMaterial(defense, enchantability, sound, () -> Ingredient.EMPTY,
+                List.of(new ArmorMaterial.Layer(id)), 0, 0));
+        for (ArmorItem.Type type : List.of(ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE, ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS)) {
+            SUITS.add(ITEMS.registerItem(kind.id + "_" + type.getName(), properties -> new StillsuitItem(kind, material, type, properties)));
+        }
+    }
+
     private static BlockBehaviour.Properties rock() {
         return BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.TERRACOTTA_ORANGE);
     }
@@ -82,6 +116,7 @@ public final class ArrakisBlocks {
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
         COMPONENTS.register(modBus);
+        ARMOR_MATERIALS.register(modBus);
         TABS.register(modBus);
     }
 }

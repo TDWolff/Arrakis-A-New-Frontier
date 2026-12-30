@@ -96,7 +96,7 @@ else{const T=THREE,R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.
    if(full){box(body,9.4,2.4,9.4,0,31.6,0,L.base,{key:'top'+kind,all:patches,f:(x,y)=>y===1?L.seam:null});box(body,9.4,7.2,2,0,27.2,-3.8,L.base,{key:'back'+kind,all:patches});
    for(const s of[-1,1])box(body,1.2,7.2,7.6,s*4.2,27.2,-.8,L.base,{key:'side'+kind,all:(x,y)=>y===4?L.seam:patches(x,y)});box(body,9.2,1.6,9.2,0,23.9,0,L.dark)}
    else{// Only straps: one round the back of the head, one over the top.
-    box(body,8.6,1.2,8.6,0,26.2,-.1,L.dark);box(body,1.4,.7,8.5,0,32.2,0,L.dark);box(body,1.4,6,.7,0,29.3,-4.2,L.dark);for(const s of[-1,1])box(body,.6,1.8,1.8,s*4.4,26.2,-.4,L.metal)}
+    box(body,9.2,1.2,9.2,0,26.2,-.1,L.dark);box(body,1.4,.7,9.2,0,32.4,-.1,L.dark);box(body,1.4,6.4,.7,0,29.4,-4.5,L.dark);for(const s of[-1,1])box(body,.6,1.8,1.8,s*4.7,26.2,-.4,L.metal)}
    box(body,9.2,3.2,1.4,0,25.4,4.1,full?L.plate:L.base,{key:'mask'+kind,f:full?pat(['l..kk..l','.k.kk.k.','..k..k..'],ink):pat(['k......k','.k.kk.k.','k......k'],ink)});
    box(body,2,1.6,1.2,0,26.9,4.7,L.dark);for(const s of full?[-1,1]:[1])box(body,1.6,1.6,1.2,s*3,25.1,4.9,L.metal,{key:'cap',f:(x,y)=>null});
    box(body,1,5.4,1,3.4,22.4,3.2,L.dark)}

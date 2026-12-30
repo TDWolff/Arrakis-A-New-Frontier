@@ -71,7 +71,16 @@ public final class Thirst {
         boolean openSky = level.canSeeSky(pos);
         boolean changed = data.setHeat(data.heat() + heatChange(player.isSprinting(), openSky, onSand, level.getDayTime()));
         double rate = rate(player.isSprinting(), openSky, level.getDayTime(), data.heat());
-        changed |= data.use(rate * ThirstData.FULL / ArrakisConfig.WATER_TICKS.get());
+        double lost = rate * ThirstData.FULL / ArrakisConfig.WATER_TICKS.get();
+        double share = StillsuitItem.caught(player);
+        // Someone who has run dry has nothing left to catch.
+        if (share > 0 && data.water() > 0) {
+            int caught = data.catchWater(lost * share);
+            if (caught > 0) {
+                StillsuitItem.collect(player, caught);
+            }
+        }
+        changed |= data.use(lost);
         if (data.water() > 0) {
             data.dryTicks = 0;
         } else if (data.dryTicks++ % DAMAGE_TICKS == 0) {

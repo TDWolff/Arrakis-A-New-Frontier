@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import io.github.tdwolff.arrakis.registry.ArrakisAttachments;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
+import io.github.tdwolff.arrakis.water.SipPayload;
 import io.github.tdwolff.arrakis.water.SleptNights;
 import io.github.tdwolff.arrakis.water.Thirst;
 import io.github.tdwolff.arrakis.world.ArrakisSpawn;
@@ -42,6 +43,7 @@ public final class Arrakis {
         }));
         modBus.addListener(RegisterEvent.class, event -> event.register(
                 Registries.MATERIAL_CONDITION, id("in_formation"), InFormation.CODEC::codec));
+        modBus.addListener(SipPayload::onRegister);
         NeoForge.EVENT_BUS.addListener(ArrakisSpawn::onCreateSpawn);
         modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(Thirst::registerRule));
         NeoForge.EVENT_BUS.addListener(WormHearing::onPlayerTick);

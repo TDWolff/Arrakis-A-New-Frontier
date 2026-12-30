@@ -16,12 +16,13 @@ public final class ThirstData {
     public static final Codec<ThirstData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.intRange(0, FULL).fieldOf("water").forGetter(ThirstData::water),
             Codec.DOUBLE.optionalFieldOf("used", 0.0).forGetter(data -> data.used),
-            Codec.FLOAT.optionalFieldOf("heat", 0F).forGetter(ThirstData::heat)
+            Codec.FLOAT.optionalFieldOf("heat", 0F).forGetter(ThirstData::heat),
+            Codec.DOUBLE.optionalFieldOf("caught", 0.0).forGetter(data -> data.caught)
     ).apply(instance, ThirstData::new));
     public static final StreamCodec<ByteBuf, ThirstData> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, ThirstData::water, ByteBufCodecs.BOOL, ThirstData::active, ByteBufCodecs.FLOAT, ThirstData::heat,
             (water, active, heat) -> {
-                var data = new ThirstData(water, 0, heat);
+                var data = new ThirstData(water, 0, heat, 0);
                 data.active = active;
                 return data;
             });
@@ -30,18 +31,21 @@ public final class ThirstData {
     /** How much of the next half drop is already gone. */
     private double used;
     private float heat;
+    /** How much of the next half drop a stillsuit has caught. */
+    private double caught;
     /** Whether this player gets thirsty where they are. The bar only shows if so. */
     boolean active;
     int dryTicks;
 
     public ThirstData() {
-        this(FULL, 0, 0);
+        this(FULL, 0, 0, 0);
     }
 
-    private ThirstData(int water, double used, float heat) {
+    private ThirstData(int water, double used, float heat, double caught) {
         this.water = water;
         this.used = used;
         this.heat = Mth.clamp(heat, 0, 1);
+        this.caught = caught;
     }
 
     public int water() {
@@ -71,6 +75,19 @@ public final class ThirstData {
     public void setWater(int amount) {
         water = Mth.clamp(amount, 0, FULL);
         used = 0;
+    }
+
+    /** Adds water without forgetting how much of a half drop is already gone, or many small sips would give free water. */
+    void add(int amount) {
+        water = Mth.clamp(water + amount, 0, FULL);
+    }
+
+    /** Catches some lost water. Returns how many whole half drops that makes. */
+    int catchWater(double amount) {
+        caught += amount;
+        int whole = (int) caught;
+        caught -= whole;
+        return whole;
     }
 
     /** Uses up water. Returns whether the bar changed. */

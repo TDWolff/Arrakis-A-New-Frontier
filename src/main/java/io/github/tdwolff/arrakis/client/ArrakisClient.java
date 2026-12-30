@@ -1,10 +1,13 @@
 package io.github.tdwolff.arrakis.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.github.tdwolff.arrakis.Arrakis;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
 import io.github.tdwolff.arrakis.water.DewFlaskItem;
+import io.github.tdwolff.arrakis.water.SipPayload;
 import io.github.tdwolff.arrakis.worm.WormEntity;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -13,18 +16,34 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 @Mod(value = Arrakis.MOD_ID, dist = Dist.CLIENT)
 public final class ArrakisClient {
+    private static final KeyMapping SIP = new KeyMapping("key.arrakis.sip", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM,
+            InputConstants.KEY_G, "key.categories.arrakis");
+
     public ArrakisClient(IEventBus modBus) {
+        StillsuitModels.register(modBus);
+        modBus.addListener(RegisterKeyMappingsEvent.class, event -> event.register(SIP));
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> {
+            while (SIP.consumeClick()) {
+                if (Minecraft.getInstance().player != null) {
+                    PacketDistributor.sendToServer(new SipPayload());
+                }
+            }
+        });
         modBus.addListener(RegisterDimensionSpecialEffectsEvent.class,
                 event -> event.register(Arrakis.id("arrakis"), new ArrakisSky()));
         modBus.addListener(EntityRenderersEvent.RegisterRenderers.class, event -> {

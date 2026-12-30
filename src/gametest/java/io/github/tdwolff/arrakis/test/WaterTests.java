@@ -7,6 +7,7 @@ import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.water.DewCollectorBlock;
 import io.github.tdwolff.arrakis.water.DewCollectorBlockEntity;
 import io.github.tdwolff.arrakis.water.DewFlaskItem;
+import io.github.tdwolff.arrakis.water.StillsuitItem;
 import io.github.tdwolff.arrakis.water.Thirst;
 import io.github.tdwolff.arrakis.water.ThirstData;
 import net.minecraft.core.BlockPos;
@@ -14,6 +15,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
@@ -179,6 +181,78 @@ public final class WaterTests {
         helper.assertTrue(new GameRules().getBoolean(Thirst.rule), "thirst is off by default");
         var dry = helper.getLevel().registryAccess().lookupOrThrow(Registries.DIMENSION_TYPE).getOrThrow(Thirst.DRY);
         helper.assertTrue(dry.size() == 1 && dry.get(0).is(Arrakis.id("arrakis")), "wrong dry dimensions");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void suitsNeedHelmetAndChest(GameTestHelper helper) {
+        for (StillsuitItem.Kind kind : StillsuitItem.Kind.values()) {
+            helper.assertTrue(StillsuitItem.caught(kind, null, kind, kind) == 0, kind + " worked without a chest");
+            helper.assertTrue(StillsuitItem.caught(null, kind, kind, kind) == 0, kind + " worked without a helmet");
+            double both = StillsuitItem.caught(kind, kind, null, null);
+            double three = StillsuitItem.caught(kind, kind, kind, null);
+            helper.assertTrue(both > 0 && three > both && StillsuitItem.caught(kind, kind, kind, kind) > three + 0.1, kind + " does not build up");
+        }
+        var patchwork = StillsuitItem.Kind.PATCHWORK;
+        var stillsuit = StillsuitItem.Kind.STILLSUIT;
+        helper.assertTrue(StillsuitItem.caught(patchwork, patchwork, patchwork, patchwork) == 0.40, "wrong share for a sealed patchwork suit");
+        helper.assertTrue(StillsuitItem.caught(stillsuit, stillsuit, stillsuit, stillsuit) == 0.75, "wrong share for a sealed stillsuit");
+        helper.assertTrue(Math.abs(StillsuitItem.caught(stillsuit, stillsuit, patchwork, stillsuit) - 0.55) < 0.001, "a mixed suit counted as sealed");
+        helper.succeed();
+    }
+
+    /** Takes it easy in the shade until dry, sipping whenever there is something in the pocket. */
+    private static int ticksUntilDryIn(GameTestHelper helper, StillsuitItem.Kind kind) {
+        Player player = player(helper);
+        if (kind != null) {
+            for (var item : ArrakisBlocks.SUITS) {
+                if (item.get().kind == kind) {
+                    player.setItemSlot(item.get().getEquipmentSlot(), item.toStack());
+                }
+            }
+        }
+        ThirstData data = player.getData(ArrakisAttachments.THIRST);
+        int ticks = 0;
+        while (data.water() > 0 && ticks < 500_000) {
+            Thirst.tick(player, data);
+            StillsuitItem.sip(player);
+            ticks++;
+        }
+        return ticks;
+    }
+
+    @GameTest(template = "empty")
+    public static void suitsMakeWaterLast(GameTestHelper helper) {
+        double bare = ticksUntilDryIn(helper, null);
+        double patchwork = ticksUntilDryIn(helper, StillsuitItem.Kind.PATCHWORK) / bare;
+        double stillsuit = ticksUntilDryIn(helper, StillsuitItem.Kind.STILLSUIT) / bare;
+        helper.assertTrue(Math.abs(patchwork - 1 / 0.6) < 0.1, "a patchwork suit made water last " + patchwork + " times as long");
+        helper.assertTrue(Math.abs(stillsuit - 4) < 0.25, "a stillsuit made water last " + stillsuit + " times as long");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void pocketFillsAndIsSipped(GameTestHelper helper) {
+        Player player = player(helper);
+        for (var item : ArrakisBlocks.SUITS) {
+            if (item.get().kind == StillsuitItem.Kind.STILLSUIT) {
+                player.setItemSlot(item.get().getEquipmentSlot(), item.toStack());
+            }
+        }
+        ThirstData data = player.getData(ArrakisAttachments.THIRST);
+        while (data.water() > 4) {
+            Thirst.tick(player, data);
+        }
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        helper.assertTrue(StillsuitItem.pocket(chest) == 6, "the pocket holds " + StillsuitItem.pocket(chest));
+        ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
+        player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        helper.assertTrue(StillsuitItem.sip(player) == 0, "sipped without a mask");
+        player.setItemSlot(EquipmentSlot.HEAD, helmet);
+        helper.assertTrue(StillsuitItem.sip(player) == 6 && data.water() == 10 && StillsuitItem.pocket(chest) == 0, "the sip gave " + data.water());
+        data.setWater(ThirstData.FULL - 1);
+        chest.set(ArrakisBlocks.POCKET, 5);
+        helper.assertTrue(StillsuitItem.sip(player) == 1 && StillsuitItem.pocket(chest) == 4, "a small sip wasted water");
         helper.succeed();
     }
 
