@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sand plumes, rough preview</title>
+<style>
+:root{--sand:#d9a566;--dune:#b8763e;--ink:#2a1812;--pale:#f3dcb4;--eye:#1f6fd6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:var(--sand);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif}
+.w{max-width:1240px;margin:auto;padding:20px 16px}
+h1{line-height:1.1;margin:0}p{margin:8px 0;max-width:68ch}
+#stage{height:min(66vh,640px);background:#dcc49a;touch-action:pan-y}
+#stage canvas{display:block;width:100%;height:100%;cursor:grab}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.row span{min-width:5.5em;font-weight:700}
+button{font:700 16px system-ui,sans-serif;min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:none;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--pale)}
+button:focus-visible{outline:3px solid var(--eye);outline-offset:2px}
+#text{min-height:3.2em}
+</style></head><body>
+<header class="w"><h1>Sand around a moving worm</h1>
+<p>Rough preview for critique. Drag to turn it, scroll with Ctrl held to zoom. The small figure under the blue marker is a player, to scale.</p></header>
+<div id="stage"></div>
+<main class="w">
+<div class="row" id="mode"><span>Style</span></div><p id="text"></p>
+<div class="row" id="move"><span>Worm</span></div>
+<div class="row" id="amount"><span>Amount</span></div>
+<div class="row" id="age"><span>Age</span></div>
+<div class="row" id="view"><span>View</span></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+if(!window.THREE)document.getElementById('stage').innerHTML='<p class="w">The 3D view needs an internet connection to load.</p>';
+else{
+const $=id=>document.getElementById(id),T=THREE,PI=Math.PI,rnd=Math.random;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),smooth=v=>{v=clamp(v);return v*v*(3-2*v)};
+const pick={mode:'Plumes',amount:'Medium',age:'Adult',view:'Side',move:'Travelling'};
+const OPTIONS={mode:{'Now':'What the game has today: a smooth wave of sand laid over the blocks.','Plumes':'No wave at all. Clouds of dust roll up around the nose and along both sides, with a few small grains of sand in them. The dunes stay perfectly blocky.','Plumes + block ridge':'The same plumes, plus a low ridge beside the worm made of real block shapes, moving in pixel steps.'},
+ move:{Travelling:0,Charging:1},
+ amount:{Light:.5,Medium:1,Heavy:1.8},age:{Juvenile:7,Adult:14,Grandfather:50},view:{Side:[.55,.32],Front:[1.45,.2],Above:[.35,1.05],'As the player':null}};
+
+const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));$('stage').append(renderer.domElement);
+const scene=new T.Scene();scene.background=new T.Color('#dcc49a');
+const cam=new T.PerspectiveCamera(48,1,.1,3000);
+scene.add(new T.HemisphereLight('#fff1d6','#8a5a34',.68));const sun=new T.DirectionalLight('#fff0d0',.5);sun.position.set(3,5,3);scene.add(sun);
+
+// 16x16 textures, one repeat per block, like the game.
+function tex(base,vary,dash){const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d'),col=new T.Color();
+ for(let y=0;y<16;y++)for(let x=0;x<16;x++){col.set(base).multiplyScalar(1-vary/2+rnd()*vary);g.fillStyle='#'+col.getHexString();g.fillRect(x,y,1,1)}
+ if(dash)for(let i=0;i<9;i++){g.fillStyle='rgba(20,8,10,.4)';g.fillRect(rnd()*13|0,rnd()*16|0,3,1)}
+ const t=new T.CanvasTexture(c);t.magFilter=t.minFilter=T.NearestFilter;t.wrapS=t.wrapT=T.RepeatWrapping;return t}
+const sandMat=new T.MeshLambertMaterial({map:tex('#d2a062',.12)});
+const hide=new T.MeshLambertMaterial({map:tex('#5a3a38',.16,true),side:T.DoubleSide}),rim=new T.MeshLambertMaterial({map:tex('#96603e',.14),side:T.DoubleSide});
+const puffTex=(()=>{const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');g.fillStyle='#fff';
+ for(let y=0;y<16;y++)for(let x=0;x<16;x++)if(Math.hypot(x-7.5,y-7.5)+rnd()*2.4<7.6)g.fillRect(x,y,1,1);const t=new T.CanvasTexture(c);t.magFilter=t.minFilter=T.NearestFilter;return t})();
+
+let W,world,ground,NX,NZ,rings,wave,chunks,pool,puffs,player,moved=0,time=0,due=0;
+const dummy=new T.Object3D(),col=new T.Color(),hidden=new T.Matrix4().makeScale(0,0,0);
+// Dunes are measured in world blocks; the worm stays put and the ground slides past.
+const dune=(x,z)=>{const k=Math.max(1,W/14);const p=((x*.94+z*.34)/(64*k)+Math.sin(z/(40*k))*.18)%1,f=p<0?p+1:p,s=f<.72?f/.72:(1-f)/.28;return 4*k*s*(.4+.6*s)};
+const block=(x,z)=>Math.round(dune(Math.floor(x)+.5,Math.floor(z)+.5));
+const soft=(x,z)=>{let s=0;for(let i=-3;i<=3;i++)s+=dune(x+i*W*.12,z);return s/7};
+
+function build(){
+ if(world)scene.remove(world);world=new T.Group();scene.add(world);W=OPTIONS.age[pick.age];moved=0;
+ const cell=W>30?2:1;NX=Math.round(Math.min(150,W*9)/1);NZ=Math.round(Math.min(110,W*6));ground={cell,mesh:new T.InstancedMesh(new T.BoxGeometry(1,1,1),sandMat,NX*NZ)};world.add(ground.mesh);
+ // Our worm: overlapping plated rings with pale rims, and a double row of blunt fins.
+ rings=[];const R=W/2,step=W*.24;
+ for(let i=0;i<30;i++){const along=-.45*W+i*step,g=new T.Group();
+  const open=pick.move==='Charging',girth=a=>{const n=open?1:clamp((a/W+.45)/.7),t=clamp((8*W-a)/(4.8*W));return Math.sqrt(1-(1-n)**2)*(.15+.85*Math.sin(t*PI/2))};
+  const a=Math.max(.02,girth(along)),b=Math.max(.02,girth(along+step));
+  const add=(m,r0,r1,x0,x1)=>{const geo=new T.CylinderGeometry(r0,r1,x1-x0,24,1,true);const uv=geo.attributes.uv;for(let k=0;k<uv.count;k++)uv.setXY(k,uv.getX(k)*R*6,uv.getY(k)*(x1-x0));
+   const o=new T.Mesh(geo,m);o.rotation.z=-PI/2;o.position.x=-(x0+x1)/2;g.add(o)};
+  add(rim,R*a*1.05,R*a*1.06,0,step*.2);add(hide,R*a*1.05,R*b*.95,step*.2,step*1.15);
+  if(i>2){const f=new T.Mesh(new T.BoxGeometry(W*.12,W*.09,W*.1),hide);f.position.set(-step*.3,R*a*1.02,(i%2?1:-1)*R*a*.2);g.add(f)}
+  if(open&&!i){// The open mouth: plated teeth hooking inwards around the dark.
+   const dark=new T.Mesh(new T.CircleGeometry(R*.96,28),new T.MeshBasicMaterial({color:'#060406'}));dark.rotation.y=PI/2;dark.position.x=-R*.75;g.add(dark);
+   for(let ring=0;ring<3;ring++)for(let k=0;k<20;k++){const q=(k+ring*.5)/20*2*PI,len=R*(.3+.12*((k*7)%5)/5),o=new T.Group();o.rotation.x=q;o.position.x=-R*(.08+ring*.22);
+    const tooth=new T.Mesh(new T.BoxGeometry(R*.1,len,R*.13),hide);tooth.position.y=R*(.98-ring*.08)-len/2;tooth.rotation.z=-.25;o.add(tooth);
+    const tip=new T.Mesh(new T.BoxGeometry(R*.07,len*.22,R*.08),rim);tip.position.set(-R*.07,R*(.98-ring*.08)-len,0);o.add(tip);g.add(o)}}
+  world.add(g);rings.push({g,along,girth:a})}
+ // Today's smooth wave.
+ const geo=new T.PlaneGeometry(1,1,64,44);wave=new T.Mesh(geo,new T.MeshLambertMaterial({map:sandMat.map,side:T.DoubleSide}));wave.frustumCulled=false;world.add(wave);
+ const N=3600;chunks=new T.InstancedMesh(new T.BoxGeometry(1,1,1),sandMat,N);chunks.frustumCulled=false;world.add(chunks);pool=[];
+ for(let i=0;i<N;i++){pool.push({life:0});chunks.setMatrixAt(i,hidden);chunks.setColorAt(i,col.setScalar(.8+rnd()*.25))}
+ puffs=[];for(let i=0;i<1100;i++){const s=new T.Sprite(new T.SpriteMaterial({map:puffTex,color:col.set('#e2bb7e').multiplyScalar(.86+rnd()*.2).getHex(),transparent:true,opacity:0,depthWrite:false}));s.life=0;world.add(s);puffs.push(s)}
+ player=new T.Group();const m=(c,w,h,d,y,z=0)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshLambertMaterial({color:c}));b.position.set(0,y,z);player.add(b)};
+ m('#1f4fa8',.28,1.45,.5,.72);m('#c98f6a',.46,.46,.46,1.68);const mark=new T.Mesh(new T.ConeGeometry(.25+W*.012,.5+W*.03,4),new T.MeshBasicMaterial({color:'#1f6fd6'}));mark.rotation.x=PI;mark.position.y=2.7+W*.03;player.add(mark);world.add(player);
+ for(let i=0;i<90;i++)step_(1/30);
+}
+const waveAt=(s,v)=>{const fade=clamp(1-s/2.8),crest=.24*Math.exp(-(((s+.4)/.35)**2)-((v/.42)**2)),arm=.36+.5*s;
+ const arms=s<-.4?0:.17*fade*Math.min(1,(s+.4)/.5)*Math.exp(-(((Math.abs(v)-arm)/.15)**2));return Math.max(crest,arms)};
+// Sand bursts from fixed vents: a fan of them around the nose and a row down each flank, weaker towards the tail.
+// Each one pulses in its own time, so they read as separate plumes and not as a wall.
+const VENTS=[];
+for(let i=0;i<7;i++){const a=(i/6-.5)*PI*.95;VENTS.push({s:-(.1+Math.cos(a)*.42),v:Math.sin(a)*.47,out:Math.sin(a),ahead:Math.cos(a),power:1,share:1.25,beat:i*2.1})}
+for(let i=0;i<7;i++)for(const side of[-1,1])VENTS.push({s:.3+i*.42,v:side*.47,out:side,ahead:-.15,power:.85-i*.085,share:1-i*.1,beat:i*1.7+(side>0?2.6:0)});
+const total=VENTS.reduce((a,v)=>a+v.share,0);
+function burst(){
+ let k=rnd()*total,v;for(v of VENTS)if((k-=v.share)<0)break;
+ const pulse=clamp(.35+.75*Math.sin(time*5+v.beat));
+ return{x:-v.s*W+(rnd()-.5)*W*.09,z:v.v*W+(rnd()-.5)*W*.09,v,up:Math.sqrt(W)*(1.6+rnd()*3.6)*v.power*pulse,pulse}}
+function step_(dt){
+ const speed=W>30?9:8.4;moved+=speed*dt;time+=dt;
+ if(pick.mode!=='Now'){
+  due+=dt*OPTIONS.amount[pick.amount]*900;
+  while(due>1){due--;const e=burst();
+   // An open mouth stays clear: its dust billows from the sides of the rim instead.
+   if(pick.move==='Charging'&&e.v.ahead>0){if(Math.abs(e.v.out)<.75)continue;e.z*=1.12;e.x-=W*.08}
+   const y=soft(moved+e.x,e.z),k=Math.sqrt(W);if(rnd()>e.pulse+.1)continue;
+   const p=rnd()<.16&&pool.find(p=>p.life<=0);if(p)Object.assign(p,{x:e.x,y,z:e.z,vx:(e.v.ahead*(.5+rnd())+(rnd()-.5)*.4)*k*.75,vy:e.up*1.2,vz:(e.v.out*(.4+rnd())+(rnd()-.5)*.5)*k*.62,size:(.07+rnd()*rnd()*.16)*Math.max(1,W/20),spin:rnd()*6,life:2.6});
+   if(rnd()<.62){const s=puffs.find(s=>s.life<=0);if(s){
+    // Most of it rolls along low against the body. Some is thrown up in plumes, and more when the mouth is open.
+    const charging=pick.move==='Charging',high=rnd()<(charging?.4:.25);
+    s.position.set(e.x+(charging&&e.v.ahead>0?W*.15*rnd():0),y+rnd()*W*(charging?.22:.1),e.z);s.vy=high?e.up*.62:e.up*.16;s.vz=e.v.out*k*(high?.3:.55)*rnd();s.vx=e.v.ahead*k*.45*rnd();
+    s.life=s.full=(high?1:1.7)+rnd()*1.6;s.size=W*(.1+rnd()*.17)}}}
+ }
+ for(const p of pool)if(p.life>0){p.life-=dt;p.vy-=17*dt;p.x+=(p.vx-speed)*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.y<block(moved+p.x,p.z)-.4)p.life=0}
+ for(const s of puffs)if(s.life>0){s.life-=dt;s.vy*=1-1.6*dt;s.position.x+=(s.vx-speed)*dt;s.vx*=1-1.2*dt;s.position.y+=s.vy*dt;s.position.z+=s.vz*dt;const k=s.life/s.full;s.material.opacity=.5*Math.min(1,(1-k)*8)*k;s.scale.setScalar(s.size*(1.75-k*.95))}else s.material.opacity=0;
+}
+function draw(){
+ const {cell,mesh}=ground,off=moved-Math.floor(moved/cell)*cell,base=Math.floor(moved/cell);let i=0;
+ for(let a=0;a<NX;a++)for(let b=0;b<NZ;b++){const gx=a-Math.round(NX*.6),gz=b-NZ/2,x=gx*cell-off+cell/2,z=gz*cell+cell/2;
+  let top=Math.round(dune((base+gx)*cell+cell/2,z)/cell)*cell;
+  if(pick.mode==='Plumes + block ridge'){const s=-x/W,v=z/W;if(Math.abs(v)<2.2&&s>-1&&s<3)top+=Math.round(waveAt(s,v)*W*.62*16)/16}
+  const h=cell*7;dummy.position.set(x,top-h/2,z);dummy.rotation.set(0,0,0);dummy.scale.set(cell,h,cell);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);i++}
+ mesh.instanceMatrix.needsUpdate=true;
+ for(const r of rings){const x=-r.along;r.g.position.set(x,soft(moved+x,0)+W*.2*r.girth-W*.5*r.girth+(pick.move==='Charging'?W*.42*smooth((1.6-r.along/W)/1.6):0),0)}
+ wave.visible=pick.mode==='Now';
+ if(wave.visible){const p=wave.geometry.attributes.position,uv=wave.geometry.attributes.uv;
+  for(let k=0;k<p.count;k++){const a=k%65/64,b=Math.floor(k/65)/44,s=-.9+a*3.7,half=.85+.5*Math.max(0,s),v=(b*2-1)*half,x=-s*W,z=v*W;
+   const h=waveAt(s,v)*(1+.14*Math.sin(v*31+time*11)*Math.sin(s*27-time*14));p.setXYZ(k,x,dune(moved+x,z)+h*W+.7*Math.min(1,h*10)-.4,z);uv.setXY(k,x+moved,z)}
+  p.needsUpdate=uv.needsUpdate=true;wave.geometry.computeVertexNormals()}
+ pool.forEach((p,k)=>{if(p.life<=0){chunks.setMatrixAt(k,hidden);return}dummy.position.set(p.x,p.y,p.z);dummy.rotation.set(p.spin+time*3,p.spin,0);dummy.scale.setScalar(p.size);dummy.updateMatrix();chunks.setMatrixAt(k,dummy.matrix)});
+ chunks.instanceMatrix.needsUpdate=true;
+ const px=W*2.1,pz=W*.15;player.position.set(px,block(moved+px,pz),pz);
+ const v=OPTIONS.view[pick.view];player.visible=!!v;
+ if(v){const d=W*3.3*zoom,y=soft(moved,0);cam.position.set(Math.sin(yaw)*Math.cos(pitch)*d-W*.5,y+Math.sin(pitch)*d+W*.1,Math.cos(yaw)*Math.cos(pitch)*d);cam.lookAt(-W*.5,y+W*.1,0)}
+ else{cam.position.set(px,player.position.y+1.62,pz);cam.lookAt(0,soft(moved,0)+W*.25,0)}
+ renderer.render(scene,cam)}
+let yaw,pitch,zoom=1;
+function aim(){const v=OPTIONS.view[pick.view];if(v)[yaw,pitch]=v}
+for(const key of Object.keys(OPTIONS))for(const name of Object.keys(OPTIONS[key])){const b=document.createElement('button');b.textContent=name;$(key).append(b);
+ b.onclick=()=>{pick[key]=name;show();if(key==='age'||key==='move')build();if(key==='view'){zoom=1;aim()}if(key==='mode'){pool.forEach(p=>p.life=0);puffs.forEach(s=>s.life=0);for(let i=0;i<60;i++)step_(1/30)}}}
+function show(){for(const key of Object.keys(OPTIONS))for(const b of $(key).querySelectorAll('button'))b.setAttribute('aria-pressed',b.textContent===pick[key]);$('text').textContent=OPTIONS.mode[pick.mode]}
+const c=renderer.domElement;let drag;c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};c.onpointerup=c.onpointercancel=()=>drag=null;
+c.onpointermove=e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.008;pitch=clamp(pitch+(e.clientY-drag[1])*.006,.05,1.5);drag=[e.clientX,e.clientY]};
+c.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();zoom=clamp(zoom*(1+e.deltaY*.003),.35,2)},{passive:false});
+function size(){const b=$('stage').getBoundingClientRect();renderer.setSize(b.width,b.height,false);cam.aspect=b.width/b.height;cam.updateProjectionMatrix()}
+aim();show();build();size();addEventListener('resize',size);
+let last=performance.now();(function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;step_(dt);draw();requestAnimationFrame(loop)})(last);
+}
+</script></body></html>

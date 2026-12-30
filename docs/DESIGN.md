@@ -69,6 +69,7 @@ All five stages are built and pass their game tests; their values still need tun
 - Whether a walkway raised above the sand is safe. For now it makes no noise.
 - Whether worms destroy every block on sand or only what they pass through
 - The grandfather's attack from below, saved for when machinery is added. It should open the sand with no run-up: no travelling worm beforehand, unlike the younger ages. Its sizes are still in `SinkholeShape`.
+- Whether dust clouds replace the smooth sand wave around a moving worm, which does not look like Minecraft. Preview: `docs/concepts/plumes.html`.
 - What replaces wood, and how early each tool tier arrives
 - Sandworm lengths, breach heights and sinkhole sizes for each age. Proposals are in `docs/concepts/worm-ages.html`.
 - Final look of the stillsuit and character screen
