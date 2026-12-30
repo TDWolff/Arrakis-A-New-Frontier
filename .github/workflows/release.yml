@@ -14,6 +14,10 @@ concurrency: release
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      # The Modrinth upload is skipped until this secret is set in the repository settings.
+      MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+      MODRINTH_PROJECT_ID: DY8cE4y9
     steps:
       - uses: actions/checkout@v7
         with:
@@ -70,3 +74,8 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "Arrakis: A New Frontier $VERSION" \
             --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"
+      - name: Publish to Modrinth
+        if: steps.version.outputs.publish && env.MODRINTH_TOKEN != ''
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: scripts/publish_modrinth.sh "$VERSION" build/libs/*.jar "$RUNNER_TEMP/notes.md"
