@@ -46,9 +46,9 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
     private static final int STIFFNESS = 7;
     private static final int BODY_SIDES = 14;
     private static final double BODY_ARC = Math.toRadians(80);
-    private static final int HIDE = 0xFFA9A6C6;
-    private static final int RIM = 0xFFFFF4E2;
-    private static final int GAP = 0xFF4A4658;
+    static final int HIDE = 0xFFA9A6C6;
+    static final int RIM = 0xFFFFF4E2;
+    static final int GAP = 0xFF4A4658;
 
     WormRenderer(EntityRendererProvider.Context context) {
         super(context);

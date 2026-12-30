@@ -6,6 +6,15 @@ Each version's section is also published as the description of its GitHub releas
 
 ## [Unreleased]
 
+### Added
+- **Worms can now eat you.** When one reaches you, the sand trembles, then sinks into a wide bowl that drags you in. A huge round mouth rises beneath you, lunges up around you and drags you down. You have about 4 seconds to get out from under a juvenile, 5 for an adult and 8 for the grandfather.
+- Being swallowed destroys everything you carry: items, armour and experience. The `keepInventory` rule is respected, and creative and spectator players are safe.
+- Mobs and dropped items are swallowed too. Anything built on the sand above a feeding worm breaks and falls in, unless the `mobGriefing` rule is off.
+- The sand always fills back in afterwards, even if the game closes halfway through.
+
+### Changed
+- Worms now go under a little before they reach you, and come up beneath you.
+
 ## [0.0.1] - 2026-12-29
 
 The first complete build of the desert and the worms that hunt you across it. Explore an all-desert world of rock islands and dunes, where noise on the sand calls a worm: a juvenile, an adult or, far from home, the grandfather. Reach rock or go quiet to escape. Worms can't hurt you yet.

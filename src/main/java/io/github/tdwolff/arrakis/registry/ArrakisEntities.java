@@ -1,6 +1,7 @@
 package io.github.tdwolff.arrakis.registry;
 
 import io.github.tdwolff.arrakis.Arrakis;
+import io.github.tdwolff.arrakis.worm.SinkholeEntity;
 import io.github.tdwolff.arrakis.worm.WormEntity;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -26,6 +27,13 @@ public final class ArrakisEntities {
             () -> EntityType.Builder.<WormEntity>of(WormEntity::new, MobCategory.MISC)
                     .sized(1, 1).fireImmune().noSave().clientTrackingRange(16).updateInterval(1).build("worm"));
 
+    /** Saved, because it holds the blocks it has to put back. */
+    public static final DeferredHolder<EntityType<?>, EntityType<SinkholeEntity>> SINKHOLE = ENTITIES.register("sinkhole",
+            () -> EntityType.Builder.<SinkholeEntity>of(SinkholeEntity::new, MobCategory.MISC)
+                    .sized(1, 1).fireImmune().noSummon().clientTrackingRange(16).updateInterval(20).build("sinkhole"));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> WORM_SINKHOLE = SOUNDS.register("worm.sinkhole",
+            id -> SoundEvent.createVariableRangeEvent(id));
     public static final DeferredHolder<SoundEvent, SoundEvent> WORM_RUMBLE = SOUNDS.register("worm.rumble",
             id -> SoundEvent.createVariableRangeEvent(id));
 

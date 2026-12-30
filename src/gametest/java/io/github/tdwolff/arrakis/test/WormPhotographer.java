@@ -2,6 +2,8 @@ package io.github.tdwolff.arrakis.test;
 
 import io.github.tdwolff.arrakis.Arrakis;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
+import io.github.tdwolff.arrakis.worm.SinkholeEntity;
+import io.github.tdwolff.arrakis.worm.SinkholeShape;
 import io.github.tdwolff.arrakis.worm.WormAge;
 import io.github.tdwolff.arrakis.worm.WormEntity;
 import io.github.tdwolff.arrakis.worm.WormTerrain;
@@ -13,6 +15,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -24,6 +28,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /** Development only: ./gradlew runPhotos (or runPhotos -Pphotos=dive) makes a fresh world, photographs each age of worm, then quits. */
 @EventBusSubscriber(modid = Arrakis.MOD_ID, value = Dist.CLIENT)
@@ -32,8 +37,15 @@ public final class WormPhotographer {
     private static final boolean ENABLED = !MODE.isEmpty();
     /** Photographs one adult coming up and going under, instead of each age travelling. */
     private static final boolean DIVE = MODE.equals("dive");
+    /** Photographs an adult's sinkhole at every stage, then a grandfather's, and reports how hard the server worked. */
+    private static final boolean SINKHOLE = MODE.equals("sinkhole") || MODE.equals("speed");
+    /** Only the grandfather's sinkhole, without pictures, which would slow the game down themselves. */
+    private static final boolean SPEED = MODE.equals("speed");
+    /** Drops a survival player with diamonds into an adult's sinkhole and reports what is left of them. */
+    private static final boolean SWALLOW = MODE.equals("swallow");
     private static final int[] DIVE_SHOTS = {25, 80, 130, 175};
-    private static final int SETTLE = 200;
+    /** Speed only means something once the new world has finished generating around the player. */
+    private static final int SETTLE = SPEED ? 800 : 200;
     private static final int PER_AGE = DIVE ? 400 : 230;
     /** Time for the terrain around the new camera spot to load and draw. */
     private static final int CAMERA_SETTLE = 70;
@@ -41,6 +53,8 @@ public final class WormPhotographer {
     private static boolean creating;
     private static int ticks;
     private static Vec3 scene;
+    private static volatile long worstTick;
+    private static long tickStart;
 
     @SubscribeEvent
     public static void onTick(ClientTickEvent.Post event) {
@@ -70,8 +84,16 @@ public final class WormPhotographer {
             return;
         }
         int step = ticks - SETTLE;
-        if (step / PER_AGE >= (DIVE ? 1 : WormAge.values().length)) {
+        if (!SINKHOLE && !SWALLOW && step / PER_AGE >= (DIVE ? 1 : WormAge.values().length)) {
             minecraft.stop();
+            return;
+        }
+        if (SWALLOW) {
+            swallowPlayer(minecraft, step);
+            return;
+        }
+        if (SINKHOLE) {
+            photographSinkhole(minecraft, step);
             return;
         }
         WormAge age = DIVE ? WormAge.ADULT : WormAge.values()[step / PER_AGE];
@@ -124,6 +146,99 @@ public final class WormPhotographer {
         } else if (time == CAMERA_SETTLE + 150) {
             Screenshot.grab(minecraft.gameDirectory, age.getSerializedName() + ".png",
                     minecraft.getMainRenderTarget(), message -> {});
+        }
+    }
+
+    private static void swallowPlayer(Minecraft minecraft, int step) {
+        var server = minecraft.getSingleplayerServer();
+        SinkholeShape shape = SinkholeShape.of(WormAge.ADULT);
+        if (step == 0) {
+            server.execute(() -> {
+                ServerLevel level = server.overworld();
+                var player = server.getPlayerList().getPlayers().getFirst();
+                player.setGameMode(GameType.SURVIVAL);
+                player.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 12));
+                player.giveExperienceLevels(10);
+                player.teleportTo(scene.x + shape.radius() * 0.6, WormTerrain.height(level, scene.x + shape.radius() * 0.6, scene.z), scene.z);
+            });
+        }
+        if (step == CAMERA_SETTLE) {
+            server.execute(() -> SinkholeEntity.open(server.overworld(), new Vec3(scene.x, 0, scene.z), WormAge.ADULT));
+        }
+        int time = step - CAMERA_SETTLE;
+        // Down the slope at first, then up out of the throat.
+        minecraft.player.lookAt(EntityAnchorArgument.Anchor.EYES, time < shape.openAt() ? new Vec3(scene.x, minecraft.player.getY() + 1, scene.z)
+                : new Vec3(scene.x + 0.5, minecraft.player.getY() + 14, scene.z + 0.5));
+        if (time == shape.openAt() + 10 || time == shape.closeAt() + 7) {
+            Screenshot.grab(minecraft.gameDirectory, time < shape.closeAt() ? "swallowed_open.png" : "swallowed_shut.png",
+                    minecraft.getMainRenderTarget(), message -> {});
+        }
+        if (time >= 0 && time % 10 == 0 && time <= shape.end()) {
+            server.execute(() -> {
+                var player = server.getPlayerList().getPlayers().getFirst();
+                int items = server.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(40)).size();
+                Arrakis.LOGGER.info("SWALLOW at {}: {} from the middle, y {}, health {}, diamonds {}, items on the ground {}, cause {}", time,
+                        String.format("%.1f", Math.hypot(player.getX() - scene.x, player.getZ() - scene.z)), player.getBlockY(), player.getHealth(),
+                        player.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND), items,
+                        player.isDeadOrDying() ? player.getCombatTracker().getDeathMessage().getString() : "-");
+            });
+        }
+        if (time == shape.end() + 10) {
+            minecraft.stop();
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerTickStart(ServerTickEvent.Pre event) {
+        tickStart = System.nanoTime();
+    }
+
+    @SubscribeEvent
+    public static void onServerTickEnd(ServerTickEvent.Post event) {
+        worstTick = Math.max(worstTick, System.nanoTime() - tickStart);
+    }
+
+    private static void photographSinkhole(Minecraft minecraft, int step) {
+        var server = minecraft.getSingleplayerServer();
+        SinkholeShape adult = SinkholeShape.of(WormAge.ADULT);
+        int first = SPEED ? 0 : CAMERA_SETTLE + adult.end() + 20;
+        WormAge age = step < first ? WormAge.ADULT : WormAge.GRANDFATHER;
+        SinkholeShape shape = SinkholeShape.of(age);
+        int time = (step < first ? step : step - first) - CAMERA_SETTLE;
+        minecraft.player.getAbilities().flying = true;
+        if (time == -CAMERA_SETTLE) {
+            server.execute(() -> {
+                var player = server.getPlayerList().getPlayers().getFirst();
+                player.getAbilities().flying = true;
+                double ground = WormTerrain.height(server.overworld(), scene.x, scene.z);
+                player.teleportTo(scene.x + shape.radius() * 0.3, ground + shape.radius() * 1.25, scene.z + shape.radius() * 1.35);
+            });
+        }
+        minecraft.player.setDeltaMovement(Vec3.ZERO);
+        minecraft.player.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(scene.x, minecraft.player.getY() - shape.radius() * 1.5, scene.z));
+        if (time == 0) {
+            server.execute(() -> {
+                ServerLevel level = server.overworld();
+                Vec3 centre = new Vec3(scene.x, WormTerrain.height(level, scene.x, scene.z), scene.z);
+                SinkholeEntity hole = SinkholeEntity.open(level, centre, age);
+                Arrakis.LOGGER.info("PHOTO {} sinkhole opened: {}", age, hole);
+                EntityType.COW.spawn(level, net.minecraft.core.BlockPos.containing(centre.add(shape.radius() * 0.6, 0, 0)), MobSpawnType.COMMAND);
+            });
+        }
+        int[] shots = {shape.trembleEnd() / 2, (shape.trembleEnd() + shape.escape()) / 2 + 5, shape.openAt() + 5,
+                shape.closedAt() - 3, (shape.healAt() + shape.end()) / 2, shape.end() + 5};
+        for (int i = 0; i < shots.length; i++) {
+            if (time == shots[i] && !SPEED) {
+                Screenshot.grab(minecraft.gameDirectory, "sinkhole_" + age.getSerializedName() + "_" + i + ".png",
+                        minecraft.getMainRenderTarget(), message -> {});
+            }
+        }
+        if (time % 20 == 0) {
+            Arrakis.LOGGER.info("SPEED {} at {} of {}: {} fps, slowest server tick {} ms", age, time, shape.end(), minecraft.getFps(), worstTick / 1_000_000);
+            worstTick = 0;
+        }
+        if (age == WormAge.GRANDFATHER && time > shape.end() + 10) {
+            minecraft.stop();
         }
     }
 

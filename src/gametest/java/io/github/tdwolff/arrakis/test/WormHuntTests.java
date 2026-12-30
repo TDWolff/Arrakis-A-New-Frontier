@@ -28,7 +28,7 @@ public final class WormHuntTests {
         Vec3 goal = helper.absoluteVec(new Vec3(35, 2, 8));
         travel(worm, goal);
         double left = worm.position().subtract(goal).horizontalDistance();
-        helper.assertTrue(left < WormAge.JUVENILE.width * 0.75, "the worm stopped " + left + " blocks away");
+        helper.assertTrue(left < WormAge.JUVENILE.width * WormEntity.STRIKE, "the worm stopped " + left + " blocks away");
         helper.succeed();
     }
 

@@ -6,6 +6,7 @@ import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
 import io.github.tdwolff.arrakis.world.ArrakisSpawn;
 import io.github.tdwolff.arrakis.world.DuneProfile;
+import io.github.tdwolff.arrakis.worm.SinkholeEntity;
 import io.github.tdwolff.arrakis.worm.WormCommands;
 import io.github.tdwolff.arrakis.worm.WormHearing;
 import net.minecraft.core.registries.Registries;
@@ -32,6 +33,8 @@ public final class Arrakis {
                 Registries.DENSITY_FUNCTION_TYPE, id("dune_profile"), DuneProfile.CODEC::codec));
         NeoForge.EVENT_BUS.addListener(ArrakisSpawn::onCreateSpawn);
         NeoForge.EVENT_BUS.addListener(WormHearing::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(SinkholeEntity::onDrops);
+        NeoForge.EVENT_BUS.addListener(SinkholeEntity::onExperienceDrop);
         NeoForge.EVENT_BUS.addListener(WormCommands::onRegister);
         LOGGER.info("{} {} loaded", container.getModInfo().getDisplayName(), container.getModInfo().getVersion());
     }

@@ -20,8 +20,10 @@ public final class ArrakisClient {
     public ArrakisClient(IEventBus modBus) {
         modBus.addListener(RegisterDimensionSpecialEffectsEvent.class,
                 event -> event.register(Arrakis.id("arrakis"), new ArrakisSky()));
-        modBus.addListener(EntityRenderersEvent.RegisterRenderers.class,
-                event -> event.registerEntityRenderer(ArrakisEntities.WORM.get(), WormRenderer::new));
+        modBus.addListener(EntityRenderersEvent.RegisterRenderers.class, event -> {
+            event.registerEntityRenderer(ArrakisEntities.WORM.get(), WormRenderer::new);
+            event.registerEntityRenderer(ArrakisEntities.SINKHOLE.get(), SinkholeRenderer::new);
+        });
         modBus.addListener(RegisterParticleProvidersEvent.class,
                 event -> event.registerSpriteSet(ArrakisEntities.SAND_HAZE.get(), sprites ->
                         (type, level, x, y, z, size, unusedY, unusedZ) -> new SandHaze(level, x, y, z, size, sprites)));

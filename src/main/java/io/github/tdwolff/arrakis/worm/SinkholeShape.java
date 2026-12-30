@@ -1,0 +1,108 @@
+package io.github.tdwolff.arrakis.worm;
+
+import net.minecraft.util.Mth;
+
+/**
+ * The size and timing of the sinkhole each age of worm opens. Distances are in blocks and times in ticks.
+ *
+ * @param radius from the centre to the rim
+ * @param depth  how far the middle of the bowl sinks
+ * @param mouth  radius of the mouth
+ * @param throat how far the throat goes down below the mouth
+ * @param escape time from the first tremble until the mouth rises
+ * @param close  time the mouth takes to lunge up around its prey
+ * @param step   how many ticks the chunks of a hole take turns over, to spare slower computers
+ */
+public record SinkholeShape(double radius, double depth, double mouth, double throat,
+                            int escape, int rise, int hold, int close, int sink, int heal, int step) {
+    private static final SinkholeShape JUVENILE = new SinkholeShape(5.5, 5, 3, 5.25, 80, 20, 25, 10, 20, 60, 1);
+    private static final SinkholeShape ADULT = new SinkholeShape(10.5, 9, 6, 10.5, 100, 24, 30, 12, 30, 80, 2);
+    private static final SinkholeShape GRANDFATHER = new SinkholeShape(37.5, 28, 21, 22, 160, 50, 50, 24, 60, 200, 5);
+
+    /** The shaft is a little wider than the mouth, to make room for its lip of plates. */
+    private static final double SHAFT = 1.18;
+    private static final double TREMBLE = 0.35;
+    /** The ground never trembles more than this many pixels. */
+    private static final int TREMBLE_PIXELS = 4;
+
+    public static SinkholeShape of(WormAge age) {
+        return switch (age) {
+            case JUVENILE -> JUVENILE;
+            case ADULT -> ADULT;
+            case GRANDFATHER -> GRANDFATHER;
+        };
+    }
+
+    public int trembleEnd() {
+        return (int) (escape * TREMBLE);
+    }
+
+    public int openAt() {
+        return escape + rise;
+    }
+
+    public int closeAt() {
+        return openAt() + hold;
+    }
+
+    public int closedAt() {
+        return closeAt() + close;
+    }
+
+    public int healAt() {
+        return closedAt() + sink;
+    }
+
+    public int end() {
+        return healAt() + heal;
+    }
+
+    /** How far the rim of the mouth lies below the ground. */
+    public double lid() {
+        return depth * 0.72;
+    }
+
+    public double shaftRadius() {
+        return mouth * SHAFT;
+    }
+
+    public int fullDepth() {
+        return Mth.ceil(lid() + throat) + 1;
+    }
+
+    public static double ease(double time, double from, double to) {
+        double x = Mth.clamp((time - from) / (to - from), 0, 1);
+        return x * x * (3 - 2 * x);
+    }
+
+    /** How far the sand has sunk as a whole, from 0 to 1. */
+    public double sunk(double time) {
+        return ease(time, trembleEnd(), escape) * (1 - ease(time, healAt(), end()));
+    }
+
+    /**
+     * Blocks missing from a column.
+     *
+     * @param above how far the top of this column is above the ground in the centre
+     */
+    public int depthAt(double distance, int above, double time) {
+        if (distance >= radius) {
+            return 0;
+        }
+        double bowl = depth * ease(time, trembleEnd(), escape) * Math.pow(1 - distance / radius, 0.75);
+        double missing = bowl;
+        if (distance < shaftRadius()) {
+            // The bottom falls away from the middle outwards.
+            double open = ease(time - rise * 0.5 * distance / shaftRadius(), escape, escape + rise * 0.5);
+            missing = Mth.lerp(open, bowl, Math.max(bowl, above + fullDepth()));
+        }
+        return Math.max(0, (int) Math.round(missing * (1 - ease(time, healAt(), end()))));
+    }
+
+    /** Height of the warning tremble at one column, in whole pixels. */
+    public int trembleAt(double distance, double angle, double time) {
+        double strength = ease(time, 0, trembleEnd() * 0.4) * (1 - ease(time, trembleEnd(), trembleEnd() + 12));
+        double wave = 0.5 + 0.5 * Math.sin(distance * 2.1 - time * 0.93 + Math.sin(angle * 5) * 0.6);
+        return distance >= radius ? 0 : (int) Math.round(TREMBLE_PIXELS * strength * wave);
+    }
+}

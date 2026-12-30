@@ -16,7 +16,7 @@ What has been decided, and what is still open.
 | World | Arrakis is the world itself, as its own world type. Other world types are untouched. |
 | Layout | Rock islands (outcrops, mesas, plateaus) separated by open dunes |
 | Vanilla content | No Nether or End on Arrakis. Dune resources and progression replace vanilla's. |
-| Sandworm look | One round maw of long bristles, ragged lip, weathered-rock skin |
+| Sandworm look | Our own creature: overlapping dark plates with pale rims and a double row of blunt fins. The mouth is the front end of the same body: one solid, round ring that never closes, in the same plates and colours, lined with staggered rows of crooked plated teeth that hook downward. No hinged jaws, no glow and no bristles. |
 | Sandworm | Cannot realistically be killed. Swallows players, mobs and machines on sand. |
 | Sandworm ages | Age sets the size: juveniles are 7 blocks wide, adults 14, the grandfather 50. Each is rarer than the last, and adults are more common further out. The grandfather has a 5% chance, only in the deep desert (2,000 blocks from the world spawn). Seeing two should be very unlikely. |
 | Worm spawning | Random, weighted by place. Worms are never saved or tracked while nobody is near, to avoid lag. |
@@ -41,13 +41,13 @@ A worm moves like a submarine or a breaching whale, never like a snake.
 
 **Diving.** The worm never stops and sinks flat. The head goes under first and the body keeps driving forward, following it down through the same spot until the tail is gone. The wave rolls on a little way ahead and settles.
 
-**Stopping to feed.** The loosened sand settles at once into a turning sinkhole that pulls in anything on the surface. When the worm is feeding, the middle drains away and slowly uncovers its huge open maw, bristles and all. Afterwards the sand fills back in.
+**Stopping to feed.** The loosened sand settles at once into a turning sinkhole that pulls in anything on the surface. When the worm is feeding, the ground first trembles by a few pixels, then everything sinks slowly together. Only at the end does the round mouth rise beneath the prey, lunge up around it and drag it down. Afterwards the sand fills back in.
 
 The wave, dust and sinkhole are visual unless a rule says otherwise, so that a passing worm does not permanently rewrite the terrain.
 
 ## Sandworm build plan
 
-Stages 1 to 3 are built and pass their game tests; their values still need tuning by playing. Stages 4 and 5 are not started, so a worm that reaches you passes underneath and leaves.
+All five stages are built and pass their game tests; their values still need tuning by playing. Sizes and timings for each age are in `SinkholeShape`.
 
 1. **Hearing.** Each player on sand builds up noise from distance moved: sprinting is loudest, sneaking is close to silent. It fades with time, and faster on rock. Too much noise calls a worm from about 90 blocks away.
    - A worm is called at 100 noise and loses the player once it fades to 30. Sprinting gets there in about 13 seconds, walking in about 50.
@@ -56,7 +56,10 @@ Stages 1 to 3 are built and pass their game tests; their values still need tunin
    - Creative and spectator players make no noise.
 2. **Hunting.** The worm heads for the last place it heard you, faster than a sprint. If you go quiet or reach rock, it loses you, then dives. It never enters rock.
 3. **Wormsign.** Drawn on the client over the real dunes, without changing blocks.
-4. **Sinkhole.** Sketch for critique: `docs/concepts/sinkhole.html`. The warning tremble is only 1 to 4 pixels high; whole blocks move only once the sand starts sinking. When it reaches you, real sand blocks are removed to form the funnel. The entity must save which blocks it took and put them back at the end, when it is killed, or after a reload, so no scars are left. Remove and restore them without neighbour updates, or the surrounding sand will fall.
+4. **Sinkhole.** Pacing sketch: `docs/concepts/sinkhole.html` (its hinged mouth was dropped). The warning tremble is only 1 to 4 pixels high; whole blocks move only once the sand starts sinking. When it reaches you, real sand blocks are removed to form the funnel. The entity must save which blocks it took and put them back at the end, when it is killed, or after a reload, so no scars are left. Remove and restore them without neighbour updates, or the surrounding sand will fall.
+   - The hole takes sand, and the stone deep below it. Rock near the surface (under less than 6 blocks of sand) is left alone, and no hole opens where a mouth would not fit.
+   - Anything built on the sand breaks and falls in. Builds are left alone if the `mobGriefing` rule is off.
+   - Large holes change one part at a time, so that the grandfather does not stall slower computers.
 5. **Swallow.** Kills anything in the maw with its own damage type. Cancelling the drops of that damage type destroys the items while still respecting `keepInventory`. Creative and spectator players are immune.
 
 ## Open

@@ -28,7 +28,7 @@ public final class WormHearing {
     /** How far down footsteps carry through floors built on the sand. */
     private static final int FLOOR_DEPTH = 8;
     /** Layers of rock needed to deaden footsteps and keep worms out. */
-    private static final int SAFE_ROCK = 2;
+    static final int SAFE_ROCK = 2;
     /** Moving further than this in one tick is a teleport, not footsteps. */
     private static final double TELEPORT = 8;
     private static final double TICKS_PER_SECOND = 20;

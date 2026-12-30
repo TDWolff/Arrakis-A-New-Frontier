@@ -10,6 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -43,6 +44,9 @@ public class WormEntity extends Entity {
     public static final double NOSE = 0.45;
     /** How far a diving worm travels, enough to bring the tail under too. */
     private static final double DIVE_LENGTH = BODY_LENGTH + NOSE + 1.5;
+
+    /** How close the worm comes before it goes under to feed, in widths. Outside the rim of the sinkhole. */
+    public static final double STRIKE = 1.6;
 
     private Player target;
     private Vec3 heardAt;
@@ -171,8 +175,11 @@ public class WormEntity extends Entity {
         }
         WormAge age = age();
         Vec3 way = heardAt.subtract(position());
-        if (way.horizontalDistance() < age.width * 0.75) {
-            // The sinkhole will open here. Until it exists, the worm passes underneath and loses interest.
+        if (way.horizontalDistance() < age.width * STRIKE) {
+            // It goes under just short of its prey and comes up beneath them, mouth first.
+            if (level() instanceof ServerLevel level) {
+                SinkholeEntity.open(level, heardAt, age);
+            }
             if (target != null) {
                 target.getData(ArrakisAttachments.WORM_NOISE).silence();
             }

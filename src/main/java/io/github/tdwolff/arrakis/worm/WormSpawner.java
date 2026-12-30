@@ -30,6 +30,9 @@ public final class WormSpawner {
             }
             grandfatherAllowed &= worm.age() != WormAge.GRANDFATHER;
         }
+        if (!level.getEntities(ArrakisEntities.SINKHOLE.get(), hole -> hole.distanceToSqr(player) < SHARED * SHARED).isEmpty()) {
+            return;
+        }
         summon(level, player, WormAge.pick(level.random, remoteness, grandfatherAllowed));
     }
 
