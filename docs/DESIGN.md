@@ -79,7 +79,7 @@ All five stages are built and pass their game tests; their values still need tun
 - How survival players get the dew collector and flask. Thirst is already on by default, so this should come before a release meant for survival play.
 - What replaces wood, and how early each tool tier arrives
 - Sandworm lengths, breach heights and sinkhole sizes for each age. Proposals are in `docs/concepts/worm-ages.html`.
-- Stillsuits, proposed in `docs/concepts/stillsuit.html`: four pieces of armour that catch part of the water you lose in a pocket on the chest, which you sip with a key. The patchwork suit catches 40% and the stillsuit 75%, shared between the pieces, and nothing is caught without the chest. Recipes and how to get the materials come after.
+- Stillsuits, proposed in `docs/concepts/stillsuit.html`: four pieces in the normal armour slots that catch part of the water you lose in a pocket, which you sip. Nothing is caught without both the helmet and the chest (patchwork 20%, stillsuit 40%). Leggings add 7% or 12% and boots 5% or 8%, and all four of one suit seal it, which jumps to 40% or 75%. The patchwork helmet is only a mask on straps, with no hood. Still to settle: sipping with a key or by itself, and how much they protect. Recipes and how to get the materials come after.
 - Final look of the character screen
 - Sound and music
 - How to spare players Minecraft's "experimental settings" warning, which any custom world type triggers
