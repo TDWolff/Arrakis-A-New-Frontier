@@ -178,6 +178,24 @@ public final class SinkholeTests {
     }
 
     @GameTest(template = "pit", skyAccess = true)
+    public static void sandTouchesTheMouth(GameTestHelper helper) {
+        for (WormAge age : WormAge.values()) {
+            SinkholeShape shape = SinkholeShape.of(age);
+            int reach = (int) shape.radius();
+            for (int x = -reach; x <= reach; x++) {
+                for (int z = -reach; z <= reach; z++) {
+                    double distance = Math.sqrt(x * x + z * z);
+                    int depth = shape.depthAt(distance, 0, shape.openAt());
+                    if (distance >= shape.shaftRadius()) {
+                        helper.assertTrue(depth <= shape.ledge(), age + " has a gap " + distance + " from the middle");
+                    }
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "pit", skyAccess = true)
     public static void mouthLiesStillThenOnlySinks(GameTestHelper helper) {
         for (WormAge age : WormAge.values()) {
             SinkholeShape shape = SinkholeShape.of(age);

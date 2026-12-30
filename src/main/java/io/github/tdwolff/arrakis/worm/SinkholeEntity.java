@@ -129,7 +129,7 @@ public class SinkholeEntity extends Entity {
     }
 
     private static boolean hasRoomForMouth(ServerLevel level, int x, int z, SinkholeShape shape) {
-        int radius = Mth.ceil(shape.shaftRadius());
+        int radius = Mth.ceil(shape.ledgeRadius());
         int spacing = Math.max(1, radius / 6);
         for (int dx = -radius; dx <= radius; dx += spacing) {
             for (int dz = -radius; dz <= radius; dz += spacing) {

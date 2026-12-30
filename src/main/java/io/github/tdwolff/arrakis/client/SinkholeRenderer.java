@@ -110,8 +110,18 @@ final class SinkholeRenderer extends EntityRenderer<SinkholeEntity> {
         pose.pushPose();
         pose.translate(0, -shape.mouthDepth(time), 0);
         drawLip(r, pose.last(), buffer, light);
+        drawSkirt(r, (float) (shape.lid() - shape.ledge()), pose.last(), buffer, light);
         drawThroat(r, (float) (shape.fullDepth() - shape.lid()) - 0.03F, time, pose, buffer, light);
         pose.popPose();
+    }
+
+    /** Plates spreading out from under the lip into the sand, covering the corners that square blocks leave open. */
+    private static void drawSkirt(float r, float ledge, PoseStack.Pose pose, VertexConsumer buffer, int light) {
+        float middle = r + 0.95F;
+        float edge = r + 1.7F;
+        band(buffer, pose, r * 1.05F, Math.max(r * 0.12F, ledge + 0.3F), WormRenderer.HIDE, middle, ledge + 0.16F, WormRenderer.HIDE, 1, light);
+        band(buffer, pose, middle, ledge + 0.16F, WormRenderer.RIM, middle + 0.12F, ledge + 0.1F, WormRenderer.HIDE, 1, light);
+        band(buffer, pose, middle + 0.12F, ledge + 0.1F, WormRenderer.HIDE, edge, ledge - 0.25F, WormRenderer.HIDE, 1, light);
     }
 
     /** The outside: overlapping rings of plates with pale rims, like those along the back, rounding over into the mouth. */

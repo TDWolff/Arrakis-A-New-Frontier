@@ -22,8 +22,12 @@ public record SinkholeShape(double radius, double depth, double mouth, double th
     private static final SinkholeShape ADULT = new SinkholeShape(10.5, 9, 6, 10.5, 100, 40, 25, 12, 15, 110, 2);
     private static final SinkholeShape GRANDFATHER = new SinkholeShape(37.5, 28, 21, 22, 160, 70, 40, 24, 30, 260, 5);
 
-    /** The shaft is a little wider than the mouth, to make room for its lip of plates. */
-    private static final double SHAFT = 1.18;
+    /**
+     * The shaft is cut tight around the mouth, in blocks beyond its radius: just wide enough that no block pokes through
+     * the inside. The sand around it is levelled into a ledge that the lip rests on, so there is no gap to see down.
+     */
+    private static final double SHAFT_MARGIN = 0.45;
+    private static final double LEDGE_MARGIN = 1.9;
     private static final double TREMBLE = 0.35;
     /** The ground never trembles more than this many pixels. */
     private static final int TREMBLE_PIXELS = 4;
@@ -66,7 +70,16 @@ public record SinkholeShape(double radius, double depth, double mouth, double th
     }
 
     public double shaftRadius() {
-        return mouth * SHAFT;
+        return mouth + SHAFT_MARGIN;
+    }
+
+    public double ledgeRadius() {
+        return mouth + LEDGE_MARGIN;
+    }
+
+    /** How far the ledge under the lip is below the ground, in whole blocks. */
+    public int ledge() {
+        return Mth.ceil(lid() - mouth * 0.08);
     }
 
     public int fullDepth() {
@@ -94,10 +107,10 @@ public record SinkholeShape(double radius, double depth, double mouth, double th
         }
         double bowl = depth * ease(time, trembleEnd(), escape) * Math.pow(1 - distance / radius, 0.75);
         double missing = bowl;
-        if (distance < shaftRadius()) {
+        if (distance < ledgeRadius()) {
             // The mouth already lies there. The sand drains out of it, from the middle outwards.
-            double open = ease(time - rise * 0.3 * distance / shaftRadius(), escape, escape + rise * 0.7);
-            missing = Mth.lerp(open, bowl, Math.max(bowl, above + fullDepth()));
+            double open = ease(time - rise * 0.3 * distance / ledgeRadius(), escape, escape + rise * 0.7);
+            missing = Mth.lerp(open, bowl, Math.max(bowl, above + (distance < shaftRadius() ? fullDepth() : ledge())));
         }
         return Math.max(0, (int) Math.round(missing * (1 - ease(time, healAt(), end()))));
     }
