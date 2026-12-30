@@ -6,6 +6,12 @@ Each version's section is also published as the description of its GitHub releas
 
 ## [Unreleased]
 
+## [0.0.3-alpha] - 2026-12-30
+
+The desert itself is now against you. You get thirsty, the midday sun wears you down, and past the rock islands lies the Deep Desert, home of the grandfather. This is a test build, so expect rough edges.
+
+**Create a new world for this version.** Worlds from earlier versions don't have the Deep Desert, and new land in them won't line up with the old.
+
 ### Added
 - **Thirst.** Ten water drops sit above the hunger bar. Sprinting and heat use them up faster, and shade and night slower. When they run out you start dying at once, and wounds stop healing until you drink. It is on in new worlds and only affects Arrakis. There is no way to get water in survival yet, so turn it off with `/gamerule arrakisThirst false` if you want to survive for long. Worlds made with 0.0.2-alpha or earlier start with it on too.
 - **Heat.** Midday sun slowly heats you up, faster on sand than on rock. An orange-red glow closes in from the edges of the screen, and your water runs out faster and faster. Shade, night and drinking cool you down. It is switched on and off together with thirst.
