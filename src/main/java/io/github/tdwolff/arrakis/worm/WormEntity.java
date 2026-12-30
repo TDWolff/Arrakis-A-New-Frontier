@@ -122,7 +122,7 @@ public class WormEntity extends Entity {
 
     /** Settles how this worm will strike. Left alone, it charges most of the time and rarely comes from below. */
     public void strikeFromBelow(boolean below) {
-        fromBelow = below;
+        fromBelow = below && age().comesFromBelow;
     }
 
     /** How far the wave has risen, from 0 to 1. */
@@ -215,7 +215,7 @@ public class WormEntity extends Entity {
         WormAge age = age();
         Vec3 way = heardAt.subtract(position());
         if (fromBelow == null) {
-            fromBelow = random.nextDouble() < ArrakisConfig.FROM_BELOW_CHANCE.get();
+            fromBelow = age.comesFromBelow && random.nextDouble() < ArrakisConfig.FROM_BELOW_CHANCE.get();
         }
         // Measured from the nose, which is where it goes under.
         if (fromBelow && way.horizontalDistance() < age.tunnel + NOSE * age.width) {
@@ -227,7 +227,6 @@ public class WormEntity extends Entity {
             }
             fromBelow = false;
         }
-        // A large worm would charge from further off than it goes under, so one that means to come from below must hold back.
         if (!fromBelow && way.horizontalDistance() < age.width * STRIKE) {
             silenceTarget();
             charge((ServerLevel) level(), way);

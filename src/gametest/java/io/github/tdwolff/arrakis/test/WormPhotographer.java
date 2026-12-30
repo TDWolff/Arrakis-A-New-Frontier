@@ -48,8 +48,6 @@ public final class WormPhotographer {
     private static final boolean SWALLOW = MODE.equals("swallow");
     /** Photographs an adult charging a cow from the side, then charges a survival player and reports what is left. */
     private static final boolean CHARGE = MODE.equals("charge");
-    /** Runs the operator command for a grandfather from below and reports what the worm really does. */
-    private static final boolean BELOW = MODE.equals("below");
     private static final int[] DIVE_SHOTS = {25, 80, 130, 175};
     /** Speed only means something once the new world has finished generating around the player. */
     private static final int SETTLE = SPEED ? 800 : 200;
@@ -92,7 +90,7 @@ public final class WormPhotographer {
             return;
         }
         int step = ticks - SETTLE;
-        if (!BELOW && !SINKHOLE && !SWALLOW && !CHARGE && step / PER_AGE >= (DIVE ? 1 : WormAge.values().length)) {
+        if (!SINKHOLE && !SWALLOW && !CHARGE && step / PER_AGE >= (DIVE ? 1 : WormAge.values().length)) {
             minecraft.stop();
             return;
         }
@@ -102,10 +100,6 @@ public final class WormPhotographer {
         }
         if (SWALLOW) {
             swallowPlayer(minecraft, step);
-            return;
-        }
-        if (BELOW) {
-            watchFromBelow(minecraft, step);
             return;
         }
         if (MOUTH) {
@@ -286,32 +280,6 @@ public final class WormPhotographer {
         worstTick = Math.max(worstTick, System.nanoTime() - tickStart);
     }
 
-    private static void watchFromBelow(Minecraft minecraft, int step) {
-        var server = minecraft.getSingleplayerServer();
-        if (step == 0) {
-            server.execute(() -> server.getPlayerList().getPlayers().getFirst().teleportTo(scene.x,
-                    WormTerrain.height(server.overworld(), scene.x, scene.z), scene.z));
-        }
-        if (step == CAMERA_SETTLE) {
-            server.execute(() -> server.getCommands().performPrefixedCommand(
-                    server.getPlayerList().getPlayers().getFirst().createCommandSourceStack(), "arrakis worm grandfather below"));
-        }
-        if (step > CAMERA_SETTLE && step % 20 == 0) {
-            server.execute(() -> {
-                ServerLevel level = server.overworld();
-                var player = server.getPlayerList().getPlayers().getFirst();
-                String worms = level.getEntities(ArrakisEntities.WORM.get(), worm -> true).stream().map(worm -> (int) worm.distanceTo(player)
-                        + " blocks away" + (worm.isCharging() ? ", CHARGING" : "") + (worm.isDiving() ? ", under" : "")).toList().toString();
-                var holes = level.getEntities(ArrakisEntities.SINKHOLE.get(), hole -> true);
-                Arrakis.LOGGER.info("BELOW at {}: worm {}, sinkhole {}", step - CAMERA_SETTLE, worms,
-                        holes.isEmpty() ? "-" : "open for " + (int) holes.getFirst().time(0) + " ticks");
-            });
-        }
-        if (step > CAMERA_SETTLE + 720) {
-            minecraft.stop();
-        }
-    }
-
     private static void photographMouths(Minecraft minecraft, int step) {
         var server = minecraft.getSingleplayerServer();
         int perAge = CAMERA_SETTLE + 290;
@@ -404,9 +372,8 @@ public final class WormPhotographer {
                 int x = (int) (Math.cos(angle * Math.PI / 8) * radius);
                 int z = (int) (Math.sin(angle * Math.PI / 8) * radius);
                 boolean open = true;
-                int across = BELOW ? 175 : 75;
                 for (int dx = -200; dx <= 200 && open; dx += 25) {
-                    for (int dz = -across; dz <= across && open; dz += 25) {
+                    for (int dz = -75; dz <= 75 && open; dz += 25) {
                         open = rock.compute(new DensityFunction.SinglePointContext(x + dx, 0, z + dz)) < 0.17;
                     }
                 }

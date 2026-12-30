@@ -340,7 +340,7 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
         poses.translate(centre.x, centre.y, centre.z);
         poses.mulPose(new Quaternionf().rotationTo(0, 1, 0, (float) front.side.z, 0, (float) -front.side.x));
         SinkholeRenderer.drawLip(r, poses.last(), buffer, light);
-        SinkholeRenderer.drawThroat(r, r * 1.9F, time, poses, buffer, light);
+        SinkholeRenderer.drawThroat(r, r * 1.9F, -r * 1.9F, time, poses, buffer, light);
         poses.popPose();
     }
 

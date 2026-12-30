@@ -14,9 +14,12 @@ public final class WormCommands {
     public static void onRegister(RegisterCommandsEvent event) {
         var worm = Commands.literal("worm");
         for (WormAge age : WormAge.values()) {
-            worm.then(Commands.literal(age.getSerializedName()).executes(context -> summon(context.getSource(), age, null))
-                    .then(Commands.literal("ahead").executes(context -> summon(context.getSource(), age, false)))
-                    .then(Commands.literal("below").executes(context -> summon(context.getSource(), age, true))));
+            var summon = Commands.literal(age.getSerializedName()).executes(context -> summon(context.getSource(), age, null))
+                    .then(Commands.literal("ahead").executes(context -> summon(context.getSource(), age, false)));
+            if (age.comesFromBelow) {
+                summon.then(Commands.literal("below").executes(context -> summon(context.getSource(), age, true)));
+            }
+            worm.then(summon);
         }
         event.getDispatcher().register(Commands.literal("arrakis")
                 .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))

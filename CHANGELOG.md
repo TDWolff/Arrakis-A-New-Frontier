@@ -8,7 +8,7 @@ Each version's section is also published as the description of its GitHub releas
 
 ### Added
 - **Worms can now eat you.** Close to you, a worm rears up out of the sand, opens its huge round mouth and charges. It aims once, so dodge to the side or reach rock. You can't outrun it in a straight line.
-- **Now and then one comes from below instead.** The worm goes under 20 to 50 blocks away, depending on its age, and tunnels to you. The sand trembles, sinks into a wide bowl that drags you in, and slowly drains off the mouth waiting below. You have about 4 seconds to get out from under a juvenile, 5 for an adult and 8 for the grandfather.
+- **Now and then one comes from below instead.** A juvenile goes under about 20 blocks away and an adult about 35, then tunnels to you. The sand trembles, sinks into a wide bowl that drags you in, and slowly drains off the mouth waiting below. You have about 4 seconds to get out from under a juvenile and 5 for an adult. The grandfather always charges.
 - Being swallowed destroys everything you carry: items, armour and experience. The `keepInventory` rule is respected, and creative and spectator players are safe.
 - Mobs and dropped items are swallowed too. Anything built on the sand in a feeding worm's way breaks, unless the `mobGriefing` rule is off.
 - The sand always fills back in afterwards, even if the game closes halfway through.

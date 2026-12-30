@@ -58,7 +58,7 @@ public final class WormHuntTests {
     }
 
     @GameTest(template = "field", skyAccess = true)
-    public static void wormFromBelowNeverChargesFirst(GameTestHelper helper) {
+    public static void onlyGrandfatherIgnoresBelow(GameTestHelper helper) {
         for (WormAge age : WormAge.values()) {
             WormEntity worm = wormOn(helper, LENGTH);
             worm.setAge(age);
@@ -66,7 +66,7 @@ public final class WormHuntTests {
             // Just before the place where it should go under.
             worm.headFor(worm.position().add(age.tunnel + WormEntity.NOSE * age.width + 1, 0, 0));
             worm.tick();
-            helper.assertTrue(!worm.isCharging(), age + " charged instead of going under");
+            helper.assertTrue(worm.isCharging() != age.comesFromBelow, age + " picked the wrong attack");
         }
         helper.succeed();
     }

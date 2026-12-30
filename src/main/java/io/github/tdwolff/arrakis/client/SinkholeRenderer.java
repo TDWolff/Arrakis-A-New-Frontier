@@ -34,6 +34,9 @@ final class SinkholeRenderer extends EntityRenderer<SinkholeEntity> {
 
     private static final int SIDES = 32;
     private static final int THROAT_RINGS = 7;
+    private static final int BLACK = 0xFF060406;
+    /** The darkness never rises closer to the rim than this, in mouth radii, so the first teeth always show. */
+    private static final float DARKNESS_TOP = -0.15F;
 
     SinkholeRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -111,8 +114,29 @@ final class SinkholeRenderer extends EntityRenderer<SinkholeEntity> {
         pose.translate(0, -shape.mouthDepth(time), 0);
         drawLip(r, pose.last(), buffer, light);
         drawSkirt(r, (float) (shape.lid() - shape.ledge()), pose.last(), buffer, light);
-        drawThroat(r, (float) (shape.fullDepth() - shape.lid()) - 0.03F, time, pose, buffer, light);
+        float depth = (float) (shape.fullDepth() - shape.lid()) - 0.03F;
+        float darkness = -depth;
+        if (time > shape.closeAt()) {
+            // As the worm sinks, the ground comes up inside its mouth. The darkness stays above it, so the mouth is
+            // always a black hole, until the sand closes over the top.
+            double ground = highestGroundInside(hole, shape) - hole.getY() + shape.mouthDepth(time) + 0.05;
+            darkness = Mth.clamp((float) ground, -depth, r * DARKNESS_TOP);
+        }
+        drawThroat(r, depth, darkness, time, pose, buffer, light);
         pose.popPose();
+    }
+
+    private static int highestGroundInside(SinkholeEntity hole, SinkholeShape shape) {
+        int reach = Mth.ceil(shape.shaftRadius());
+        int highest = Integer.MIN_VALUE;
+        for (int dx = -reach; dx <= reach; dx++) {
+            for (int dz = -reach; dz <= reach; dz++) {
+                if (dx * dx + dz * dz < Mth.square(shape.shaftRadius())) {
+                    highest = Math.max(highest, WormTerrain.height(hole.level(), hole.getBlockX() + dx, hole.getBlockZ() + dz));
+                }
+            }
+        }
+        return highest;
     }
 
     /** Plates spreading out from under the lip into the sand, covering the corners that square blocks leave open. */
@@ -136,8 +160,12 @@ final class SinkholeRenderer extends EntityRenderer<SinkholeEntity> {
         band(buffer, pose, r * 1.00F, r * 0.26F, WormRenderer.HIDE, r * 0.92F, r * 0.20F, WormRenderer.RIM, 1, light);
     }
 
-    /** The inside: narrowing rings with staggered rows of teeth, darker the deeper they go. Neighbouring rings grind. */
-    static void drawThroat(float r, float depth, double time, PoseStack pose, VertexConsumer buffer, int light) {
+    /**
+     * The inside: narrowing rings with staggered rows of teeth, darker the deeper they go. Neighbouring rings grind.
+     *
+     * @param darkness height of the black that fills the throat; everything below it is hidden
+     */
+    static void drawThroat(float r, float depth, float darkness, double time, PoseStack pose, VertexConsumer buffer, int light) {
         float top = r * 0.20F;
         float height = (depth + top) / THROAT_RINGS;
         for (int ring = 0; ring < THROAT_RINGS; ring++) {
@@ -174,9 +202,9 @@ final class SinkholeRenderer extends EntityRenderer<SinkholeEntity> {
                 pose.popPose();
             }
         }
-        // A round, dark end, so that no corner can poke out through the neck.
-        int dark = shade(WormRenderer.GAP, 0.35F);
-        band(buffer, pose.last(), r * 0.6F, -depth, dark, 0, -depth, dark, -1, light);
+        // Round, so that no corner can poke out through the neck, and as wide as the throat is at that height.
+        float wall = r * (0.94F - 0.055F * (top - darkness) / height);
+        band(buffer, pose.last(), wall, darkness, BLACK, 0, darkness, BLACK, -1, light);
     }
 
     /** One course of a round wall. Facing is 1 for the outside and -1 for the inside. */

@@ -43,7 +43,7 @@ A worm moves like a submarine or a breaching whale, never like a snake.
 
 **Charging.** This is how a worm usually feeds. Close to its prey it rears its head out of the sand, opens its mouth to full width and charges in a straight line, faster than before. It aims once, so running sideways can save you and running straight away cannot. If it misses, or reaches rock, it dives.
 
-**Feeding from below.** Only now and then (15% by default). The loosened sand settles at once into a turning sinkhole that pulls in anything on the surface. When the worm is feeding, the ground first trembles by a few pixels, then everything sinks slowly together. The worm goes under well short of its prey (20, 35 or 50 blocks by age), so there is a quiet gap first. The sand never opens until its whole body is out of sight. The mouth then lies still under the sand, which slowly drains off it. Once it has fed, the worm only sinks, slowly, as the sand closes over it. Afterwards the sand fills back in.
+**Feeding from below.** Only now and then (15% by default), and never the grandfather. The loosened sand settles at once into a turning sinkhole that pulls in anything on the surface. When the worm is feeding, the ground first trembles by a few pixels, then everything sinks slowly together. The worm goes under well short of its prey (20 blocks for a juvenile, 35 for an adult), so there is a quiet gap first. The sand never opens until its whole body is out of sight. The mouth then lies still under the sand, which slowly drains off it. Once it has fed, the worm only sinks, slowly, as the sand closes over it. Afterwards the sand fills back in.
 
 The wave, dust and sinkhole are visual unless a rule says otherwise, so that a passing worm does not permanently rewrite the terrain.
 
@@ -68,6 +68,7 @@ All five stages are built and pass their game tests; their values still need tun
 
 - Whether a walkway raised above the sand is safe. For now it makes no noise.
 - Whether worms destroy every block on sand or only what they pass through
+- The grandfather's attack from below, saved for when machinery is added. It should open the sand with no run-up: no travelling worm beforehand, unlike the younger ages. Its sizes are still in `SinkholeShape`.
 - What replaces wood, and how early each tool tier arrives
 - Sandworm lengths, breach heights and sinkhole sizes for each age. Proposals are in `docs/concepts/worm-ages.html`.
 - Final look of the stillsuit and character screen
