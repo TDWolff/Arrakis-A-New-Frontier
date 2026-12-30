@@ -1,0 +1,16 @@
+{
+  "type": "arrakis:rock_formations",
+  "where": {
+    "type": "minecraft:add",
+    "argument1": -0.1,
+    "argument2": "arrakis:deep_desert"
+  },
+  "scatter": {
+    "type": "minecraft:noise",
+    "noise": "arrakis:rock_scatter",
+    "xz_scale": 1,
+    "y_scale": 0
+  },
+  "spacing": 340,
+  "chance": 0.9
+}

@@ -1,7 +1,9 @@
 package io.github.tdwolff.arrakis.test;
 
 import io.github.tdwolff.arrakis.Arrakis;
+import io.github.tdwolff.arrakis.world.RockFormation;
 import io.github.tdwolff.arrakis.worm.WormSpawner;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -11,6 +13,8 @@ import net.minecraft.world.level.levelgen.NoiseRouter;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.BitSet;
 
 /** Checks the shape of the world straight from its density functions, without making any chunks. */
 @GameTestHolder(Arrakis.MOD_ID)
@@ -22,8 +26,6 @@ public final class TerrainTests {
     private static final int EDGE = 300;
     private static final int REACH = 6000;
     private static final int STEP = 24;
-    /** Biomes turn to rock above this. See the world preset. */
-    private static final double ROCK = 0.22;
 
     @GameTest(template = "empty")
     public static void deepDesertIsARingOfMostlySand(GameTestHelper helper) {
@@ -39,7 +41,7 @@ public final class TerrainTests {
                     helper.assertTrue(isDeep ? distance > RING - EDGE : distance < RING + EDGE, "wrong side of the ring at " + x + ", " + z);
                     if (isDeep) {
                         deep++;
-                        rock += at(router.continents(), x, z) > ROCK ? 1 : 0;
+                        rock += router.veinGap().compute(new DensityFunction.SinglePointContext(x, 70, z)) > 0 ? 1 : 0;
                         flat += height(router, x, z) < 68 ? 1 : 0;
                     }
                 }
@@ -47,10 +49,62 @@ public final class TerrainTests {
             double rocky = rock / (double) deep;
             String found = "seed " + seed + ": rock " + rocky + ", flat " + flat / (double) deep;
             Arrakis.LOGGER.info(found);
-            helper.assertTrue(rocky > 0.001 && rocky < 0.03, found);
+            helper.assertTrue(rocky > 0.001 && rocky < 0.05, found);
             helper.assertTrue(flat > deep * 0.5 && flat < deep * 0.95, found);
         }
         helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void rocksNeverFloat(GameTestHelper helper) {
+        for (RockFormation.Kind kind : RockFormation.Kind.values()) {
+            for (int seed = 0; seed < 12; seed++) {
+                int loose = looseBlocks(new RockFormation(seed, kind));
+                helper.assertTrue(loose == 0, kind + " " + seed + " has " + loose + " blocks in the air");
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void rocksFitTheirSquare(GameTestHelper helper) {
+        int edge = RockFormation.REACH - 1;
+        for (int seed = 0; seed < 2000; seed++) {
+            RockFormation rock = new RockFormation(seed);
+            for (int i = 0; i < 48; i++) {
+                double angle = i * Math.PI / 24;
+                for (int y = 0; y < 60; y += 4) {
+                    helper.assertTrue(rock.inside(Math.cos(angle) * edge, y, Math.sin(angle) * edge) <= 0, "rock " + seed + " is cut off");
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Counts rock that is not joined to the ground, by spreading up from the bottom. */
+    private static int looseBlocks(RockFormation rock) {
+        int width = 2 * RockFormation.REACH + 1;
+        int height = RockFormation.TOP + 1;
+        var solid = new BitSet(width * width * height);
+        for (int i = 0; i < width * width * height; i++) {
+            solid.set(i, rock.inside(i % width - RockFormation.REACH, i / (width * width), i / width % width - RockFormation.REACH) > 0);
+        }
+        var reached = new IntArrayList();
+        for (int i = solid.nextSetBit(0); i >= 0 && i < width * width; i = solid.nextSetBit(i + 1)) {
+            reached.add(i);
+        }
+        reached.forEach(solid::clear);
+        int[] neighbours = {1, -1, width, -width, width * width, -width * width};
+        while (!reached.isEmpty()) {
+            int from = reached.removeInt(reached.size() - 1);
+            for (int step : neighbours) {
+                if (from + step >= 0 && solid.get(from + step)) {
+                    solid.clear(from + step);
+                    reached.add(from + step);
+                }
+            }
+        }
+        return solid.cardinality();
     }
 
     @GameTest(template = "empty")
