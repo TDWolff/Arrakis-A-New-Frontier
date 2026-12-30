@@ -17,7 +17,7 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-/** Makes players thirsty on dry worlds, and kills them if they run out of water. */
+/** Makes players thirsty on dry worlds, faster the hotter they are, and kills them if they run out of water. */
 public final class Thirst {
     /** Dimensions where players get thirsty. */
     public static final TagKey<DimensionType> DRY = TagKey.create(Registries.DIMENSION_TYPE, Arrakis.id("dry"));
@@ -29,6 +29,8 @@ public final class Thirst {
     private static final int DAMAGE_TICKS = 40;
     private static final float DAMAGE = 1;
     private static final int DAY = 24000;
+    /** Cooling from one drink. */
+    private static final double DRINK_COOLS = 0.1;
     private static final int HOT_FROM = 3000;
     private static final int HOT_UNTIL = 9000;
 
@@ -49,6 +51,9 @@ public final class Thirst {
                 && level.getDifficulty() != Difficulty.PEACEFUL && !player.isCreative() && !player.isSpectator() && player.isAlive();
         boolean changed = active != data.active;
         data.active = active;
+        if (!active) {
+            data.setHeat(0);
+        }
         if (active) {
             changed |= tick(player, data);
         }
@@ -63,8 +68,10 @@ public final class Thirst {
         BlockPos pos = player.blockPosition();
         Level level = player.level();
         boolean onSand = level.getBlockState(player.getOnPos()).is(BlockTags.SAND);
-        double rate = rate(player.isSprinting(), level.canSeeSky(pos), onSand, level.getDayTime());
-        boolean changed = data.use(rate * ThirstData.FULL / ArrakisConfig.WATER_TICKS.get());
+        boolean openSky = level.canSeeSky(pos);
+        boolean changed = data.setHeat(data.heat() + heatChange(player.isSprinting(), openSky, onSand, level.getDayTime()));
+        double rate = rate(player.isSprinting(), openSky, level.getDayTime(), data.heat());
+        changed |= data.use(rate * ThirstData.FULL / ArrakisConfig.WATER_TICKS.get());
         if (data.water() > 0) {
             data.dryTicks = 0;
         } else if (data.dryTicks++ % DAMAGE_TICKS == 0) {
@@ -73,16 +80,20 @@ public final class Thirst {
         return changed;
     }
 
-    /** How fast water is used, where 1 is taking it easy in the open. */
-    public static double rate(boolean sprinting, boolean openSky, boolean onSand, long dayTime) {
+    /** How much hotter or cooler a player gets in one tick. Only direct midday sun heats them up. */
+    public static double heatChange(boolean sprinting, boolean openSky, boolean onSand, long dayTime) {
+        long time = Math.floorMod(dayTime, DAY);
+        if (!openSky || time < HOT_FROM || time >= HOT_UNTIL) {
+            return -1.0 / ArrakisConfig.COOL_TICKS.get();
+        }
+        return (onSand ? 1 : 0.5) * (sprinting ? 1.5 : 1) / ArrakisConfig.HEAT_TICKS.get();
+    }
+
+    /** How fast water is used, where 1 is taking it easy in the open while cool. Grows exponentially with heat. */
+    public static double rate(boolean sprinting, boolean openSky, long dayTime, double heat) {
         long time = Math.floorMod(dayTime, DAY);
         boolean night = time >= DewCollectorBlockEntity.DUSK && time < DewCollectorBlockEntity.DAWN;
-        double rate = 1;
-        if (night || !openSky) {
-            rate = 0.75;
-        } else if (onSand && time >= HOT_FROM && time < HOT_UNTIL) {
-            rate = 2;
-        }
+        double rate = Math.pow(ArrakisConfig.HEAT_DRAIN.get(), heat) * (night || !openSky ? 0.75 : 1);
         return sprinting ? rate + 1 : rate;
     }
 
@@ -96,6 +107,18 @@ public final class Thirst {
     public static boolean canDrink(Player player) {
         ThirstData data = player.getData(ArrakisAttachments.THIRST);
         return data.active() && data.water() < ThirstData.FULL;
+    }
+
+    /** Restores water and cools the player a little. */
+    public static void drink(Player player, int amount) {
+        ThirstData data = player.getData(ArrakisAttachments.THIRST);
+        data.setHeat(data.heat() - DRINK_COOLS);
+        setWater(player, data.water() + amount);
+    }
+
+    public static void setHeat(Player player, double heat) {
+        player.getData(ArrakisAttachments.THIRST).setHeat(heat);
+        player.syncData(ArrakisAttachments.THIRST);
     }
 
     public static void setWater(Player player, int amount) {

@@ -30,8 +30,11 @@ public final class ArrakisClient {
             event.registerEntityRenderer(ArrakisEntities.WORM.get(), WormRenderer::new);
             event.registerEntityRenderer(ArrakisEntities.SINKHOLE.get(), SinkholeRenderer::new);
         });
-        modBus.addListener(RegisterGuiLayersEvent.class,
-                event -> event.registerAbove(VanillaGuiLayers.FOOD_LEVEL, Arrakis.id("thirst"), ThirstBar::render));
+        modBus.addListener(RegisterGuiLayersEvent.class, event -> {
+            event.registerAbove(VanillaGuiLayers.FOOD_LEVEL, Arrakis.id("thirst"), ThirstBar::render);
+            // Under the hotbar and the bars, so they stay readable.
+            event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, Arrakis.id("heat"), HeatGlow::render);
+        });
         modBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(() -> ItemProperties.register(
                 ArrakisBlocks.DEW_FLASK.get(), Arrakis.id("drinks"),
                 (stack, level, entity, seed) -> (float) DewFlaskItem.drinks(stack) / DewFlaskItem.CAPACITY)));

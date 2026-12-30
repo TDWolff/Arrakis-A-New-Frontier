@@ -16,6 +16,9 @@ public final class ArrakisConfig {
     public static final ModConfigSpec.DoubleValue FROM_BELOW_CHANCE;
 
     public static final ModConfigSpec.IntValue WATER_TICKS;
+    public static final ModConfigSpec.IntValue HEAT_TICKS;
+    public static final ModConfigSpec.IntValue COOL_TICKS;
+    public static final ModConfigSpec.DoubleValue HEAT_DRAIN;
 
     static {
         var builder = new ModConfigSpec.Builder();
@@ -33,8 +36,13 @@ public final class ArrakisConfig {
                 .defineInRange("fromBelowChance", 0.15, 0, 1);
         builder.pop();
         builder.push("water");
-        WATER_TICKS = builder.comment("Ticks a full bar of water lasts when taking it easy in the open. Sprinting and midday sun on sand use it faster.")
+        WATER_TICKS = builder.comment("Ticks a full bar of water lasts when taking it easy in the open. Sprinting and heat use it faster.")
                 .defineInRange("fullBarTicks", 24000, 200, 10_000_000);
+        HEAT_TICKS = builder.comment("Ticks in midday sun on sand until a player is as hot as they can get. Rock takes twice as long.")
+                .defineInRange("heatUpTicks", 4800, 20, 10_000_000);
+        COOL_TICKS = builder.comment("Ticks out of the sun to cool down from there").defineInRange("coolDownTicks", 1800, 20, 10_000_000);
+        HEAT_DRAIN = builder.comment("How many times faster water is used at full heat. It grows exponentially up to this.")
+                .defineInRange("heatDrain", 8.0, 1, 100);
         builder.pop();
         SPEC = builder.build();
     }

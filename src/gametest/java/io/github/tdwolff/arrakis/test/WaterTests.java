@@ -29,17 +29,43 @@ public final class WaterTests {
     private static final int DAY = 24000;
     private static final int NIGHT = DewCollectorBlockEntity.DAWN - DewCollectorBlockEntity.DUSK;
 
-    @GameTest(template = "empty", skyAccess = true)
-    public static void fullBarLastsAboutADay(GameTestHelper helper) {
-        Player player = player(helper);
-        ThirstData data = player.getData(ArrakisAttachments.THIRST);
+    /** Runs a full bar down without a world. Returns how many ticks it lasted. */
+    private static int ticksUntilDry(boolean sprinting, boolean openSky, boolean onSand, long dayTime) {
+        double heat = 0;
+        double water = ThirstData.FULL;
         int ticks = 0;
-        while (data.water() > 0 && ticks < 100_000) {
-            Thirst.tick(player, data);
+        while (water > 0 && ticks < 200_000) {
+            heat = Math.clamp(heat + Thirst.heatChange(sprinting, openSky, onSand, dayTime), 0, 1);
+            water -= Thirst.rate(sprinting, openSky, dayTime, heat) * ThirstData.FULL / ArrakisConfig.WATER_TICKS.get();
             ticks++;
         }
-        int full = ArrakisConfig.WATER_TICKS.get();
-        helper.assertTrue(ticks > full * 0.45 && ticks < full * 1.4, "a full bar lasted " + ticks + " ticks");
+        return ticks;
+    }
+
+    @GameTest(template = "empty")
+    public static void heatDecidesHowLongWaterLasts(GameTestHelper helper) {
+        int morning = ticksUntilDry(false, true, true, 1000);
+        int midday = ticksUntilDry(false, true, true, 6000);
+        int rock = ticksUntilDry(false, true, false, 6000);
+        int shade = ticksUntilDry(false, false, true, 6000);
+        int sprint = ticksUntilDry(true, true, true, 6000);
+        helper.assertTrue(Math.abs(morning - ArrakisConfig.WATER_TICKS.get()) < 50, "an easy morning lasted " + morning);
+        helper.assertTrue(midday > 5400 && midday < 6200, "midday on sand lasted " + midday);
+        helper.assertTrue(rock > midday && rock < morning, "midday on rock lasted " + rock);
+        helper.assertTrue(shade > morning, "shade lasted only " + shade);
+        helper.assertTrue(sprint < midday, "sprinting at midday lasted " + sprint);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void drainGrowsFasterAndFaster(GameTestHelper helper) {
+        double last = 0;
+        for (int step = 0; step < 10; step++) {
+            double growth = Thirst.rate(false, true, 6000, (step + 1) / 10.0) - Thirst.rate(false, true, 6000, step / 10.0);
+            helper.assertTrue(growth > last, "the drain stopped speeding up at step " + step);
+            last = growth;
+        }
+        helper.assertTrue(Math.abs(Thirst.rate(false, true, 6000, 1) - ArrakisConfig.HEAT_DRAIN.get()) < 0.001, "wrong drain at full heat");
         helper.succeed();
     }
 
@@ -62,14 +88,11 @@ public final class WaterTests {
     }
 
     @GameTest(template = "empty")
-    public static void sunAndSprintingUseMoreWater(GameTestHelper helper) {
-        double easy = Thirst.rate(false, true, true, 1000);
-        helper.assertTrue(easy == 1, "an easy morning uses " + easy);
-        helper.assertTrue(Thirst.rate(false, true, true, 6000) == 2, "midday sand is not hot");
-        helper.assertTrue(Thirst.rate(false, true, false, 6000) == 1, "midday rock is hot");
-        helper.assertTrue(Thirst.rate(false, false, true, 6000) < easy, "shade does not help");
-        helper.assertTrue(Thirst.rate(false, true, true, DAY * 3 + 18000) < easy, "night does not help");
-        helper.assertTrue(Thirst.rate(true, true, true, 1000) > easy, "sprinting is free");
+    public static void onlyMiddaySunHeatsYouUp(GameTestHelper helper) {
+        helper.assertTrue(Thirst.heatChange(false, true, true, 6000) > 0, "midday sun does not heat");
+        helper.assertTrue(Thirst.heatChange(false, false, true, 6000) < 0, "shade does not cool");
+        helper.assertTrue(Thirst.heatChange(false, true, true, DAY * 3 + 18000) < 0, "night does not cool");
+        helper.assertTrue(Thirst.heatChange(false, true, true, 1000) < 0, "early morning heats");
         helper.succeed();
     }
 
@@ -140,9 +163,12 @@ public final class WaterTests {
         ThirstData data = player.getData(ArrakisAttachments.THIRST);
         helper.assertTrue(!Thirst.canDrink(player), "a player who is not thirsty can drink");
         data.setWater(3);
+        data.setHeat(0.5);
         Thirst.tick(player, data);
         helper.assertTrue(Thirst.canDrink(player), "a thirsty player cannot drink");
+        float hot = data.heat();
         flask.finishUsingItem(helper.getLevel(), player);
+        helper.assertTrue(data.heat() < hot, "a drink did not cool the player");
         helper.assertTrue(DewFlaskItem.drinks(flask) == 3 && data.water() == 3 + DewFlaskItem.DRINK, "a drink restored the wrong amount");
         helper.succeed();
     }

@@ -33,6 +33,12 @@ public final class WormCommands {
                     context.getSource().sendSuccess(() -> Component.translatable("commands.arrakis.water.set", amount), false);
                     return amount;
                 })))
+                .then(Commands.literal("heat").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100)).executes(context -> {
+                    int percent = IntegerArgumentType.getInteger(context, "percent");
+                    Thirst.setHeat(context.getSource().getPlayerOrException(), percent / 100.0);
+                    context.getSource().sendSuccess(() -> Component.translatable("commands.arrakis.heat.set", percent), false);
+                    return percent;
+                })))
                 .then(Commands.literal("noise").executes(context -> {
                     WormNoise noise = context.getSource().getPlayerOrException().getData(ArrakisAttachments.WORM_NOISE);
                     noise.showReadout = !noise.showReadout;

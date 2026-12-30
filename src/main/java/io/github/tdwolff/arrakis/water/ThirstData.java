@@ -7,18 +7,21 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
 
-/** One player's water, counted in half drops like hunger. */
+/** One player's water, counted in half drops like hunger, and how hot they are. */
 public final class ThirstData {
     public static final int FULL = 20;
+    /** Players are told about their heat in steps this fine. */
+    private static final int HEAT_STEPS = 100;
 
     public static final Codec<ThirstData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.intRange(0, FULL).fieldOf("water").forGetter(ThirstData::water),
-            Codec.DOUBLE.optionalFieldOf("used", 0.0).forGetter(data -> data.used)
+            Codec.DOUBLE.optionalFieldOf("used", 0.0).forGetter(data -> data.used),
+            Codec.FLOAT.optionalFieldOf("heat", 0F).forGetter(ThirstData::heat)
     ).apply(instance, ThirstData::new));
     public static final StreamCodec<ByteBuf, ThirstData> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, ThirstData::water, ByteBufCodecs.BOOL, ThirstData::active,
-            (water, active) -> {
-                var data = new ThirstData(water, 0);
+            ByteBufCodecs.VAR_INT, ThirstData::water, ByteBufCodecs.BOOL, ThirstData::active, ByteBufCodecs.FLOAT, ThirstData::heat,
+            (water, active, heat) -> {
+                var data = new ThirstData(water, 0, heat);
                 data.active = active;
                 return data;
             });
@@ -26,21 +29,35 @@ public final class ThirstData {
     private int water;
     /** How much of the next half drop is already gone. */
     private double used;
+    private float heat;
     /** Whether this player gets thirsty where they are. The bar only shows if so. */
     boolean active;
     int dryTicks;
 
     public ThirstData() {
-        this(FULL, 0);
+        this(FULL, 0, 0);
     }
 
-    private ThirstData(int water, double used) {
+    private ThirstData(int water, double used, float heat) {
         this.water = water;
         this.used = used;
+        this.heat = Mth.clamp(heat, 0, 1);
     }
 
     public int water() {
         return water;
+    }
+
+    /** From 0 for cool to 1 for as hot as it gets. */
+    public float heat() {
+        return heat;
+    }
+
+    /** Returns whether the glow on screen should change. */
+    public boolean setHeat(double amount) {
+        int before = Math.round(heat * HEAT_STEPS);
+        heat = (float) Mth.clamp(amount, 0, 1);
+        return Math.round(heat * HEAT_STEPS) != before;
     }
 
     public boolean active() {

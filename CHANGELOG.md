@@ -7,10 +7,11 @@ Each version's section is also published as the description of its GitHub releas
 ## [Unreleased]
 
 ### Added
-- **Thirst, for testing.** Ten water drops sit above the hunger bar. Sprinting and midday sun on sand use them up faster, and shade and night slower. When they run out you start dying at once, and wounds stop healing until you drink. It is off by default, because there is no way to get water in survival yet. Turn it on with `/gamerule arrakisThirst true`.
+- **Thirst, for testing.** Ten water drops sit above the hunger bar. Sprinting and heat use them up faster, and shade and night slower. When they run out you start dying at once, and wounds stop healing until you drink. It is off by default, because there is no way to get water in survival yet. Turn it on with `/gamerule arrakisThirst true`.
+- **Heat, for testing.** Midday sun slowly heats you up, faster on sand than on rock. An orange-red glow closes in from the edges of the screen, and your water runs out faster and faster. Shade, night and drinking cool you down. It is switched on and off together with thirst.
 - **Dew collector.** Fills little by little through the night, up to 4 drinks, if it stands on rock under open sky. Put it up halfway through the night and you get half. Creative only for now.
 - **Dew flask.** Fill it at a dew collector. It holds 4 drinks and shows how much is left. Creative only for now.
-- `/arrakis water <0-20>` lets operators set how much water they have.
+- `/arrakis water <0-20>` and `/arrakis heat <0-100>` let operators set their water and heat.
 
 ## [0.0.2-alpha] - 2026-12-29
 

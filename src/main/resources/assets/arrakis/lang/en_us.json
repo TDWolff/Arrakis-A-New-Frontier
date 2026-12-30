@@ -13,6 +13,7 @@
   "gamerule.arrakisThirst.description": "Off for now, because there is no way to get water in survival yet.",
   "death.attack.arrakis.thirst": "%1$s died of thirst",
   "death.attack.arrakis.thirst.player": "%1$s died of thirst while fighting %2$s",
+  "commands.arrakis.heat.set": "Set heat to %s%%",
   "commands.arrakis.water.set": "Set water to %s of 20",
   "arrakis.noise.quiet": "Noise %s: off the sand",
   "arrakis.noise.sand": "Noise %s: on sand",

@@ -1,6 +1,5 @@
 package io.github.tdwolff.arrakis.water;
 
-import io.github.tdwolff.arrakis.registry.ArrakisAttachments;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -52,7 +51,7 @@ public class DewFlaskItem extends Item {
         if (entity instanceof Player player && drinks(stack) > 0) {
             if (!level.isClientSide) {
                 withDrinks(stack, drinks(stack) - 1);
-                Thirst.setWater(player, player.getData(ArrakisAttachments.THIRST).water() + DRINK);
+                Thirst.drink(player, DRINK);
                 entity.gameEvent(GameEvent.DRINK);
             }
             player.awardStat(Stats.ITEM_USED.get(this));
