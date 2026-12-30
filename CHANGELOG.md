@@ -6,6 +6,10 @@ Each version's section is also published as the description of its GitHub releas
 
 ## [Unreleased]
 
+## [0.0.2-alpha] - 2026-12-29
+
+Worms can now eat you. This is a test build, so expect rough edges, and back up any world you care about.
+
 ### Added
 - **Worms can now eat you.** Close to you, a worm rears up out of the sand, opens its huge round mouth and charges. It aims once, so dodge to the side or reach rock. You can't outrun it in a straight line.
 - **Now and then one comes from below instead.** A juvenile goes under about 20 blocks away and an adult about 35, then tunnels to you. The sand trembles, sinks into a wide bowl that drags you in, and slowly drains off the mouth waiting below. You have about 4 seconds to get out from under a juvenile and 5 for an adult. The grandfather always charges.
