@@ -23,6 +23,8 @@ What has been decided, and what is still open.
 | Placed rock | Two layers protect you, from being heard and from worms. One layer does not. |
 | Being swallowed | You lose everything on you: items, armour and experience. Nothing is recoverable. |
 | Thirst | Ten water drops above the hunger bar, with our own icons. At zero you lose health straight away until you drink or die, in about 40 seconds from full health, and wounds do not heal. A full bar lasts one easy day (20 minutes). Sprinting and midday sun on sand use it faster; shade and night slower. You respawn with a full bar. |
+| Heat | No bar. An orange-red glow creeps in from the edges of the screen towards the middle the longer you stay hot, and water runs out exponentially faster. |
+| Build order | Gameplay mechanics first. Crafting and ways to get items come later. |
 | First water | A dew collector on rock fills overnight. One collector gives 4 drinks a night, on rock under open sky. It fills gradually for as long as it stands out at night, including while players sleep or are far away, so one put up late gives less. Changing the clock with a command gives nothing. Water is carried in a dew flask, our own container, which holds 4 drinks. Neither has a recipe yet, and players do not start with them. |
 | Thirst switched off | The `arrakisThirst` game rule is off by default until survival players have a way to get water. Dry dimensions are listed in the `arrakis:dry` tag. |
 | Builds on sand | Never safe |
@@ -72,6 +74,7 @@ All five stages are built and pass their game tests; their values still need tun
 - Whether a walkway raised above the sand is safe. For now it makes no noise.
 - Whether worms destroy every block on sand or only what they pass through
 - The grandfather's attack from below, saved for when machinery is added. It should open the sand with no run-up: no travelling worm beforehand, unlike the younger ages. Its sizes are still in `SinkholeShape`.
+- Heat timings: how long until fully hot, how fast you cool down, and how fast water goes at worst. Proposals are in `docs/concepts/heat.html`.
 - How survival players get the dew collector and flask. Once they can, turn thirst on by default.
 - What replaces wood, and how early each tool tier arrives
 - Sandworm lengths, breach heights and sinkhole sizes for each age. Proposals are in `docs/concepts/worm-ages.html`.
