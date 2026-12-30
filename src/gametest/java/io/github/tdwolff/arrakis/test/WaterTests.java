@@ -27,6 +27,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class WaterTests {
     private static final BlockPos COLLECTOR = new BlockPos(2, 2, 1);
     private static final int DAY = 24000;
+    private static final int NIGHT = DewCollectorBlockEntity.DAWN - DewCollectorBlockEntity.DUSK;
 
     @GameTest(template = "empty", skyAccess = true)
     public static void fullBarLastsAboutADay(GameTestHelper helper) {
@@ -75,27 +76,52 @@ public final class WaterTests {
     @GameTest(template = "empty", skyAccess = true)
     public static void collectorFillsOvernightOnRock(GameTestHelper helper) {
         var collector = collectorOn(helper, ArrakisBlocks.DESERT_ROCK.get());
-        collector.gather(12000);
-        collector.gather(18000);
-        helper.assertTrue(collector.drinks() == 2, "half a night gave " + collector.drinks() + " drinks");
-        collector.gather(DAY);
+        // Put up at dusk, and watched for a whole night.
+        collector.gather(1000, DewCollectorBlockEntity.DUSK, 0);
+        int last = 0;
+        for (int passed = 625; passed <= NIGHT; passed += 625) {
+            collector.gather(1000 + passed, DewCollectorBlockEntity.DUSK + passed, 0);
+            int water = helper.getBlockState(COLLECTOR).getValue(DewCollectorBlock.WATER);
+            helper.assertTrue(water == last + 1, "the water jumped from " + last + " to " + water);
+            last = water;
+        }
         helper.assertTrue(collector.drinks() == 4, "a night gave " + collector.drinks() + " drinks");
-        helper.assertBlockProperty(COLLECTOR, DewCollectorBlock.DRINKS, 4);
-        collector.gather(DAY * 5L);
+        collector.gather(1000 + DAY * 5L, DewCollectorBlockEntity.DUSK, 0);
         helper.assertTrue(collector.drinks() == 4, "the basin overflowed");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", skyAccess = true)
+    public static void collectorPutUpLateGivesLess(GameTestHelper helper) {
+        var collector = collectorOn(helper, ArrakisBlocks.DESERT_ROCK.get());
+        collector.gather(5000, 18000, 0);
+        helper.assertTrue(collector.drinks() == 0, "a new collector already had water");
+        collector.gather(5000 + 7000, DAY + 1000, 0);
+        helper.assertTrue(collector.drinks() == 2, "half a night gave " + collector.drinks() + " drinks");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", skyAccess = true)
+    public static void sleepingCountsButChangingTheClockDoesNot(GameTestHelper helper) {
+        var collector = collectorOn(helper, ArrakisBlocks.DESERT_ROCK.get());
+        collector.gather(100, DewCollectorBlockEntity.DUSK, 0);
+        collector.gather(120, DewCollectorBlockEntity.DAWN + 20, 0);
+        helper.assertTrue(collector.drinks() == 0, "changing the clock made water");
+        collector.gather(140, DAY, NIGHT / 2);
+        helper.assertTrue(collector.drinks() == 2, "sleeping half the night gave " + collector.drinks() + " drinks");
         helper.succeed();
     }
 
     @GameTest(template = "empty", skyAccess = true)
     public static void collectorNeedsRockAndSky(GameTestHelper helper) {
         var onSand = collectorOn(helper, ArrakisBlocks.DUNE_SAND.get());
-        onSand.gather(0);
-        onSand.gather(DAY);
+        onSand.gather(0, 0, 0);
+        onSand.gather(DAY, DAY, 0);
         helper.assertTrue(onSand.drinks() == 0, "dew formed on sand");
         var roofed = collectorOn(helper, ArrakisBlocks.DESERT_ROCK.get());
         helper.setBlock(COLLECTOR.above(2), Blocks.STONE);
-        roofed.gather(0);
-        roofed.gather(DAY);
+        roofed.gather(0, 0, 0);
+        roofed.gather(DAY, DAY, 0);
         helper.assertTrue(roofed.drinks() == 0, "dew formed under a roof");
         helper.succeed();
     }
@@ -103,8 +129,8 @@ public final class WaterTests {
     @GameTest(template = "empty", skyAccess = true)
     public static void flaskFillsAndIsDrunk(GameTestHelper helper) {
         var collector = collectorOn(helper, ArrakisBlocks.DESERT_ROCK.get());
-        collector.gather(0);
-        collector.gather(DAY);
+        collector.gather(0, 0, 0);
+        collector.gather(DAY, DAY, 0);
         Player player = player(helper);
         player.setItemInHand(InteractionHand.MAIN_HAND, DewFlaskItem.withDrinks(ArrakisBlocks.DEW_FLASK.toStack(), 1));
         helper.useBlock(COLLECTOR, player);

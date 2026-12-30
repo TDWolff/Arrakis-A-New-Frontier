@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import io.github.tdwolff.arrakis.registry.ArrakisAttachments;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
+import io.github.tdwolff.arrakis.water.SleptNights;
 import io.github.tdwolff.arrakis.water.Thirst;
 import io.github.tdwolff.arrakis.world.ArrakisSpawn;
 import io.github.tdwolff.arrakis.world.DuneProfile;
@@ -38,6 +39,7 @@ public final class Arrakis {
         NeoForge.EVENT_BUS.addListener(WormHearing::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Thirst::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Thirst::onHeal);
+        NeoForge.EVENT_BUS.addListener(SleptNights::onSleepFinished);
         NeoForge.EVENT_BUS.addListener(SinkholeEntity::onDrops);
         NeoForge.EVENT_BUS.addListener(SinkholeEntity::onExperienceDrop);
         NeoForge.EVENT_BUS.addListener(WormCommands::onRegister);

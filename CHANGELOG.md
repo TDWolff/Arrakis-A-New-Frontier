@@ -8,7 +8,7 @@ Each version's section is also published as the description of its GitHub releas
 
 ### Added
 - **Thirst, for testing.** Ten water drops sit above the hunger bar. Sprinting and midday sun on sand use them up faster, and shade and night slower. When they run out you start dying at once, and wounds stop healing until you drink. It is off by default, because there is no way to get water in survival yet. Turn it on with `/gamerule arrakisThirst true`.
-- **Dew collector.** Gathers dew overnight, up to 4 drinks, if it stands on rock under open sky. Creative only for now.
+- **Dew collector.** Fills little by little through the night, up to 4 drinks, if it stands on rock under open sky. Put it up halfway through the night and you get half. Creative only for now.
 - **Dew flask.** Fill it at a dew collector. It holds 4 drinks and shows how much is left. Creative only for now.
 - `/arrakis water <0-20>` lets operators set how much water they have.
 

@@ -11,7 +11,7 @@
     {
       "when": {
         "facing": "south",
-        "drinks": "1"
+        "water": "1"
       },
       "apply": {
         "model": "arrakis:block/dew_collector_water_1"
@@ -20,7 +20,7 @@
     {
       "when": {
         "facing": "south",
-        "drinks": "2"
+        "water": "2"
       },
       "apply": {
         "model": "arrakis:block/dew_collector_water_2"
@@ -29,7 +29,7 @@
     {
       "when": {
         "facing": "south",
-        "drinks": "3"
+        "water": "3"
       },
       "apply": {
         "model": "arrakis:block/dew_collector_water_3"
@@ -38,10 +38,118 @@
     {
       "when": {
         "facing": "south",
-        "drinks": "4"
+        "water": "4"
       },
       "apply": {
         "model": "arrakis:block/dew_collector_water_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "water": "5"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_5"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "water": "6"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_6"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "water": "7"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_7"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "water": "8"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_8"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "water": "9"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_9"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "water": "10"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_10"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "water": "11"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_11"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "water": "12"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_12"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "water": "13"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_13"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "water": "14"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_14"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "water": "15"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_15"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "water": "16"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_16"
       }
     },
     {
@@ -56,7 +164,7 @@
     {
       "when": {
         "facing": "west",
-        "drinks": "1"
+        "water": "1"
       },
       "apply": {
         "model": "arrakis:block/dew_collector_water_1",
@@ -66,7 +174,7 @@
     {
       "when": {
         "facing": "west",
-        "drinks": "2"
+        "water": "2"
       },
       "apply": {
         "model": "arrakis:block/dew_collector_water_2",
@@ -76,7 +184,7 @@
     {
       "when": {
         "facing": "west",
-        "drinks": "3"
+        "water": "3"
       },
       "apply": {
         "model": "arrakis:block/dew_collector_water_3",
@@ -86,10 +194,130 @@
     {
       "when": {
         "facing": "west",
-        "drinks": "4"
+        "water": "4"
       },
       "apply": {
         "model": "arrakis:block/dew_collector_water_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "water": "5"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "water": "6"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "water": "7"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_7",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "water": "8"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_8",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "water": "9"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_9",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "water": "10"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_10",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "water": "11"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_11",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "water": "12"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_12",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "water": "13"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_13",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "water": "14"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_14",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "water": "15"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_15",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "water": "16"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_16",
         "y": 90
       }
     },
@@ -105,7 +333,7 @@
     {
       "when": {
         "facing": "north",
-        "drinks": "1"
+        "water": "1"
       },
       "apply": {
         "model": "arrakis:block/dew_collector_water_1",
@@ -115,7 +343,7 @@
     {
       "when": {
         "facing": "north",
-        "drinks": "2"
+        "water": "2"
       },
       "apply": {
         "model": "arrakis:block/dew_collector_water_2",
@@ -125,7 +353,7 @@
     {
       "when": {
         "facing": "north",
-        "drinks": "3"
+        "water": "3"
       },
       "apply": {
         "model": "arrakis:block/dew_collector_water_3",
@@ -135,10 +363,130 @@
     {
       "when": {
         "facing": "north",
-        "drinks": "4"
+        "water": "4"
       },
       "apply": {
         "model": "arrakis:block/dew_collector_water_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "water": "5"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "water": "6"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "water": "7"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_7",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "water": "8"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_8",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "water": "9"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_9",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "water": "10"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_10",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "water": "11"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_11",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "water": "12"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_12",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "water": "13"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_13",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "water": "14"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_14",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "water": "15"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_15",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "water": "16"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_16",
         "y": 180
       }
     },
@@ -154,7 +502,7 @@
     {
       "when": {
         "facing": "east",
-        "drinks": "1"
+        "water": "1"
       },
       "apply": {
         "model": "arrakis:block/dew_collector_water_1",
@@ -164,7 +512,7 @@
     {
       "when": {
         "facing": "east",
-        "drinks": "2"
+        "water": "2"
       },
       "apply": {
         "model": "arrakis:block/dew_collector_water_2",
@@ -174,7 +522,7 @@
     {
       "when": {
         "facing": "east",
-        "drinks": "3"
+        "water": "3"
       },
       "apply": {
         "model": "arrakis:block/dew_collector_water_3",
@@ -184,10 +532,130 @@
     {
       "when": {
         "facing": "east",
-        "drinks": "4"
+        "water": "4"
       },
       "apply": {
         "model": "arrakis:block/dew_collector_water_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "water": "5"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "water": "6"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "water": "7"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_7",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "water": "8"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_8",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "water": "9"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_9",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "water": "10"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_10",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "water": "11"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_11",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "water": "12"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_12",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "water": "13"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_13",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "water": "14"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_14",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "water": "15"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_15",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "water": "16"
+      },
+      "apply": {
+        "model": "arrakis:block/dew_collector_water_16",
         "y": 270
       }
     }

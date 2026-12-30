@@ -35,14 +35,14 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class DewCollectorBlock extends BaseEntityBlock {
     public static final MapCodec<DewCollectorBlock> CODEC = simpleCodec(DewCollectorBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-    /** Drinks in the basin. */
-    public static final IntegerProperty DRINKS = IntegerProperty.create("drinks", 0, DewCollectorBlockEntity.CAPACITY);
+    /** How high the water stands in the basin. */
+    public static final IntegerProperty WATER = IntegerProperty.create("water", 0, DewCollectorBlockEntity.LEVELS);
 
     private static final VoxelShape SHAPE = Shapes.or(Block.box(1, 0, 1, 15, 6, 15), Block.box(2, 6, 2, 14, 13, 14));
 
     public DewCollectorBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(DRINKS, 0));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(WATER, 0));
     }
 
     @Override
@@ -52,7 +52,7 @@ public class DewCollectorBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, DRINKS);
+        builder.add(FACING, WATER);
     }
 
     @Override
@@ -98,7 +98,7 @@ public class DewCollectorBlock extends BaseEntityBlock {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         int room = DewFlaskItem.CAPACITY - DewFlaskItem.drinks(stack);
-        if (room == 0 || state.getValue(DRINKS) == 0) {
+        if (room == 0 || state.getValue(WATER) < DewCollectorBlockEntity.LEVELS / DewCollectorBlockEntity.CAPACITY) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide) {

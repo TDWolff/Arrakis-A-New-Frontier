@@ -23,7 +23,7 @@ What has been decided, and what is still open.
 | Placed rock | Two layers protect you, from being heard and from worms. One layer does not. |
 | Being swallowed | You lose everything on you: items, armour and experience. Nothing is recoverable. |
 | Thirst | Ten water drops above the hunger bar, with our own icons. At zero you lose health straight away until you drink or die, in about 40 seconds from full health, and wounds do not heal. A full bar lasts one easy day (20 minutes). Sprinting and midday sun on sand use it faster; shade and night slower. You respawn with a full bar. |
-| First water | A dew collector on rock fills overnight. One collector gives 4 drinks a night, on rock under open sky. Water is carried in a dew flask, our own container, which holds 4 drinks. Neither has a recipe yet, and players do not start with them. |
+| First water | A dew collector on rock fills overnight. One collector gives 4 drinks a night, on rock under open sky. It fills gradually for as long as it stands out at night, including while players sleep or are far away, so one put up late gives less. Changing the clock with a command gives nothing. Water is carried in a dew flask, our own container, which holds 4 drinks. Neither has a recipe yet, and players do not start with them. |
 | Thirst switched off | The `arrakisThirst` game rule is off by default until survival players have a way to get water. Dry dimensions are listed in the `arrakis:dry` tag. |
 | Builds on sand | Never safe |
 | Character | Homeworld, background, allegiance, appearance. Origin is fixed; allegiance can change. |

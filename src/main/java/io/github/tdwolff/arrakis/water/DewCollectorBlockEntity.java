@@ -6,13 +6,15 @@ import io.github.tdwolff.arrakis.worm.WormTerrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Remembers how much dew has gathered. It goes by the time of day that has passed since it last looked, so nights that
- * were slept through, or spent far away, still count.
+ * Remembers how much dew has gathered. Dew forms bit by bit for as long as the collector stands out at night, so one put
+ * up halfway through the night gives half as much. Only time that really passes counts, including while players sleep or
+ * are far away. Changing the clock does not.
  */
 public class DewCollectorBlockEntity extends BlockEntity {
     public static final int CAPACITY = 4;
@@ -20,12 +22,18 @@ public class DewCollectorBlockEntity extends BlockEntity {
     public static final int DUSK = 13000;
     public static final int DAWN = 23000;
 
+    /** Steps in which the water visibly rises. */
+    public static final int LEVELS = 16;
+
     private static final int DAY = 24000;
-    private static final int TICKS_PER_DRINK = (DAWN - DUSK) / CAPACITY;
+    private static final int FULL = DAWN - DUSK;
+    private static final int TICKS_PER_DRINK = FULL / CAPACITY;
     private static final int CHECK_TICKS = 20;
 
     private int dew;
+    /** World age and hours slept when it last looked, or -1 if it has only just been put up. */
     private long checkedAt = -1;
+    private long sleptBefore;
 
     public DewCollectorBlockEntity(BlockPos pos, BlockState state) {
         super(ArrakisBlocks.DEW_COLLECTOR_ENTITY.get(), pos, state);
@@ -33,16 +41,24 @@ public class DewCollectorBlockEntity extends BlockEntity {
 
     static void tick(Level level, BlockPos pos, BlockState state, DewCollectorBlockEntity collector) {
         if (level.getGameTime() % CHECK_TICKS == 0) {
-            collector.gather(level.getDayTime());
+            collector.gather(level.getGameTime(), level.getDayTime(), SleptNights.of((ServerLevel) level).ticks());
         }
     }
 
-    /** Adds the dew that formed since the last look, up to a time of day. */
-    public void gather(long now) {
-        if (checkedAt >= 0 && now > checkedAt && canGather()) {
-            dew = (int) Math.min(CAPACITY * TICKS_PER_DRINK, dew + nightTicks(checkedAt, now));
+    /**
+     * Adds the dew that formed since the last look.
+     *
+     * @param now     the age of the world, which only ever moves forward with time that really passes
+     * @param dayTime the time of day it is now
+     * @param slept   night ticks that players have slept through so far
+     */
+    public void gather(long now, long dayTime, long slept) {
+        if (checkedAt >= 0 && now >= checkedAt && canGather()) {
+            long passed = now - checkedAt;
+            dew = (int) Math.min(FULL, dew + nightTicks(dayTime - passed, dayTime) + Math.max(0, slept - sleptBefore));
         }
         checkedAt = now;
+        sleptBefore = slept;
         update();
     }
 
@@ -67,8 +83,9 @@ public class DewCollectorBlockEntity extends BlockEntity {
 
     private void update() {
         setChanged();
-        if (level != null && getBlockState().getValue(DewCollectorBlock.DRINKS) != drinks()) {
-            level.setBlockAndUpdate(worldPosition, getBlockState().setValue(DewCollectorBlock.DRINKS, drinks()));
+        int water = dew * LEVELS / FULL;
+        if (level != null && getBlockState().getValue(DewCollectorBlock.WATER) != water) {
+            level.setBlockAndUpdate(worldPosition, getBlockState().setValue(DewCollectorBlock.WATER, water));
         }
     }
 
@@ -78,20 +95,22 @@ public class DewCollectorBlockEntity extends BlockEntity {
     }
 
     private static long nightTicksBefore(long time) {
-        return Math.floorDiv(time, DAY) * (DAWN - DUSK) + Math.clamp(Math.floorMod(time, (long) DAY) - DUSK, 0, DAWN - DUSK);
+        return Math.floorDiv(time, DAY) * FULL + Math.clamp(Math.floorMod(time, (long) DAY) - DUSK, 0, FULL);
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt("Dew", dew);
-        tag.putLong("CheckedAt", checkedAt);
+        tag.putLong("CheckedAge", checkedAt);
+        tag.putLong("SleptBefore", sleptBefore);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         dew = tag.getInt("Dew");
-        checkedAt = tag.contains("CheckedAt") ? tag.getLong("CheckedAt") : -1;
+        checkedAt = tag.contains("CheckedAge") ? tag.getLong("CheckedAge") : -1;
+        sleptBefore = tag.getLong("SleptBefore");
     }
 }
