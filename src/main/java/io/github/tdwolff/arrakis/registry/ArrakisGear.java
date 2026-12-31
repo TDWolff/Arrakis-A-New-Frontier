@@ -5,6 +5,7 @@ import io.github.tdwolff.arrakis.gear.GlowglobeBlock;
 import io.github.tdwolff.arrakis.gear.GlowglobeBlockEntity;
 import io.github.tdwolff.arrakis.gear.SandTuberBlock;
 import io.github.tdwolff.arrakis.gear.SandTuberItem;
+import io.github.tdwolff.arrakis.gear.ThatchBedBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -15,6 +16,7 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.BedItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.ShovelItem;
@@ -83,6 +85,12 @@ public final class ArrakisGear {
             BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.3F).sound(SoundType.GLASS).lightLevel(state -> 15).noOcclusion());
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GlowglobeBlockEntity>> GLOWGLOBE_ENTITY =
             BLOCK_ENTITIES.register("glowglobe", () -> BlockEntityType.Builder.of(GlowglobeBlockEntity::new, GLOWGLOBE.get()).build(null));
+
+    public static final DeferredBlock<ThatchBedBlock> THATCH_BED = BLOCKS.registerBlock("thatch_bed", ThatchBedBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_YELLOW).strength(0.2F).sound(SoundType.GRASS).noOcclusion()
+                    .ignitedByLava().pushReaction(PushReaction.DESTROY));
+    public static final DeferredItem<BedItem> THATCH_BED_ITEM = ITEMS.registerItem("thatch_bed",
+            properties -> new BedItem(THATCH_BED.get(), properties), new Item.Properties().stacksTo(1));
 
     static {
         ITEMS.registerSimpleBlockItem("glowglobe", GLOWGLOBE);

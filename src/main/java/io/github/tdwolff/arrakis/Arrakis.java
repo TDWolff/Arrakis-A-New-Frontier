@@ -18,6 +18,7 @@ import io.github.tdwolff.arrakis.world.ArrakisSpawn;
 import io.github.tdwolff.arrakis.world.DuneProfile;
 import io.github.tdwolff.arrakis.world.InFormation;
 import io.github.tdwolff.arrakis.world.OriginDistance;
+import io.github.tdwolff.arrakis.world.OwnWildlife;
 import io.github.tdwolff.arrakis.world.RockFormations;
 import io.github.tdwolff.arrakis.worm.SinkholeEntity;
 import io.github.tdwolff.arrakis.worm.SmashedDunes;
@@ -66,6 +67,7 @@ public final class Arrakis {
         NeoForge.EVENT_BUS.addListener(Characters::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Characters::onDamage);
         NeoForge.EVENT_BUS.addListener(ArrakisSpawn::onCreateSpawn);
+        NeoForge.EVENT_BUS.addListener(OwnWildlife::onPhantoms);
         modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(Thirst::registerRule));
         NeoForge.EVENT_BUS.addListener(WormHearing::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Thirst::onPlayerTick);

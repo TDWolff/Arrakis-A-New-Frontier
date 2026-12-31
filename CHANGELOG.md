@@ -6,6 +6,12 @@ Each version's section is also published as the description of its GitHub releas
 
 ## [Unreleased]
 
+### Added
+- **Thatch bed**, made from 6 desert fibre in the shape of a door. Sleep through the night, and come back there when you die.
+
+### Fixed
+- Phantoms, pillager patrols and wandering traders no longer turn up on Arrakis.
+
 ## [0.0.7-alpha] - 2026-12-31
 
 Something is lying out there in the sand. Crashed ships give you a reason to cross it, a safe place once you arrive, and the metal for tools, a real stillsuit and a thumper. This is a test build, so expect rough edges, and back up any world you care about.

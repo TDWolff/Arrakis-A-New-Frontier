@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "f": {
+      "item": "arrakis:desert_fibre"
+    }
+  },
+  "pattern": [
+    "ff",
+    "ff",
+    "ff"
+  ],
+  "result": {
+    "id": "arrakis:thatch_bed",
+    "count": 1
+  }
+}

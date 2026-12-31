@@ -1,10 +1,12 @@
 package io.github.tdwolff.arrakis.test;
 
 import io.github.tdwolff.arrakis.Arrakis;
+import io.github.tdwolff.arrakis.world.OwnWildlife;
 import io.github.tdwolff.arrakis.world.RockFormation;
 import io.github.tdwolff.arrakis.worm.WormSpawner;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
@@ -105,6 +107,20 @@ public final class TerrainTests {
             }
         }
         return solid.cardinality();
+    }
+
+    /** Nothing of Minecraft's own may turn up uninvited. */
+    @GameTest(template = "empty")
+    public static void onlyOurWildlifeComes(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        var biomes = registries.lookupOrThrow(Registries.BIOME);
+        for (String name : new String[] {"open_desert", "deep_desert", "rock_islands"}) {
+            var biome = biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Arrakis.id(name)));
+            helper.assertTrue(biome.is(BiomeTags.WITHOUT_PATROL_SPAWNS) && biome.is(BiomeTags.WITHOUT_WANDERING_TRADER_SPAWNS), "patrols or traders come to " + name);
+        }
+        var arrakis = registries.lookupOrThrow(Registries.DIMENSION_TYPE).getOrThrow(ResourceKey.create(Registries.DIMENSION_TYPE, Arrakis.id("arrakis")));
+        helper.assertTrue(arrakis.is(OwnWildlife.OWN_WILDLIFE), "phantoms come to Arrakis");
+        helper.succeed();
     }
 
     @GameTest(template = "empty")

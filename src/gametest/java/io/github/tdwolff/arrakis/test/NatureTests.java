@@ -68,6 +68,7 @@ public final class NatureTests {
         assertMakes(helper, ArrakisBlocks.SUITS.get(1), 3, Items.LEATHER, null, Items.LEATHER, fibre, Items.LEATHER, fibre, fibre, fibre, fibre);
         assertMakes(helper, ArrakisBlocks.SUITS.get(2), 3, fibre, Items.LEATHER, fibre, Items.LEATHER, null, Items.LEATHER, fibre, null, fibre);
         assertMakes(helper, ArrakisBlocks.SUITS.get(3), 3, Items.LEATHER, null, Items.LEATHER, fibre, null, fibre);
+        assertMakes(helper, ArrakisGear.THATCH_BED_ITEM, 2, fibre, fibre, fibre, fibre, fibre, fibre);
         ItemLike stone = ArrakisBlocks.LOOSE_STONE;
         assertMakes(helper, ArrakisGear.STONE_PICK, 3, stone, stone, stone, fibre, Items.STICK, null, null, Items.STICK, null);
         helper.succeed();
