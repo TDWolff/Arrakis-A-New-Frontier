@@ -56,6 +56,8 @@ public final class WormPhotographer {
     private static final boolean CHARACTER = MODE.equals("character");
     /** Photographs the noise line while a survival player walks, sprints and is heard. */
     private static final boolean NOISE = MODE.equals("noise");
+    /** Finds one of each wreck in the new world and photographs it, then the new items. */
+    private static final boolean WRECKS = MODE.equals("wrecks");
     private static final int[] DIVE_SHOTS = {25, 80, 130, 175};
     /** Speed only means something once the new world has finished generating around the player. */
     private static final int SETTLE = SPEED ? 800 : 200;
@@ -86,7 +88,7 @@ public final class WormPhotographer {
         }
         ticks++;
         var server = minecraft.getSingleplayerServer();
-        minecraft.options.hideGui = !CHARACTER && !NOISE;
+        minecraft.options.hideGui = !CHARACTER && !NOISE && !WRECKS;
         if (ticks == 20) {
             server.execute(() -> {
                 ServerLevel level = server.overworld();
@@ -102,6 +104,10 @@ public final class WormPhotographer {
             return;
         }
         int step = ticks - SETTLE;
+        if (WRECKS) {
+            WreckPhotographer.tick(minecraft, step);
+            return;
+        }
         if (NOISE) {
             photographNoise(minecraft, step);
             return;
@@ -424,7 +430,7 @@ public final class WormPhotographer {
         var settings = new LevelSettings("photos", GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
                 new GameRules(), WorldDataConfiguration.DEFAULT);
         minecraft.createWorldOpenFlows().createFreshLevel("photos-" + System.currentTimeMillis(), settings,
-                new WorldOptions(7, false, false),
+                new WorldOptions(7, true, false),
                 registries -> registries.registryOrThrow(Registries.WORLD_PRESET)
                         .getOrThrow(ResourceKey.create(Registries.WORLD_PRESET, Arrakis.id("arrakis"))).createWorldDimensions(),
                 minecraft.screen);

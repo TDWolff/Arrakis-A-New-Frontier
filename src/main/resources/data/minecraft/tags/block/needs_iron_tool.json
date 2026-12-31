@@ -1,0 +1,10 @@
+{
+  "values": [
+    "arrakis:hull_plating",
+    "arrakis:rusted_hull_plating",
+    "arrakis:painted_hull_plating",
+    "arrakis:hull_frame",
+    "arrakis:ship_engine",
+    "arrakis:ship_viewport"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "f": {
+      "item": "arrakis:desert_fibre"
+    },
+    "s": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "f",
+    "s"
+  ],
+  "result": {
+    "id": "arrakis:scrub_torch",
+    "count": 4
+  }
+}

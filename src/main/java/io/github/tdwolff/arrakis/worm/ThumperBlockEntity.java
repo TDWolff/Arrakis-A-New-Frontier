@@ -3,6 +3,7 @@ package io.github.tdwolff.arrakis.worm;
 import io.github.tdwolff.arrakis.ArrakisConfig;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
+import io.github.tdwolff.arrakis.wreck.SafeZones;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -98,14 +99,16 @@ public class ThumperBlockEntity extends BlockEntity {
         if (!pounding && noise == 0) {
             return;
         }
-        double made = pounding ? ArrakisConfig.THUMPER_NOISE.get() : 0;
+        // It pounds beside a wreck too, but nothing hears it.
+        boolean unheard = SafeZones.covers(level, worldPosition.getX() + 0.5, worldPosition.getZ() + 0.5);
+        double made = pounding && !unheard ? ArrakisConfig.THUMPER_NOISE.get() : 0;
         noise = Mth.clamp(noise + (made - ArrakisConfig.FADE_ON_SAND.get()) / TICKS_PER_SECOND, 0, WormNoise.MAX);
         setChanged();
         if (pounding && beatTime() == DROP) {
             // The recording opens with a breath of suction as the top is pulled down. The boom comes three ticks in, as it lands.
             level.playSound(null, worldPosition, ArrakisEntities.THUMPER_THUMP.get(), SoundSource.BLOCKS, 3, 1);
         }
-        if (landed && level.dimensionTypeRegistration().is(WormHearing.WORM_TERRITORY)) {
+        if (landed && !unheard && level.dimensionTypeRegistration().is(WormHearing.WORM_TERRITORY)) {
             WormSpawner.onThump(level, worldPosition, noise >= WormNoise.MAX);
         }
         if (pounding && left == 0) {

@@ -9,6 +9,8 @@ import io.github.tdwolff.arrakis.character.RecalledPayload;
 import io.github.tdwolff.arrakis.registry.ArrakisAttachments;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
+import io.github.tdwolff.arrakis.registry.ArrakisGear;
+import io.github.tdwolff.arrakis.registry.WreckBlocks;
 import io.github.tdwolff.arrakis.water.SipPayload;
 import io.github.tdwolff.arrakis.water.SleptNights;
 import io.github.tdwolff.arrakis.water.Thirst;
@@ -39,6 +41,9 @@ public final class Arrakis {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public Arrakis(IEventBus modBus, ModContainer container) {
+        // These add to the same registers, so they have to come first.
+        WreckBlocks.register(modBus);
+        ArrakisGear.register(modBus);
         ArrakisBlocks.register(modBus);
         ArrakisAttachments.register(modBus);
         ArrakisEntities.register(modBus);

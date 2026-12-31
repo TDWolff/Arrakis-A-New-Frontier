@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "m": {
+      "item": "arrakis:salvaged_metal"
+    },
+    "r": {
+      "item": "arrakis:sealing_resin"
+    }
+  },
+  "pattern": [
+    "mmm",
+    "mrm",
+    " m "
+  ],
+  "result": {
+    "id": "arrakis:thumper",
+    "count": 1
+  }
+}

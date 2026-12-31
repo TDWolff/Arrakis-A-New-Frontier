@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "f": {
+      "item": "arrakis:desert_fibre"
+    },
+    "o": {
+      "tag": "arrakis:tool_stones"
+    },
+    "s": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "ooo",
+    "fs ",
+    " s "
+  ],
+  "result": {
+    "id": "arrakis:stone_pick",
+    "count": 1
+  }
+}

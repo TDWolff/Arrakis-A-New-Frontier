@@ -1,6 +1,8 @@
 package io.github.tdwolff.arrakis.worm;
 
+import io.github.tdwolff.arrakis.wreck.SafeZones;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -177,6 +179,10 @@ public final class WormTerrain {
 
     /** Whether there is sand under the whole width of a worm heading in a direction. Unloaded ground doesn't count. */
     public static boolean isOpenSand(Level level, Vec3 centre, Vec3 direction, WormAge age) {
+        // Not even the nose or the flanks may enter the safe ground around a wreck.
+        if (level instanceof ServerLevel server && SafeZones.isWithin(server, centre.x, centre.z, age.width * 0.5)) {
+            return false;
+        }
         int samples = Math.max(2, age.width / 7);
         for (int i = -samples; i <= samples; i++) {
             double across = age.width * 0.5 * i / samples;

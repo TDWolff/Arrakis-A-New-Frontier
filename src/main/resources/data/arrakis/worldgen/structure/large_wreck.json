@@ -1,0 +1,10 @@
+{
+  "type": "arrakis:wreck",
+  "biomes": [
+    "arrakis:deep_desert"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "tier": "large"
+}

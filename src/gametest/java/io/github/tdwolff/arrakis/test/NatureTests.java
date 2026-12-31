@@ -2,6 +2,7 @@ package io.github.tdwolff.arrakis.test;
 
 import io.github.tdwolff.arrakis.Arrakis;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
+import io.github.tdwolff.arrakis.registry.ArrakisGear;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -68,7 +69,7 @@ public final class NatureTests {
         assertMakes(helper, ArrakisBlocks.SUITS.get(2), 3, fibre, Items.LEATHER, fibre, Items.LEATHER, null, Items.LEATHER, fibre, null, fibre);
         assertMakes(helper, ArrakisBlocks.SUITS.get(3), 3, Items.LEATHER, null, Items.LEATHER, fibre, null, fibre);
         ItemLike stone = ArrakisBlocks.LOOSE_STONE;
-        assertMakes(helper, Items.STONE_PICKAXE, 3, stone, stone, stone, null, Items.STICK, null, null, Items.STICK, null);
+        assertMakes(helper, ArrakisGear.STONE_PICK, 3, stone, stone, stone, fibre, Items.STICK, null, null, Items.STICK, null);
         helper.succeed();
     }
 

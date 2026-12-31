@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "m": {
+      "item": "arrakis:salvaged_metal"
+    },
+    "p": {
+      "item": "arrakis:patchwork_boots"
+    },
+    "r": {
+      "item": "arrakis:sealing_resin"
+    }
+  },
+  "pattern": [
+    "rpr",
+    " m "
+  ],
+  "result": {
+    "id": "arrakis:stillsuit_boots",
+    "count": 1
+  }
+}

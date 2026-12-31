@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "m": {
+      "item": "arrakis:salvaged_metal"
+    },
+    "r": {
+      "item": "arrakis:sealing_resin"
+    },
+    "t": {
+      "item": "arrakis:scrub_torch"
+    }
+  },
+  "pattern": [
+    " r ",
+    "mtm",
+    " r "
+  ],
+  "result": {
+    "id": "arrakis:glowglobe",
+    "count": 2
+  }
+}

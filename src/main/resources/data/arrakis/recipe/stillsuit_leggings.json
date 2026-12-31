@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "m": {
+      "item": "arrakis:salvaged_metal"
+    },
+    "p": {
+      "item": "arrakis:patchwork_leggings"
+    },
+    "r": {
+      "item": "arrakis:sealing_resin"
+    }
+  },
+  "pattern": [
+    "rmr",
+    " p ",
+    " r "
+  ],
+  "result": {
+    "id": "arrakis:stillsuit_leggings",
+    "count": 1
+  }
+}

@@ -5,6 +5,7 @@ import io.github.tdwolff.arrakis.Arrakis;
 import io.github.tdwolff.arrakis.character.MentalMapSink;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
+import io.github.tdwolff.arrakis.registry.ArrakisGear;
 import io.github.tdwolff.arrakis.water.WaterJugItem;
 import io.github.tdwolff.arrakis.water.SipPayload;
 import io.github.tdwolff.arrakis.worm.WormEntity;
@@ -62,6 +63,7 @@ public final class ArrakisClient {
             event.registerEntityRenderer(ArrakisEntities.SINKHOLE.get(), SinkholeRenderer::new);
             event.registerEntityRenderer(ArrakisEntities.DESERT_MOUSE.get(), DesertMouseRenderer::new);
             event.registerBlockEntityRenderer(ArrakisBlocks.THUMPER_ENTITY.get(), ThumperRenderer::new);
+            event.registerBlockEntityRenderer(ArrakisGear.GLOWGLOBE_ENTITY.get(), GlowglobeRenderer::new);
         });
         modBus.addListener(EntityRenderersEvent.RegisterLayerDefinitions.class,
                 event -> event.registerLayerDefinition(DesertMouseModel.LAYER, DesertMouseModel::create));
@@ -72,7 +74,11 @@ public final class ArrakisClient {
                 }
             }
         });
-        modBus.addListener(ModelEvent.RegisterAdditional.class, event -> event.register(ThumperRenderer.TOP));
+        modBus.addListener(ModelEvent.RegisterAdditional.class, event -> {
+            event.register(ThumperRenderer.TOP);
+            event.register(GlowglobeRenderer.LAMP);
+            event.register(GlowglobeRenderer.GLOW);
+        });
         modBus.addListener(RegisterGuiLayersEvent.class, event -> {
             event.registerAbove(VanillaGuiLayers.FOOD_LEVEL, Arrakis.id("thirst"), ThirstBar::render);
             // Above every bar, whatever else is showing.

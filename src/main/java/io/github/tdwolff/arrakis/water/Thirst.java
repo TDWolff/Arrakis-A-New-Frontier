@@ -159,6 +159,15 @@ public final class Thirst {
         setWater(player, data.water() + amount);
     }
 
+    /** Water from food. It doesn't cool, and is too little to forget what is already used up. */
+    public static void moisten(Player player, int amount) {
+        ThirstData data = player.getData(ArrakisAttachments.THIRST);
+        if (data.active()) {
+            data.add(amount);
+            player.syncData(ArrakisAttachments.THIRST);
+        }
+    }
+
     public static void setHeat(Player player, double heat) {
         player.getData(ArrakisAttachments.THIRST).setHeat(heat);
         player.syncData(ArrakisAttachments.THIRST);

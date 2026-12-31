@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "arrakis:sealing_resin"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "arrakis:ship_locker",
+          "properties": {
+            "open": "false"
+          }
+        }
+      ]
+    }
+  ]
+}

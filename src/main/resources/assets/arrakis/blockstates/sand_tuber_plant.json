@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "arrakis:block/sand_tuber_plant",
+        "y": 0
+      },
+      {
+        "model": "arrakis:block/sand_tuber_plant",
+        "y": 90
+      },
+      {
+        "model": "arrakis:block/sand_tuber_plant",
+        "y": 180
+      },
+      {
+        "model": "arrakis:block/sand_tuber_plant",
+        "y": 270
+      }
+    ]
+  }
+}

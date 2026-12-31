@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "arrakis:medium_wreck",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 64,
+    "separation": 28,
+    "salt": 71120332,
+    "exclusion_zone": {
+      "other_set": "arrakis:large_wrecks",
+      "chunk_count": 10
+    }
+  }
+}

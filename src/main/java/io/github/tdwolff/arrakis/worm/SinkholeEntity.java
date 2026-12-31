@@ -3,6 +3,7 @@ package io.github.tdwolff.arrakis.worm;
 import io.github.tdwolff.arrakis.Arrakis;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
+import io.github.tdwolff.arrakis.wreck.SafeZones;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
@@ -120,7 +121,7 @@ public class SinkholeEntity extends Entity {
                 double angle = i * Math.PI / 4;
                 int x = Mth.floor(place.x + Math.cos(angle) * shift);
                 int z = Mth.floor(place.z + Math.sin(angle) * shift);
-                if (hasRoomForMouth(level, x, z, shape)) {
+                if (!SafeZones.isWithin(level, x + 0.5, z + 0.5, shape.radius()) && hasRoomForMouth(level, x, z, shape)) {
                     return new BlockPos(x, sandTop(level, x, z), z);
                 }
             }

@@ -3,6 +3,14 @@
     "arrakis:desert_rock",
     "arrakis:dark_desert_rock",
     "arrakis:dew_collector",
-    "arrakis:thumper"
+    "arrakis:thumper",
+    "arrakis:hull_plating",
+    "arrakis:rusted_hull_plating",
+    "arrakis:painted_hull_plating",
+    "arrakis:hull_frame",
+    "arrakis:ship_engine",
+    "arrakis:ship_viewport",
+    "arrakis:loose_plating",
+    "arrakis:ship_locker"
   ]
 }

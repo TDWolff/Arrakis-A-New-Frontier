@@ -5,6 +5,7 @@ import io.github.tdwolff.arrakis.ArrakisConfig;
 import io.github.tdwolff.arrakis.character.Character;
 import io.github.tdwolff.arrakis.character.Characters;
 import io.github.tdwolff.arrakis.registry.ArrakisAttachments;
+import io.github.tdwolff.arrakis.wreck.SafeZones;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -44,6 +45,10 @@ public final class WormHearing {
         }
         listen(player);
         WormNoise noise = player.getData(ArrakisAttachments.WORM_NOISE);
+        if (noise.level() > 0 && SafeZones.covers((ServerLevel) player.level(), player.getX(), player.getZ())) {
+            // Nothing carries from a wreck. Even a worm already on its way loses them.
+            noise.silence();
+        }
         if (noise.heard()) {
             WormSpawner.onHeard((ServerLevel) player.level(), player);
         }

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "m": {
+      "item": "arrakis:salvaged_metal"
+    },
+    "p": {
+      "item": "arrakis:patchwork_chestplate"
+    },
+    "r": {
+      "item": "arrakis:sealing_resin"
+    }
+  },
+  "pattern": [
+    "rmr",
+    "mpm",
+    "r r"
+  ],
+  "result": {
+    "id": "arrakis:stillsuit_chestplate",
+    "count": 1
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "m": {
+      "item": "arrakis:salvaged_metal"
+    },
+    "p": {
+      "item": "arrakis:patchwork_helmet"
+    },
+    "r": {
+      "item": "arrakis:sealing_resin"
+    }
+  },
+  "pattern": [
+    "rmr",
+    " p "
+  ],
+  "result": {
+    "id": "arrakis:stillsuit_helmet",
+    "count": 1
+  }
+}

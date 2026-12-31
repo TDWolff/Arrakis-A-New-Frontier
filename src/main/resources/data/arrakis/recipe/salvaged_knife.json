@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "m": {
+      "item": "arrakis:salvaged_metal"
+    },
+    "r": {
+      "item": "arrakis:sealing_resin"
+    },
+    "s": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "rm",
+    " m",
+    " s"
+  ],
+  "result": {
+    "id": "arrakis:salvaged_knife",
+    "count": 1
+  }
+}

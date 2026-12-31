@@ -6,6 +6,18 @@ Each version's section is also published as the description of its GitHub releas
 
 ## [Unreleased]
 
+### Added
+- **Crashed ships.** Three sizes lie half buried in the sand: small escape pods, cargo lighters, and huge haulers that only turn up in the Deep Desert, far from any rock. Only new land has them.
+- **Safe ground around every wreck.** Within 7 blocks of the hull nothing you do can be heard, and worms never come. It lasts even after you strip the ship. Thumpers call nothing from there.
+- **Salvage.** Loose plating gives hull scrap, which melts down into salvaged metal, and ship lockers hold sealing resin.
+- **Our own tools.** A pick, a spade and a knife, in stone and in salvaged metal.
+- **Recipes for the thumper and the full stillsuit.** Each stillsuit piece is built from its patchwork piece.
+- **Sand tubers**, a root that grows beside rocks. Raw ones hold a little water, and roast ones are a proper meal.
+- **Light:** scrub torches, made from a bush, and glowglobes, which float wherever you put them.
+
+### Changed
+- Stones and rock no longer make Minecraft's stone tools. They make ours instead.
+
 ## [0.0.6-alpha] - 2026-12-30
 
 See your own noise, and see what it brings. Worms now show you their open mouths from far off and smash straight through thin dunes. This is a test build, so expect rough edges, and back up any world you care about.
