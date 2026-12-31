@@ -7,9 +7,15 @@ Each version's section is also published as the description of its GitHub releas
 ## [Unreleased]
 
 ### Added
-- **Stillsuits.** Two suits that catch part of the water your body loses, so a full bar lasts much longer. The patchwork suit catches up to 40% and the stillsuit up to 75%. You need the helmet and the chest before anything is caught. Leggings and boots add more, and it jumps once all four pieces match and the suit is sealed. Caught water collects in a pocket on the chest, shown beside your water bar. Press `G` to sip it before the pocket is full. They also protect you a little, like leather and chainmail. Creative only for now.
+- **You can now survive without creative mode.** Everything you need for water can be found and crafted. Bushes, stones and mice only appear in new land, so start a new world or explore further out.
+- **Desert mice.** Small, big-eared and quick. They come out at night and in the shade and bound away when you get close, unless you sneak up on them. They drop leather and a little raw meat.
+- **Scrub bushes.** They grow on sand beside rocks and give desert fibre and sticks.
+- **Loose stones.** Pick them up by hand around the rocks to make your first stone tools.
+- **First recipes.** Craft the water jug, a crafting table without any wood, the dew collector and the whole patchwork suit from leather, fibre and sticks.
+- **Stillsuits.** Two suits that catch part of the water your body loses, so a full bar lasts much longer. The patchwork suit catches up to 40% and the stillsuit up to 75%. You need the helmet and the chest before anything is caught. Leggings and boots add more, and it jumps once all four pieces match and the suit is sealed. Caught water collects in a pocket on the chest, shown beside your water bar. Press `G` to sip it before the pocket is full. They also protect you a little, like leather and chainmail. The patchwork suit can be crafted. The stillsuit is creative only for now.
 
 ### Changed
+- **The water jug replaces the dew flask.** It is made of leather and still holds 4 drinks. Flasks you already have turn into jugs.
 - **Heat follows the sun.** You heat up whenever the sun can see you, all day long and even if you stand still, by about 1% a second when it is high. Step into any shadow to cool down: a roof, a cliff, a wall or an arch. Shadows move with the sun.
 
 ## [0.0.3-alpha] - 2026-12-30

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "arrakis:item/dew_flask_3"
+    "layer0": "arrakis:item/water_jug_2"
   }
 }

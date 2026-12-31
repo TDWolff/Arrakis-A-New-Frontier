@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "f": {
+      "item": "arrakis:desert_fibre"
+    },
+    "l": {
+      "item": "minecraft:leather"
+    }
+  },
+  "pattern": [
+    "fff",
+    "l l"
+  ],
+  "result": {
+    "id": "arrakis:patchwork_helmet",
+    "count": 1
+  }
+}

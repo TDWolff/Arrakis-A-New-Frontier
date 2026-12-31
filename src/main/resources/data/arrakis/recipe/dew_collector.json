@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "f": {
+      "item": "arrakis:desert_fibre"
+    },
+    "s": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "fff",
+    "s s",
+    "sss"
+  ],
+  "result": {
+    "id": "arrakis:dew_collector",
+    "count": 1
+  }
+}

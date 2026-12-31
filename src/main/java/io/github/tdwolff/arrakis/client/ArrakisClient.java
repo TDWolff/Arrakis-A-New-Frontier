@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.tdwolff.arrakis.Arrakis;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
-import io.github.tdwolff.arrakis.water.DewFlaskItem;
+import io.github.tdwolff.arrakis.water.WaterJugItem;
 import io.github.tdwolff.arrakis.water.SipPayload;
 import io.github.tdwolff.arrakis.worm.WormEntity;
 import net.minecraft.client.KeyMapping;
@@ -49,8 +49,11 @@ public final class ArrakisClient {
         modBus.addListener(EntityRenderersEvent.RegisterRenderers.class, event -> {
             event.registerEntityRenderer(ArrakisEntities.WORM.get(), WormRenderer::new);
             event.registerEntityRenderer(ArrakisEntities.SINKHOLE.get(), SinkholeRenderer::new);
+            event.registerEntityRenderer(ArrakisEntities.DESERT_MOUSE.get(), DesertMouseRenderer::new);
             event.registerBlockEntityRenderer(ArrakisBlocks.THUMPER_ENTITY.get(), ThumperRenderer::new);
         });
+        modBus.addListener(EntityRenderersEvent.RegisterLayerDefinitions.class,
+                event -> event.registerLayerDefinition(DesertMouseModel.LAYER, DesertMouseModel::create));
         modBus.addListener(ModelEvent.RegisterAdditional.class, event -> event.register(ThumperRenderer.TOP));
         modBus.addListener(RegisterGuiLayersEvent.class, event -> {
             event.registerAbove(VanillaGuiLayers.FOOD_LEVEL, Arrakis.id("thirst"), ThirstBar::render);
@@ -58,8 +61,8 @@ public final class ArrakisClient {
             event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, Arrakis.id("heat"), HeatGlow::render);
         });
         modBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(() -> ItemProperties.register(
-                ArrakisBlocks.DEW_FLASK.get(), Arrakis.id("drinks"),
-                (stack, level, entity, seed) -> (float) DewFlaskItem.drinks(stack) / DewFlaskItem.CAPACITY)));
+                ArrakisBlocks.WATER_JUG.get(), Arrakis.id("drinks"),
+                (stack, level, entity, seed) -> (float) WaterJugItem.drinks(stack) / WaterJugItem.CAPACITY)));
         modBus.addListener(RegisterParticleProvidersEvent.class,
                 event -> event.registerSpriteSet(ArrakisEntities.SAND_HAZE.get(), sprites ->
                         (options, level, x, y, z, dx, dy, dz) -> new SandHaze(options, level, x, y, z, dx, dy, dz, sprites)));

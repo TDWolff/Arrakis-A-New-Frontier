@@ -2,9 +2,11 @@ package io.github.tdwolff.arrakis.registry;
 
 import com.mojang.serialization.Codec;
 import io.github.tdwolff.arrakis.Arrakis;
+import io.github.tdwolff.arrakis.nature.LooseStoneBlock;
+import io.github.tdwolff.arrakis.nature.ScrubBushBlock;
 import io.github.tdwolff.arrakis.water.DewCollectorBlock;
 import io.github.tdwolff.arrakis.water.DewCollectorBlockEntity;
-import io.github.tdwolff.arrakis.water.DewFlaskItem;
+import io.github.tdwolff.arrakis.water.WaterJugItem;
 import io.github.tdwolff.arrakis.water.StillsuitItem;
 import io.github.tdwolff.arrakis.worm.ThumperBlock;
 import io.github.tdwolff.arrakis.worm.ThumperBlockEntity;
@@ -21,6 +23,7 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -29,7 +32,9 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -38,6 +43,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 public final class ArrakisBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Arrakis.MOD_ID);
@@ -56,6 +62,16 @@ public final class ArrakisBlocks {
     public static final DeferredBlock<ThumperBlock> THUMPER = BLOCKS.registerBlock("thumper", ThumperBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1).sound(SoundType.METAL).noOcclusion());
 
+    public static final DeferredBlock<ScrubBushBlock> SCRUB_BUSH = BLOCKS.registerBlock("scrub_bush", ScrubBushBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_YELLOW).strength(0.2F).sound(SoundType.GRASS).noCollission()
+                    .noOcclusion().ignitedByLava().pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<LooseStoneBlock> LOOSE_STONE = BLOCKS.registerBlock("loose_stone", LooseStoneBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).instabreak().sound(SoundType.STONE).noCollission()
+                    .noOcclusion().pushReaction(PushReaction.DESTROY));
+    public static final DeferredItem<Item> DESERT_FIBRE = ITEMS.registerSimpleItem("desert_fibre");
+    public static final DeferredItem<DeferredSpawnEggItem> DESERT_MOUSE_SPAWN_EGG = ITEMS.registerItem("desert_mouse_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ArrakisEntities.DESERT_MOUSE, 0xC79A62, 0x4A3322, properties));
+
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Arrakis.MOD_ID);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DewCollectorBlockEntity>> DEW_COLLECTOR_ENTITY =
@@ -65,11 +81,11 @@ public final class ArrakisBlocks {
 
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Arrakis.MOD_ID);
-    /** Drinks left in a flask. */
+    /** Drinks left in a jug. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> DRINKS = COMPONENTS.registerComponentType("drinks",
-            builder -> builder.persistent(Codec.intRange(0, DewFlaskItem.CAPACITY)).networkSynchronized(ByteBufCodecs.VAR_INT));
-    public static final DeferredItem<DewFlaskItem> DEW_FLASK =
-            ITEMS.registerItem("dew_flask", DewFlaskItem::new, new Item.Properties().stacksTo(1));
+            builder -> builder.persistent(Codec.intRange(0, WaterJugItem.CAPACITY)).networkSynchronized(ByteBufCodecs.VAR_INT));
+    public static final DeferredItem<WaterJugItem> WATER_JUG =
+            ITEMS.registerItem("water_jug", WaterJugItem::new, new Item.Properties().stacksTo(1));
 
     /** Half drops of caught water in the pocket of a stillsuit. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> POCKET = COMPONENTS.registerComponentType("pocket",
@@ -81,26 +97,29 @@ public final class ArrakisBlocks {
     public static final List<DeferredItem<StillsuitItem>> SUITS = new ArrayList<>();
 
     static {
+        // Flasks from before the jug replaced them turn into jugs.
+        ITEMS.addAlias(Arrakis.id("dew_flask"), Arrakis.id("water_jug"));
         // As strong as leather and as chainmail.
-        suit(StillsuitItem.Kind.PATCHWORK, SoundEvents.ARMOR_EQUIP_LEATHER, 15, 1, 3, 2, 1);
-        suit(StillsuitItem.Kind.STILLSUIT, SoundEvents.ARMOR_EQUIP_CHAIN, 12, 2, 5, 4, 1);
+        suit(StillsuitItem.Kind.PATCHWORK, SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.of(Items.LEATHER), 15, 1, 3, 2, 1);
+        suit(StillsuitItem.Kind.STILLSUIT, SoundEvents.ARMOR_EQUIP_CHAIN, () -> Ingredient.EMPTY, 12, 2, 5, 4, 1);
         BLOCKS.getEntries().forEach(block -> ITEMS.registerSimpleBlockItem(block.getId().getPath(), block));
         TABS.register("main", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.arrakis"))
                 .icon(() -> DUNE_SAND.toStack())
                 .displayItems((params, output) -> {
                     ITEMS.getEntries().forEach(item -> output.accept(item.get()));
-                    output.accept(DewFlaskItem.withDrinks(DEW_FLASK.toStack(), DewFlaskItem.CAPACITY));
+                    output.accept(WaterJugItem.withDrinks(WATER_JUG.toStack(), WaterJugItem.CAPACITY));
                 })
                 .build());
     }
 
     private ArrakisBlocks() {}
 
-    private static void suit(StillsuitItem.Kind kind, Holder<SoundEvent> sound, int enchantability, int helmet, int chest, int leggings, int boots) {
+    private static void suit(StillsuitItem.Kind kind, Holder<SoundEvent> sound, Supplier<Ingredient> repair, int enchantability,
+                             int helmet, int chest, int leggings, int boots) {
         var defense = Map.of(ArmorItem.Type.HELMET, helmet, ArmorItem.Type.CHESTPLATE, chest, ArmorItem.Type.LEGGINGS, leggings,
                 ArmorItem.Type.BOOTS, boots, ArmorItem.Type.BODY, chest);
-        var material = ARMOR_MATERIALS.register(kind.id, id -> new ArmorMaterial(defense, enchantability, sound, () -> Ingredient.EMPTY,
+        var material = ARMOR_MATERIALS.register(kind.id, id -> new ArmorMaterial(defense, enchantability, sound, repair,
                 List.of(new ArmorMaterial.Layer(id)), 0, 0));
         for (ArmorItem.Type type : List.of(ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE, ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS)) {
             SUITS.add(ITEMS.registerItem(kind.id + "_" + type.getName(), properties -> new StillsuitItem(kind, material, type, properties)));

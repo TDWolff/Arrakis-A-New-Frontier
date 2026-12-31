@@ -19,13 +19,13 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import java.util.List;
 
 /** Carries water, a few drinks at a time. */
-public class DewFlaskItem extends Item {
+public class WaterJugItem extends Item {
     public static final int CAPACITY = 4;
     /** Half drops restored by one drink. */
     public static final int DRINK = 6;
     private static final int DRINK_TICKS = 32;
 
-    public DewFlaskItem(Properties properties) {
+    public WaterJugItem(Properties properties) {
         super(properties);
     }
 
@@ -71,6 +71,6 @@ public class DewFlaskItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        lines.add(Component.translatable("item.arrakis.dew_flask.drinks", drinks(stack), CAPACITY).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("item.arrakis.water_jug.drinks", drinks(stack), CAPACITY).withStyle(ChatFormatting.GRAY));
     }
 }

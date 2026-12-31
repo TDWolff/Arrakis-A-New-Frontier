@@ -1,0 +1,356 @@
+{
+  "feature": "arrakis:loose_stone",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 4
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING"
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:any_of",
+        "predicates": [
+          {
+            "type": "minecraft:all_of",
+            "predicates": [
+              {
+                "type": "minecraft:matching_blocks",
+                "blocks": "minecraft:air"
+              },
+              {
+                "type": "minecraft:matching_block_tag",
+                "offset": [
+                  0,
+                  -1,
+                  0
+                ],
+                "tag": "arrakis:worm_proof"
+              }
+            ]
+          },
+          {
+            "type": "minecraft:all_of",
+            "predicates": [
+              {
+                "type": "minecraft:matching_blocks",
+                "blocks": "minecraft:air"
+              },
+              {
+                "type": "minecraft:matching_block_tag",
+                "offset": [
+                  0,
+                  -1,
+                  0
+                ],
+                "tag": "minecraft:sand"
+              },
+              {
+                "type": "minecraft:any_of",
+                "predicates": [
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      -1,
+                      -1,
+                      -1
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      -1,
+                      -1,
+                      0
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      -1,
+                      -1,
+                      1
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      0,
+                      -1,
+                      -1
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      0,
+                      -1,
+                      1
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      1,
+                      -1,
+                      -1
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      1,
+                      -1,
+                      0
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      1,
+                      -1,
+                      1
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      -1,
+                      0,
+                      -1
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      -1,
+                      0,
+                      0
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      -1,
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      0,
+                      0,
+                      -1
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      0,
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      1,
+                      0,
+                      -1
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      1,
+                      0,
+                      0
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      1,
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      -2,
+                      -1,
+                      -2
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      -2,
+                      -1,
+                      0
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      -2,
+                      -1,
+                      2
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      0,
+                      -1,
+                      -2
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      0,
+                      -1,
+                      2
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      2,
+                      -1,
+                      -2
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      2,
+                      -1,
+                      0
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      2,
+                      -1,
+                      2
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      -2,
+                      0,
+                      -2
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      -2,
+                      0,
+                      0
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      -2,
+                      0,
+                      2
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      0,
+                      0,
+                      -2
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      0,
+                      0,
+                      2
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      2,
+                      0,
+                      -2
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      2,
+                      0,
+                      0
+                    ]
+                  },
+                  {
+                    "type": "minecraft:matching_block_tag",
+                    "tag": "arrakis:worm_proof",
+                    "offset": [
+                      2,
+                      0,
+                      2
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

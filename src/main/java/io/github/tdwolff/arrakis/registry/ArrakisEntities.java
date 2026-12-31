@@ -1,6 +1,7 @@
 package io.github.tdwolff.arrakis.registry;
 
 import io.github.tdwolff.arrakis.Arrakis;
+import io.github.tdwolff.arrakis.nature.DesertMouse;
 import io.github.tdwolff.arrakis.worm.SandHazeOptions;
 import io.github.tdwolff.arrakis.worm.SinkholeEntity;
 import io.github.tdwolff.arrakis.worm.WormEntity;
@@ -9,7 +10,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -32,6 +37,11 @@ public final class ArrakisEntities {
             () -> EntityType.Builder.<SinkholeEntity>of(SinkholeEntity::new, MobCategory.MISC)
                     .sized(1, 1).fireImmune().noSummon().clientTrackingRange(16).updateInterval(20).build("sinkhole"));
 
+    /** Ambient, so they come and go around players instead of being used up. */
+    public static final DeferredHolder<EntityType<?>, EntityType<DesertMouse>> DESERT_MOUSE = ENTITIES.register("desert_mouse",
+            () -> EntityType.Builder.of(DesertMouse::new, MobCategory.AMBIENT)
+                    .sized(0.45F, 0.55F).eyeHeight(0.4F).clientTrackingRange(8).build("desert_mouse"));
+
     public static final DeferredHolder<SoundEvent, SoundEvent> WORM_SINKHOLE = SOUNDS.register("worm.sinkhole",
             id -> SoundEvent.createVariableRangeEvent(id));
     public static final DeferredHolder<SoundEvent, SoundEvent> WORM_RUMBLE = SOUNDS.register("worm.rumble",
@@ -46,6 +56,9 @@ public final class ArrakisEntities {
     private ArrakisEntities() {}
 
     public static void register(IEventBus modBus) {
+        modBus.addListener(EntityAttributeCreationEvent.class, event -> event.put(DESERT_MOUSE.get(), DesertMouse.createAttributes().build()));
+        modBus.addListener(RegisterSpawnPlacementsEvent.class, event -> event.register(DESERT_MOUSE.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, DesertMouse::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
         ENTITIES.register(modBus);
         SOUNDS.register(modBus);
         PARTICLES.register(modBus);

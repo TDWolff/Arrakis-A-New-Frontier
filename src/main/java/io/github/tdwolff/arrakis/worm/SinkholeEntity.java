@@ -203,10 +203,10 @@ public class SinkholeEntity extends Entity {
         }
     }
 
-    /** Whether nothing but bait stands here. A thumper is always eaten, even where worms may not break builds. */
+    /** Whether nothing built stands here. Plants, stones and bait are taken even where worms may not break builds. */
     private static boolean isBare(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        return state.isAir() || state.is(ArrakisBlocks.THUMPER) && level.getBlockState(pos.above()).isAir();
+        return state.isAir() || (state.is(ArrakisBlocks.THUMPER) || state.is(ArrakisBlocks.SCRUB_BUSH) || state.is(ArrakisBlocks.LOOSE_STONE)) && level.getBlockState(pos.above()).isAir();
     }
 
     public WormAge age() {

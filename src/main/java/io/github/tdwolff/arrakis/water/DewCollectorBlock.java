@@ -90,19 +90,19 @@ public class DewCollectorBlock extends BaseEntityBlock {
         return level.isClientSide ? null : createTickerHelper(type, ArrakisBlocks.DEW_COLLECTOR_ENTITY.get(), DewCollectorBlockEntity::tick);
     }
 
-    /** A flask takes as much as it has room for. */
+    /** A jug takes as much as it has room for. */
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
-        if (!(stack.getItem() instanceof DewFlaskItem) || !(level.getBlockEntity(pos) instanceof DewCollectorBlockEntity collector)) {
+        if (!(stack.getItem() instanceof WaterJugItem) || !(level.getBlockEntity(pos) instanceof DewCollectorBlockEntity collector)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        int room = DewFlaskItem.CAPACITY - DewFlaskItem.drinks(stack);
+        int room = WaterJugItem.CAPACITY - WaterJugItem.drinks(stack);
         if (room == 0 || state.getValue(WATER) < DewCollectorBlockEntity.LEVELS / DewCollectorBlockEntity.CAPACITY) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide) {
-            DewFlaskItem.withDrinks(stack, DewFlaskItem.drinks(stack) + collector.take(room));
+            WaterJugItem.withDrinks(stack, WaterJugItem.drinks(stack) + collector.take(room));
             level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1, 0.9F);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);

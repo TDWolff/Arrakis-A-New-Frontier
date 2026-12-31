@@ -6,7 +6,7 @@ import io.github.tdwolff.arrakis.registry.ArrakisAttachments;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.water.DewCollectorBlock;
 import io.github.tdwolff.arrakis.water.DewCollectorBlockEntity;
-import io.github.tdwolff.arrakis.water.DewFlaskItem;
+import io.github.tdwolff.arrakis.water.WaterJugItem;
 import io.github.tdwolff.arrakis.water.StillsuitItem;
 import io.github.tdwolff.arrakis.water.Thirst;
 import io.github.tdwolff.arrakis.water.ThirstData;
@@ -185,15 +185,15 @@ public final class WaterTests {
     }
 
     @GameTest(template = "empty", skyAccess = true)
-    public static void flaskFillsAndIsDrunk(GameTestHelper helper) {
+    public static void jugFillsAndIsDrunk(GameTestHelper helper) {
         var collector = collectorOn(helper, ArrakisBlocks.DESERT_ROCK.get());
         collector.gather(0, 0, 0);
         collector.gather(DAY, DAY, 0);
         Player player = player(helper);
-        player.setItemInHand(InteractionHand.MAIN_HAND, DewFlaskItem.withDrinks(ArrakisBlocks.DEW_FLASK.toStack(), 1));
+        player.setItemInHand(InteractionHand.MAIN_HAND, WaterJugItem.withDrinks(ArrakisBlocks.WATER_JUG.toStack(), 1));
         helper.useBlock(COLLECTOR, player);
-        ItemStack flask = player.getMainHandItem();
-        helper.assertTrue(DewFlaskItem.drinks(flask) == 4 && collector.drinks() == 1, "the flask did not take just what it needed");
+        ItemStack jug = player.getMainHandItem();
+        helper.assertTrue(WaterJugItem.drinks(jug) == 4 && collector.drinks() == 1, "the jug did not take just what it needed");
 
         ThirstData data = player.getData(ArrakisAttachments.THIRST);
         helper.assertTrue(!Thirst.canDrink(player), "a player who is not thirsty can drink");
@@ -202,9 +202,9 @@ public final class WaterTests {
         Thirst.tick(player, data);
         helper.assertTrue(Thirst.canDrink(player), "a thirsty player cannot drink");
         float hot = data.heat();
-        flask.finishUsingItem(helper.getLevel(), player);
+        jug.finishUsingItem(helper.getLevel(), player);
         helper.assertTrue(data.heat() < hot, "a drink did not cool the player");
-        helper.assertTrue(DewFlaskItem.drinks(flask) == 3 && data.water() == 3 + DewFlaskItem.DRINK, "a drink restored the wrong amount");
+        helper.assertTrue(WaterJugItem.drinks(jug) == 3 && data.water() == 3 + WaterJugItem.DRINK, "a drink restored the wrong amount");
         helper.succeed();
     }
 

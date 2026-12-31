@@ -8,8 +8,31 @@
     "water_color": 4159204,
     "water_fog_color": 329011
   },
-  "spawners": {},
+  "spawners": {
+    "ambient": [
+      {
+        "type": "arrakis:desert_mouse",
+        "weight": 10,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ]
+  },
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "arrakis:scrub_bush",
+      "arrakis:loose_stone"
+    ]
+  ]
 }

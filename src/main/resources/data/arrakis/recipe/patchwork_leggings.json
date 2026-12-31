@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "f": {
+      "item": "arrakis:desert_fibre"
+    },
+    "l": {
+      "item": "minecraft:leather"
+    }
+  },
+  "pattern": [
+    "flf",
+    "l l",
+    "f f"
+  ],
+  "result": {
+    "id": "arrakis:patchwork_leggings",
+    "count": 1
+  }
+}
