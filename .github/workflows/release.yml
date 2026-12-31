@@ -37,8 +37,7 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if [[ "$BRANCH" == main && "$version" == *-* ]]; then
-            echo "::error::main only publishes final versions, and $version is a test version. Publish it from dev."
-            exit 1
+            echo "$version is a test version. dev publishes those, and main only carries the code."
           elif [[ "$BRANCH" == dev && "$version" != *-* ]]; then
             echo "$version is a final version. It is published once dev is merged to main."
           elif [[ "$version" == *-dev ]] || git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
