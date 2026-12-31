@@ -6,6 +6,10 @@ Each version's section is also published as the description of its GitHub releas
 
 ## [Unreleased]
 
+## [0.0.8-alpha] - 2026-12-31
+
+Settle in. You can grow your own food in the sand now, and there is finally a bed to sleep in. This is a test build, so expect rough edges, and back up any world you care about.
+
 ### Added
 - **Thatch bed**, made from 6 desert fibre in the shape of a door. Sleep through the night, and come back there when you die.
 - **Growing sand tubers.** Sneak and pour a drink from your jug on dune sand to make damp sand, then plant a tuber in it. It ripens in two nights and gives 3 or 4. The sun dries the sand out, so plant in the shade or lay 1 desert fibre over it. Dried out plants don't die, they wait for more water.
