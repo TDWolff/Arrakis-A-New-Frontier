@@ -6,6 +6,10 @@ Each version's section is also published as the description of its GitHub releas
 
 ## [Unreleased]
 
+## [0.0.7-alpha] - 2026-12-31
+
+Something is lying out there in the sand. Crashed ships give you a reason to cross it, a safe place once you arrive, and the metal for tools, a real stillsuit and a thumper. This is a test build, so expect rough edges, and back up any world you care about.
+
 ### Added
 - **Crashed ships.** Three kinds lie half buried in the sand: ornithopters that went in nose first, wide flat cargo flyers, and huge dark hulls that broke in two. Those last ones only turn up in the Deep Desert, far from any rock, and have two floors of rooms inside to explore. They keep their distance from each other: nothing lies within 4 chunks of a small one, 8 of a medium one or 12 of a large one. Only new land has them.
 - **Safe ground around every wreck.** Within 7 blocks of the hull nothing you do can be heard, and worms never come. It lasts even after you strip the ship. Thumpers call nothing from there.
