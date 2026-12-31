@@ -48,6 +48,7 @@ public final class ArrakisClient {
         MentalMapSink.set(MentalMap::recall);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> {
             CharacterClient.tick(Minecraft.getInstance(), FOCUS);
+            Seismograph.tick(Minecraft.getInstance());
             while (SIP.consumeClick()) {
                 if (Minecraft.getInstance().player != null) {
                     PacketDistributor.sendToServer(new SipPayload());
@@ -74,6 +75,8 @@ public final class ArrakisClient {
         modBus.addListener(ModelEvent.RegisterAdditional.class, event -> event.register(ThumperRenderer.TOP));
         modBus.addListener(RegisterGuiLayersEvent.class, event -> {
             event.registerAbove(VanillaGuiLayers.FOOD_LEVEL, Arrakis.id("thirst"), ThirstBar::render);
+            // Above every bar, whatever else is showing.
+            event.registerAbove(VanillaGuiLayers.AIR_LEVEL, Arrakis.id("seismograph"), Seismograph::render);
             // Under the hotbar and the bars, so they stay readable.
             event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, Arrakis.id("heat"), HeatGlow::render);
             event.registerAbove(Arrakis.id("heat"), Arrakis.id("mental_map"), MentalMap::render);

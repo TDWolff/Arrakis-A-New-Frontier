@@ -1,3 +1,5 @@
+![Arrakis: A New Frontier](docs/logo/banner.jpg)
+
 # Arrakis: A New Frontier
 
 **The whole world is desert. Water is life, spice is power, and something under the sand can hear you walking.**

@@ -16,7 +16,8 @@ public final class ArrakisAttachments {
 
     /** Saved with the player, so logging out does not silence them. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<WormNoise>> WORM_NOISE = ATTACHMENTS.register(
-            "worm_noise", () -> AttachmentType.builder(() -> new WormNoise()).serialize(WormNoise.CODEC).build());
+            "worm_noise", () -> AttachmentType.builder(() -> new WormNoise()).serialize(WormNoise.CODEC)
+                    .sync((holder, viewer) -> holder == viewer, WormNoise.STREAM_CODEC).build());
 
     /** Starts full, and again after death. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<ThirstData>> THIRST = ATTACHMENTS.register(

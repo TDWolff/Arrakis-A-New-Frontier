@@ -47,6 +47,9 @@ public final class WormHearing {
         if (noise.heard()) {
             WormSpawner.onHeard((ServerLevel) player.level(), player);
         }
+        if (noise.hasNews()) {
+            player.syncData(ArrakisAttachments.WORM_NOISE);
+        }
         if (noise.showReadout) {
             player.displayClientMessage(readout(noise), true);
         }

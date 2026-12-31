@@ -35,6 +35,8 @@ What has been decided, and what is still open.
 | Character | Homeworld and background (permanent), allegiance (can change) and look (can change at any time, `/arrakis look`). The builder opens as soon as a player first joins an Arrakis world and cannot be skipped, but Escape still reaches the pause menu. Nothing can hurt them until they finish. It is asked once per player per world, saved with the player, and kept after death. Players in older worlds are asked the next time they join. `/arrakis character reset` (operators) forgets the character and its perks and asks again, without touching items, experience or advancements. Starting items come with every answer, so a reset gives them again, but never after dying. The question is asked in dimensions tagged `arrakis:asks_for_character`. |
 | Character perks | Homeworld: Arrakis loses water 15% slower; Caladan starts with a full jug but heats up 20% faster; Giedi Prime mines 20% faster but loses water 10% faster; the trader starts with 12 sticks, 12 fibre and 6 leather. Background: the Swordmaster does a full heart more with blades and starts with a crysknife; the Mentat has the mental map; the Bene Gesserit is 25% quieter and mice let them within 4.5 blocks; the Trooper has two more hearts but gets hungry a little faster; the Planetologist always gets 3 things from a bush and their dew collectors fill 25% faster. Allegiance is stored but does nothing until there are factions. |
 | Crysknives | Daggers, quicker than a sword but weaker and half a block shorter. The Fremen Crysknife goes to Fremen and anyone born on Arrakis, the Offworld Crysknife to everyone else. |
+| Noise line | A seismograph above the bars (`Seismograph`): a dark orange line without a background. Each footfall jolts it, further the louder the step and the more noise has built up. Once a worm has heard the player it turns red and goes wild until the worm loses them. Hidden when there is no noise. |
+| Logo | Rendered in Blender from the real worm model, which `docs/logo` also holds the scene script for. Square for icons, wide with the title in blocks. |
 | Mental map | A Mentat holds the focus key (`V`) while standing still. After a second and a half they see which way things lie and a rough distance in words, never an exact spot: up to three rocks, home, their nearest dew collector, and the Deep Desert or its edge. Structures join it as they are added (`Recollection`). |
 | Audience | Solo and small co-op, with NPC factions providing conflict |
 | Art | Vanilla-plus: 16x textures, blocky models, smoother animation |
@@ -83,7 +85,6 @@ All five stages are built and pass their game tests; their values still need tun
 - What advanced materials the stillsuit and thumper are made of, and where they come from
 - How early each tool tier arrives
 - Sandworm lengths, breach heights and sinkhole sizes for each age. Proposals are in `docs/concepts/worm-ages.html`.
-- The noise display for every player, sketched in `docs/concepts/noise.html` with two looks: ten ripples above the armour, or a seismograph line. It hides itself when there is no noise. Until it is built, only `/arrakis noise` shows it.
 - Sound and music
 - How to spare players Minecraft's "experimental settings" warning, which any custom world type triggers
 

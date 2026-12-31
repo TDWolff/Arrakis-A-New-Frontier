@@ -9,6 +9,8 @@ version="${mod_version}"
 displayName="${mod_name}"
 displayURL="https://github.com/TDWolff/Arrakis-A-New-Frontier"
 authors="${mod_authors}"
+logoFile="arrakis_logo.png"
+logoBlur=true
 description='''${mod_description}'''
 
 [[dependencies.${mod_id}]]

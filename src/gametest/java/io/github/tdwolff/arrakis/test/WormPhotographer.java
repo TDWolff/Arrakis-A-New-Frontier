@@ -52,6 +52,8 @@ public final class WormPhotographer {
     private static final boolean CHARGE = MODE.equals("charge");
     /** Photographs the character builder and the mental map. */
     private static final boolean CHARACTER = MODE.equals("character");
+    /** Photographs the noise line while a survival player walks, sprints and is heard. */
+    private static final boolean NOISE = MODE.equals("noise");
     private static final int[] DIVE_SHOTS = {25, 80, 130, 175};
     /** Speed only means something once the new world has finished generating around the player. */
     private static final int SETTLE = SPEED ? 800 : 200;
@@ -81,7 +83,7 @@ public final class WormPhotographer {
         }
         ticks++;
         var server = minecraft.getSingleplayerServer();
-        minecraft.options.hideGui = !CHARACTER;
+        minecraft.options.hideGui = !CHARACTER && !NOISE;
         if (ticks == 20) {
             server.execute(() -> {
                 ServerLevel level = server.overworld();
@@ -97,6 +99,10 @@ public final class WormPhotographer {
             return;
         }
         int step = ticks - SETTLE;
+        if (NOISE) {
+            photographNoise(minecraft, step);
+            return;
+        }
         if (CHARACTER) {
             CharacterPhotographer.tick(minecraft, scene, step);
             return;
@@ -171,6 +177,35 @@ public final class WormPhotographer {
         } else if (time == CAMERA_SETTLE + 150) {
             Screenshot.grab(minecraft.gameDirectory, age.getSerializedName() + ".png",
                     minecraft.getMainRenderTarget(), message -> {});
+        }
+    }
+
+    private static void photographNoise(Minecraft minecraft, int step) {
+        var server = minecraft.getSingleplayerServer();
+        var player = minecraft.player;
+        if (step == 0) {
+            server.execute(() -> {
+                ServerLevel level = server.overworld();
+                level.setDayTime(3000);
+                var one = server.getPlayerList().getPlayers().getFirst();
+                one.setGameMode(GameType.SURVIVAL);
+                one.teleportTo(scene.x, WormTerrain.height(level, scene.x, scene.z), scene.z);
+            });
+        }
+        player.setYRot(90);
+        player.setXRot(8);
+        minecraft.options.keyUp.setDown(step > 40);
+        minecraft.options.keyJump.setDown(player.horizontalCollision);
+        player.setSprinting(step > 130);
+        for (int shot : new int[] {110, 250, 330, 420}) {
+            if (step == shot) {
+                Screenshot.grab(minecraft.gameDirectory, "noise_" + shot + ".png", minecraft.getMainRenderTarget(), message -> {});
+                var noise = player.getData(io.github.tdwolff.arrakis.registry.ArrakisAttachments.WORM_NOISE);
+                Arrakis.LOGGER.info("NOISE at {}: level {}, loudness {}, heard {}", step, noise.level(), noise.loudness(), noise.heard());
+            }
+        }
+        if (step > 440) {
+            minecraft.stop();
         }
     }
 

@@ -1,6 +1,9 @@
 package io.github.tdwolff.arrakis.worm;
 
 import com.mojang.serialization.Codec;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -12,9 +15,20 @@ public final class WormNoise {
 
     public static final Codec<WormNoise> CODEC = Codec.FLOAT.xmap(WormNoise::new, WormNoise::level);
 
+    /** What a player sees of their own noise. */
+    public static final StreamCodec<ByteBuf, WormNoise> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.FLOAT, WormNoise::level, ByteBufCodecs.DOUBLE, WormNoise::loudness, ByteBufCodecs.BOOL, WormNoise::heard,
+            (level, loudness, heard) -> {
+                var noise = new WormNoise(level);
+                noise.loudness = loudness;
+                noise.heard = heard;
+                return noise;
+            });
+
     private float level;
     private boolean heard;
     private double loudness;
+    private int sent;
     boolean onSand;
     boolean showReadout;
     Vec3 lastPosition;
@@ -44,6 +58,14 @@ public final class WormNoise {
     void silence() {
         level = 0;
         heard = false;
+    }
+
+    /** Whether what the player sees has changed enough since the last time this was asked to be worth sending. */
+    boolean hasNews() {
+        int now = Math.round(level) * 1000 + (int) Math.round(loudness * 2) * 2 + (heard ? 1 : 0);
+        boolean news = now != sent;
+        sent = now;
+        return news;
     }
 
     void make(double perSecond) {
