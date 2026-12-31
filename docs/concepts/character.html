@@ -27,17 +27,17 @@ ul{list-style:none;padding:0;margin:14px 0 0}li{padding:7px 0 7px 26px;position:
 .small{font-size:15px;color:var(--later);margin:10px 0 0}
 .foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:12px}.foot button{min-height:44px;min-width:130px;background:#6f5744;color:#fff;border:2px solid var(--ink);box-shadow:inset 2px 2px #a08168,inset -2px -2px #4d3a2c;font-weight:700;padding:4px 16px}.foot button.go{background:var(--gold);color:var(--ink);box-shadow:inset 2px 2px #f6d391,inset -2px -2px #a87428}.foot button:disabled{opacity:.4;cursor:default}
 #done{text-align:center;padding:60px 12px}#done h2{font-size:34px;color:var(--gold);margin:0}#done p{margin:10px auto}
-#sense{width:100%;image-rendering:pixelated;margin-top:12px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}.row button{min-height:44px;padding:4px 18px;font-weight:700;background:var(--ink);color:var(--pale);border:2px solid var(--ink)}.row label{font-weight:700;display:flex;gap:8px;align-items:center;min-height:44px}.row input{width:22px;height:22px;accent-color:var(--ink)}#tell{font-weight:700;min-height:1.5em}
+#sense{width:100%;margin-top:12px;cursor:grab;touch-action:pan-y}.row select{font:inherit;min-height:44px;padding:4px 10px;background:var(--pale);color:var(--ink);border:2px solid var(--ink)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}.row button{min-height:44px;padding:4px 18px;font-weight:700;background:var(--ink);color:var(--pale);border:2px solid var(--ink)}.row label{font-weight:700;display:flex;gap:8px;align-items:center;min-height:44px}.row input{width:22px;height:22px;accent-color:var(--ink)}#tell{font-weight:700;min-height:1.5em}
 .knives{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-top:16px}.knives .i{width:192px;height:192px;background:#8b8b8b;margin-bottom:10px}
 @media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
 </style></head><body><main class="w">
 <h1>Character builder</h1>
 <p>Rough sketch for critique. Nothing here is in the game yet. This screen opens the first time you enter an Arrakis world, before you can move, so nothing can hurt you while you choose. Click through it like a player would.</p>
 <div class="screen" id="screen"></div>
-<h2>The Mentat's warning</h2>
-<p>Start sprinting on sand and watch. About a second before a worm would be called, the edges of the screen pulse blue and you hear a low heartbeat. Stop then, and nothing comes. Everyone else gets no warning.</p>
-<canvas id="sense" width="320" height="120" role="img" aria-label="A player's view of the dunes, with a blue pulse at the edges when a worm is about to hear them"></canvas>
-<div class="row"><button id="run">Sprint</button><button id="again">Start again</button><label><input type="checkbox" id="mentat" checked> Mentat</label></div>
+<h2>The Mentat's mental map</h2>
+<p>Hold a key and stand still. After a moment the places you could reach appear along the horizon, with a rough distance and never an exact spot. Move, and you lose your focus. Drag the picture to look around.</p>
+<canvas id="sense" width="960" height="360" role="img" aria-label="A Mentat's view of the dunes, with remembered places marked along the horizon while focusing"></canvas>
+<div class="row"><button id="focus" aria-pressed="false">Focus</button><label>Where you are <select id="where"><option value="open">Open sand near spawn</option><option value="deep">The Deep Desert</option></select></label></div>
 <p id="tell" aria-live="polite"></p>
 <h2>Crysknives</h2>
 <p>Two daggers, a little shorter than a sword. They are quick and reach half a block less, so you have to get close. Pick Swordmaster above to see yours in hand, then change your homeworld or allegiance and watch it change.</p>
@@ -58,8 +58,7 @@ plain:'................|................|.....oooooo.....|...oowwwwwwoo...|..oww
 jug:'......okko......|......obbo......|.....owwwwo.....|......obbo..oo..|....ooLLLloo.wo.|...oLLLllllbo.wo|..oLLwllllwlbowo|..oLLoooooolbowo|..oLwoCCccowbowo|..oLloCccclbwo..|..oLwoccccowbo..|..oLloooooolbo..|...olllwllwbo...|....obbbbbbo....|.....oooooo.....|................',
 stick:'................|............ooo.|...........oBBo.|..........oBbo..|.........oBbo...|........oBbo....|.......oBbo.....|......oBbo......|.....oBbo.......|....oBbo........|...oBbo.........|..oBbo..........|.oBbo...........|.obo............|.oo.............|................',
 fibre:'...o......o.....|..oFo....oFo.o..|..oFo.o..oFooFo.|...oFoFo.oFoFo..|...oFfFo.oFFo...|....oFfFoFfo....|....oFfFFFfo....|.....oFfFfo.....|.....obbbbo.....|.....obbbbo.....|.....oFfFfo.....|....oFfFfFfo....|...oFfoFfoFfo...|...ofo.ofo.ofo..|....o...o...o...|................',
-leather:'..oo........oo..|.oLLoo....ooLlo.|.olLLLooooLLllo.|..olLLLLLLLLlo..|...oLLLllLLlo...|...olLlllllllo..|...oLLlllllbo...|...olLlllllbo...|...olllllllbbo..|..olllllllbbbo..|.ollllbbbblbbo..|.ollboooooobbbo.|..ooo......ooo..|................|................|................',
-map:'................|..oooooooooooo..|.owwwwwwwwwwwwo.|.owyywwwwwwbwwo.|.owyyywwwwbbwwo.|.owwyywwwwwwwwo.|.owwwwoowwwwwwo.|.owwwwoowwwwrwo.|.owwwwwwwwrrrwo.|.owbbwwwwwwrwwo.|.owwbbwwwwwwwwo.|.owwwwwwyywwwwo.|.owwwwwyyyywwwo.|.owwwwwwwwwwwwo.|..oooooooooooo..|................'};
+leather:'..oo........oo..|.oLLoo....ooLlo.|.olLLLooooLLllo.|..olLLLLLLLLlo..|...oLLLllLLlo...|...olLlllllllo..|...oLLlllllbo...|...olLlllllbo...|...olllllllbbo..|..olllllllbbbo..|.ollllbbbblbbo..|.ollboooooobbbo.|..ooo......ooo..|................|................|................'};
 PAL.k='#5b3b22';
 // The two crysknives, each with its own colours.
 const KNIFE={'fremen': [{'o': '#2b2a26', 'w': '#f3e9cb', 'i': '#dccb9c', 'y': '#b9a673', 'g': '#8f9a8e', 'e': '#5f6b66', 's': '#c9ced2', 'm': '#7d848a', 'b': '#7a4a2a', 'B': '#9c6538', 'd': '#52301a'}, '................|..............o.|.............owo|............owio|...........owwo.|..........owwio.|.........owwio..|........owwio...|.......ogwio....|......oegio.....|.....osego......|....odmso.......|...oBbdo........|..omBbo.........|..osmo..........|...oo...........'], 'offworld': [{'o': '#23242a', 'w': '#fbfaf2', 'i': '#d9dcd8', 'y': '#b4b9ba', 's': '#d3d7db', 'm': '#8a9097', 'k': '#3b3a40', 'K': '#57565e'}, '................|..............o.|.............owo|.............owo|............owio|...........owwio|..........owwio.|........oowwio..|.......owwwio...|........owio....|......osoyo.....|.....okmso......|....oKkoo.......|...okKo.........|..osko..........|..omo...........']};
@@ -80,7 +79,7 @@ const STEPS=[
  ['Off-world trader','#6a5a86,#8f7cc0,#c4b08a','No world is home, and you never travel empty-handed.',['+You start with supplies','~Better prices once there are traders'],[['stick',12],['fibre',12],['leather',6]]]]],
 ['Background','What you trained as. You can never change this.',[
  ['Swordmaster','knife','Years of drill with a blade.',['+Blades hit a full heart harder','+You start with a crysknife: Fremen if you are Fremen or born on Arrakis, offworld if not'],[['knife',1]]],
- ['Mentat','mind','A human computer. You notice what others miss.',['+You sense a worm about to hear you, a full second before it does. Stop in time and it never comes','+When one does come, you know which way it is coming from'],[['map',1]]],
+ ['Mentat','mind','A human computer. You notice what others miss.',['+A mental map: stand still and focus to recall which way things lie, and roughly how far','~It will know wrecks and hidden places too, once they exist'],[]],
  ['Bene Gesserit','veil','Trained to move without being noticed.',['+Your footsteps are 25% quieter','+Desert mice let you get closer'],[]],
  ['Trooper','helm','You have marched further than this, carrying more.',['+Two extra hearts','-You get hungry a little faster'],[]],
  ['Planetologist','leaf','You see a garden where others see dust.',['+Scrub bushes always give 3 items','+Dew collectors you put up fill 25% faster'],[]]]],
@@ -110,21 +109,25 @@ function draw(focus){const S=$('screen');
  const f=el('div','foot'),back=el('button','','Back'),next=el('button','go',at===3?'Begin':'Next');back.disabled=!at;back.onclick=()=>{at--;draw()};next.onclick=()=>{if(at===3)finished=true;else at++;draw()};f.append(back,next);S.append(f);
  if(focus!=null)opts.children[focus].focus();eyes()}
 draw();
-// ---- the warning, with the game's own noise numbers ----
-{const g=$('sense').getContext('2d'),RISE=5.6*1.6-1.5,FADE=1.5,WARN=1.2;let noise=70,running=false,called=0,warned=false,step=0,last=0;
- const tell=m=>{if($('tell').textContent!==m)$('tell').textContent=m};
- const reset=()=>{noise=70;running=false;called=0;warned=false;$('run').textContent='Sprint';tell('You have already made a fair bit of noise.')};reset();
- $('run').onclick=()=>{if(called)return;running=!running;$('run').textContent=running?'Stop':'Sprint';if(!running)tell(warned?'You stopped in time. No worm was called.':'You stand still. Your noise slowly fades.');else tell('Sprinting…')};$('again').onclick=reset;
- (function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(!called)noise=Math.max(0,noise+(running?RISE:-FADE)*dt);else called+=dt;if(running)step+=dt;
-  const left=(100-noise)/RISE,sense=$('mentat').checked&&running&&!called&&left<WARN;if(sense){warned=true;tell('Your mind races ahead of the sand: stop, now.')}else if(!running&&noise<85)warned=false;
-  if(noise>=100&&!called){called=.01;running=false;$('run').textContent='Sprint';tell($('mentat').checked?'Too late. A worm has heard you. It is coming from your left.':'A worm has heard you. You find out when the sand starts to move.')}
-  const bob=running&&!still?Math.sin(step*12)*2:0;g.fillStyle='#ebc98f';g.fillRect(0,0,320,120);
-  for(let l=0;l<4;l++){g.fillStyle=['#dcb27a','#d2a062','#c4904f','#b8803f'][l];for(let x=0;x<320;x+=4){const h=54+l*17+Math.sin(x*.018*(1+l*.35)+l*2+step*(.3+l*.5))*(7-l)+bob*(l*.4);g.fillRect(x,Math.round(h),4,120)}}
-  if(called){const x=Math.min(70,called*22)-20;g.fillStyle='#8d7f77';for(let i=0;i<6;i++){g.globalAlpha=.5;g.fillStyle='#ecd2a0';g.fillRect(x-i*9,66-((i*7+Math.floor(called*9))%5)*2,12,10)}g.globalAlpha=1;g.fillStyle='#55435c';g.fillRect(x-40,72,44,5);g.fillStyle='#8f8096';for(let i=0;i<5;i++)g.fillRect(x-38+i*9,71,2,6)}
-  const edge=(col,a)=>{g.fillStyle=col;for(let i=0;i<9;i++){g.globalAlpha=a*(1-i/9)*.85;const p=i*4;g.fillRect(p,p,320-2*p,4);g.fillRect(p,116-p,320-2*p,4);g.fillRect(p,p+4,4,112-2*p);g.fillRect(316-p,p+4,4,112-2*p)}g.globalAlpha=1};
-  if(sense)edge('#1048d8',still?1:.65+.35*Math.sin(now/70));
-  if(called&&$('mentat').checked&&called<4){g.fillStyle='#2f7be8';for(let i=0;i<8;i++){g.globalAlpha=.55*(1-i/8);g.fillRect(i*4,14,4,92)}g.globalAlpha=1}
-  g.fillStyle='#fff';g.fillRect(156,59,8,1);g.fillRect(160,55,1,9);requestAnimationFrame(loop)})(0)}
+// ---- the mental map ----
+{const c=$('sense'),g=c.getContext('2d'),VIEW=100,PLACES={// bearing in degrees, name, how far in words, colour
+ open:[[18,'Rock island','close','#d98a5c'],[74,'Home','a long walk','#f3dcb4'],[121,'Your dew collector','a long walk','#5fd0d8'],[205,'Rock island','not far','#d98a5c'],[290,'Deep Desert','very far','#b7a0e0']],
+ deep:[[-12,'Rocks','a long walk','#d98a5c'],[63,'Rocks','not far','#d98a5c'],[160,'Edge of the Deep Desert','far','#b7a0e0'],[172,'Home','very far','#f3dcb4'],[248,'Rocks','far','#d98a5c']]};
+ let yaw=30,on=false,depth=0,drag=null,last=0;const wrap=a=>((a+180)%360+360)%360-180,put=()=>{$('focus').textContent=on?'Let go':'Focus';$('focus').setAttribute('aria-pressed',on);$('tell').textContent=on?'You stand still and let your mind run: '+PLACES[$('where').value].map(p=>`${p[1].toLowerCase()} to the ${['north','north-east','east','south-east','south','south-west','west','north-west'][Math.round(((p[0]%360+360)%360)/45)%8]}, ${p[2]}`).join('; ')+'.':'You see sand, and nothing else.'};
+ $('focus').onclick=()=>{on=!on;put()};$('where').onchange=()=>{depth=0;put()};put();
+ c.onpointerdown=e=>{drag=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointerup=c.onpointercancel=()=>drag=null;c.onpointermove=e=>{if(drag==null)return;yaw-=(e.clientX-drag)*VIEW/c.clientWidth;drag=e.clientX};
+ (function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;depth=Math.max(0,Math.min(1,depth+(on?dt/1.5:-dt*3)));const deep=$('where').value==='deep',W=960,H=360,X=a=>W/2+wrap(a-yaw)/VIEW*W;
+  g.fillStyle=deep?'#e9c790':'#ebc98f';g.fillRect(0,0,W,H);
+  for(let l=0;l<4;l++){g.fillStyle=['#dcb27a','#d2a062','#c4904f','#b8803f'][l];for(let x=0;x<W;x+=12){const a=(yaw+(x/W-.5)*VIEW)*Math.PI/180,h=165+l*48+Math.sin(a*(5+l*3)+l*2)*(deep?6:20-l*3)+Math.sin(a*(11+l*2)+l)*(deep?3:7);g.fillRect(x,Math.round(h/12)*12,12,H)}}
+  if(depth>0){const k=still?+on:depth;g.fillStyle='#1a1430';g.globalAlpha=k*.38;g.fillRect(0,0,W,H);g.globalAlpha=k;
+   g.font='700 17px Barlow,system-ui,sans-serif';g.textAlign='center';g.fillStyle='#f3dcb4';g.fillRect(40,46,W-80,2);
+   for(let a=0;a<360;a+=15){const x=X(a);if(x<40||x>W-40)continue;const n={0:'N',90:'E',180:'S',270:'W'}[a];g.fillRect(x-1,46,2,n?14:7);if(n)g.fillText(n,x,36)}
+   PLACES[$('where').value].forEach(([a,name,far,col],i)=>{const shown=Math.max(0,Math.min(1,k*2.2-i*.24)),x=X(a+(still?0:Math.sin(now/1700+i*2)*2.2));if(x<-120||x>W+120)return;
+    // A soft pillar of light: a direction, not a spot.
+    for(let s=0;s<6;s++){g.globalAlpha=shown*.13;g.fillStyle=col;g.fillRect(x-6-s*8,70,12+s*16,120)}g.globalAlpha=shown;
+    const near={'close':22,'not far':18,'a long walk':14,'far':11,'very far':8}[far];g.fillStyle='#1a1210';g.fillRect(x-near/2-3,150-near/2-3,near+6,near+6);g.fillStyle=col;g.fillRect(x-near/2,150-near/2,near,near);
+    g.fillStyle='#fff';g.strokeStyle='#1a1210';g.lineWidth=5;g.lineJoin='round';const y=i%2?214:256;g.strokeText(name,x,y);g.fillText(name,x,y);g.fillStyle=col;g.strokeText(far,x,y+20);g.fillText(far,x,y+20)});g.globalAlpha=1}
+  g.fillStyle='#fff';g.fillRect(W/2-10,H/2-1,20,2);g.fillRect(W/2-1,H/2-10,2,20);requestAnimationFrame(loop)})(0)}
 [['fremen','Fremen Crysknife','Carried by Fremen and anyone born on Arrakis. Long and slim, ground from a worm\'s tooth: pale at the point, darkening towards a worn silver collar and a wooden grip.'],['offworld','Offworld Crysknife','What everyone else carries. A copy made far from the desert: a curved white blade with a notched back, on a grip wrapped in black leather.']].forEach(([k,n,d])=>{const e=el('div');e.append(icon(k),el('h3','',n),el('p','',d));$('knives').append(e)});
 if(window.THREE){const T=THREE,R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));$('who').append(R.domElement);
  const S=new T.Scene(),C=new T.PerspectiveCamera(30,1,1,300);const sun=new T.DirectionalLight('#fff0d8',.6);sun.position.set(3,5,4);S.add(new T.HemisphereLight('#fff3dd','#8a6a50',.8),sun);
