@@ -5,6 +5,7 @@ import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
 import io.github.tdwolff.arrakis.worm.SinkholeEntity;
 import io.github.tdwolff.arrakis.worm.SinkholeShape;
+import io.github.tdwolff.arrakis.worm.SmashedDunes;
 import io.github.tdwolff.arrakis.worm.WormAge;
 import io.github.tdwolff.arrakis.worm.WormEntity;
 import net.minecraft.core.BlockPos;
@@ -223,6 +224,43 @@ public final class SinkholeTests {
     }
 
     /** Fills the test area with sand up to some x and rock beyond, with odd blocks mixed in. Returns every block. */
+    /** A sinkhole opens where a worm has just smashed a dune, and the dune comes due while the hole is still open. */
+    @GameTest(template = "pit", skyAccess = true)
+    public static void sinkholeUnderASmashedDune(GameTestHelper helper) {
+        var before = pit(helper, SIZE);
+        for (int x = 9; x < 12; x++) {
+            for (int z = 0; z < SIZE; z++) {
+                for (int y = SURFACE + 1; y < SURFACE + 8; y++) {
+                    BlockPos pos = new BlockPos(x, y, z);
+                    helper.setBlock(pos, ArrakisBlocks.DUNE_SAND.get());
+                    before.put(pos, helper.getBlockState(pos));
+                }
+            }
+        }
+        var level = helper.getLevel();
+        WormEntity worm = new WormEntity(ArrakisEntities.WORM.get(), level);
+        worm.setAge(WormAge.JUVENILE);
+        worm.setPos(helper.absoluteVec(new Vec3(1, SURFACE + 1, 8.5)));
+        worm.strikeFromBelow(false);
+        worm.headFor(helper.absoluteVec(new Vec3(11, SURFACE + 1, 8.5)));
+        for (int i = 0; i < 200 && !worm.isDiving(); i++) {
+            worm.tick();
+        }
+        helper.assertBlockPresent(Blocks.AIR, new BlockPos(10, SURFACE + 1, 8));
+        SinkholeEntity hole = open(helper);
+        SmashedDunes dunes = SmashedDunes.of(level);
+        long due = level.getGameTime() + SmashedDunes.OPEN_TICKS;
+        while (!hole.isRemoved()) {
+            hole.tick();
+            dunes.fill(level, due);
+        }
+        for (int i = 0; i < 100; i++) {
+            dunes.fill(level, due);
+        }
+        assertSame(helper, before);
+        helper.succeed();
+    }
+
     private static Map<BlockPos, BlockState> pit(GameTestHelper helper, int sandLength) {
         Map<BlockPos, BlockState> blocks = new HashMap<>();
         for (int x = 0; x < SIZE; x++) {

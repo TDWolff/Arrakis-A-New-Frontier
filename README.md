@@ -25,7 +25,7 @@ You can't kill a sandworm. Footsteps, machines and other vibrations draw one in.
 Daytime sand is dangerous, water always matters, and shade, night travel and a stillsuit are how you cope. The aim is tense but fair, and the difficulty is configurable.
 
 ### Decide who you are
-Build a character when you first enter the world. Homeworld, background, allegiance and appearance shape where you start, what you carry and who trusts you. Your origin is permanent. Your allegiance is not.
+Build a character when you first enter the world. Homeworld and background shape what you carry and how you survive, and they are permanent. Your allegiance is not, and it starts to matter once the factions arrive.
 
 ## Roadmap
 

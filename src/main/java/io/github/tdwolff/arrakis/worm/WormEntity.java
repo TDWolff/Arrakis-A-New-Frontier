@@ -48,6 +48,8 @@ public class WormEntity extends Entity {
     private static final double FOLLOW_THROUGH = 0.8;
     /** Half the width of the open mouth, in widths. */
     private static final double MOUTH = 0.42;
+    /** How far the top of the mouth stands above the sand once it has risen. */
+    private static final double MOUTH_TOP = 0.75;
     /** How far above it a charging worm looks for prey standing on a thin dune, in blocks. */
     private static final int HIGHEST_PERCH = 64;
     private static final int GIVE_UP_TICKS = 20 * 120;
@@ -399,13 +401,14 @@ public class WormEntity extends Entity {
             for (double across = -MOUTH * width; across <= MOUTH * width; across++) {
                 Vec3 at = position().add(ahead.scale(NOSE * width)).add(side.scale(across));
                 SinkholeEntity.breakBuilds(level, Mth.floor(at.x), Mth.floor(at.z));
+                breakOverhead(level, Mth.floor(at.x), Mth.floor(at.z));
             }
         }
         for (Entity entity : level.getEntities(this, getBoundingBox().inflate(width).expandTowards(0, HIGHEST_PERCH, 0), SinkholeEntity::canBeTaken)) {
             Vec3 way = entity.position().subtract(position());
             double forward = way.dot(ahead);
             if (forward > -0.5 * width && forward < 0.35 * width && Math.abs(way.dot(side)) < MOUTH * width
-                    && way.y > -0.35 * width && (way.y < 0.75 * width || isPerched(level, entity))) {
+                    && way.y > -0.35 * width && (way.y < MOUTH_TOP * width || isPerched(level, entity))) {
                 SinkholeEntity.swallow(level, entity);
                 if (entity instanceof Player) {
                     charged = Math.max(charged, CHARGE_LENGTH - FOLLOW_THROUGH);
@@ -414,9 +417,22 @@ public class WormEntity extends Entity {
         }
     }
 
-    /** Standing on top of a thin dune is no escape. The worm goes through it and takes whatever comes down. */
+    /** Breaks whatever hangs over the sand low enough for the mouth to hit. Rock is left alone. */
+    private void breakOverhead(ServerLevel level, int x, int z) {
+        var pos = new BlockPos.MutableBlockPos(x, 0, z);
+        int bottom = WormTerrain.ground(level, x, z);
+        int top = Math.min(Mth.floor(getY() + MOUTH_TOP * age().width), WormTerrain.height(level, x, z));
+        for (int y = bottom; y < top; y++) {
+            var state = level.getBlockState(pos.setY(y));
+            if (!state.isAir() && !state.is(WormHearing.WORM_PROOF) && !state.is(WormHearing.CARRIES_VIBRATIONS) && state.getDestroySpeed(level, pos) >= 0) {
+                level.destroyBlock(pos, true);
+            }
+        }
+    }
+
+    /** Standing on top of a thin dune is no escape, unlike a walkway high above the sand. The worm goes through the dune and takes whatever comes down. */
     private static boolean isPerched(ServerLevel level, Entity entity) {
-        return SmashedDunes.of(level).isOver(entity) || entity.getY() < WormTerrain.height(level, entity.getX(), entity.getZ()) + 0.5;
+        return SmashedDunes.of(level).isOver(entity) || entity.getY() < SinkholeEntity.sandTop(level, entity.getBlockX(), entity.getBlockZ()) + 1.5;
     }
 
     private boolean isSandAlong(double heading, double distance) {

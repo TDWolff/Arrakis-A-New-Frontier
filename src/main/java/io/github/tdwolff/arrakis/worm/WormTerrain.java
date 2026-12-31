@@ -22,6 +22,9 @@ public final class WormTerrain {
     /** The body is too stiff to follow anything shorter than this many steps either way. */
     private static final int STIFFNESS = 7;
 
+    /** How far down to look for sand under whatever is built above it. */
+    private static final int OVERHEAD = 96;
+
     private WormTerrain() {}
 
     /**
@@ -57,7 +60,7 @@ public final class WormTerrain {
 
     /** How much of the top of a column a worm goes through instead of over, because it is thin one way or the other. */
     static double thinPart(Level level, int x, int z, Vec3 ahead, Vec3 side, double width) {
-        int height = height(level, x, z);
+        int height = ground(level, x, z);
         return height - Math.min(shaved(level, x, z, height, ahead, width), shaved(level, x, z, height, side, width));
     }
 
@@ -97,7 +100,7 @@ public final class WormTerrain {
 
     /** Land that isn't loaded, or isn't there, must not drag the worm down. */
     private static double height(Level level, int x, int z, double unknown) {
-        int height = height(level, x, z);
+        int height = ground(level, x, z);
         return height <= level.getMinBuildHeight() ? unknown : height;
     }
 
@@ -126,7 +129,7 @@ public final class WormTerrain {
     /** How far a place is from rock: 0 right beside it, 1 on wide open sand. Unloaded ground is taken to be sand. */
     public static float openness(Level level, Vec3 centre) {
         return openness(centre, column -> !level.hasChunkAt(column)
-                || WormHearing.isHeardThrough(level, column.atY(height(level, column.getX(), column.getZ()) - 1)));
+                || isSand(level, column.getX(), column.getZ()));
     }
 
     public static float openness(Vec3 centre, Predicate<BlockPos> isSand) {
@@ -141,6 +144,33 @@ public final class WormTerrain {
         return 1;
     }
 
+    /** Whether a worm can go through here. What people build over the sand is no obstacle, but two layers of rock are. */
+    private static boolean isSand(Level level, int x, int z) {
+        return sandHeight(level, x, z) != Integer.MIN_VALUE;
+    }
+
+    /** The top of the sand, whatever is built on or over it, or MIN_VALUE if there is only rock. */
+    private static int sandHeight(Level level, int x, int z) {
+        var pos = new BlockPos.MutableBlockPos(x, height(level, x, z) - 1, z);
+        int rock = 0;
+        for (int i = 0; i < OVERHEAD && pos.getY() >= level.getMinBuildHeight(); i++, pos.move(0, -1, 0)) {
+            var state = level.getBlockState(pos);
+            if (state.is(WormHearing.CARRIES_VIBRATIONS)) {
+                return pos.getY() + 1;
+            }
+            if (state.is(WormHearing.WORM_PROOF) && ++rock >= WormHearing.SAFE_ROCK) {
+                break;
+            }
+        }
+        return Integer.MIN_VALUE;
+    }
+
+    /** The ground as a worm knows it: the sand under anything built, or the top of the rock. */
+    static int ground(Level level, int x, int z) {
+        int sand = sandHeight(level, x, z);
+        return sand == Integer.MIN_VALUE ? height(level, x, z) : sand;
+    }
+
     public static int height(Level level, double x, double z) {
         return level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
     }
@@ -151,8 +181,7 @@ public final class WormTerrain {
         for (int i = -samples; i <= samples; i++) {
             double across = age.width * 0.5 * i / samples;
             BlockPos column = BlockPos.containing(centre.x - direction.z * across, 0, centre.z + direction.x * across);
-            if (!level.hasChunkAt(column)
-                    || !WormHearing.isHeardThrough(level, column.atY(height(level, column.getX(), column.getZ()) - 1))) {
+            if (!level.hasChunkAt(column) || !isSand(level, column.getX(), column.getZ())) {
                 return false;
             }
         }

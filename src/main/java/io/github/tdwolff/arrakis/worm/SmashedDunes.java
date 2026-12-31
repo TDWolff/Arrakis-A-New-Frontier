@@ -1,6 +1,7 @@
 package io.github.tdwolff.arrakis.worm;
 
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
+import io.github.tdwolff.arrakis.registry.ArrakisEntities;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -47,6 +48,8 @@ public final class SmashedDunes extends SavedData {
     private static final double EDGE = 0.38;
     /** Whole blocks thrown each tick, at most. The grandfather would throw far too many, so it only wipes them away. */
     private static final int THROWN = 4;
+    /** The furthest a thrown block flies. */
+    private static final int FLIGHT = 40;
 
     /** One column of a gap. Its blocks are listed from the bottom up. */
     private static final class Column {
@@ -109,7 +112,7 @@ public final class SmashedDunes extends SavedData {
                     double extra = WormTerrain.thinPart(level, x, z, ahead, side, age.width);
                     if (extra >= SMALLEST) {
                         double share = Math.abs(across) > EDGE * age.width ? 0.5 : 1;
-                        take(level, x, z, WormTerrain.height(level, x, z) - Mth.floor(extra * share), mayBreakBuilds, loose);
+                        take(level, x, z, WormTerrain.ground(level, x, z) - Mth.floor(extra * share), mayBreakBuilds, loose);
                     }
                 }
             }
@@ -156,6 +159,10 @@ public final class SmashedDunes extends SavedData {
 
     /** Hurls a few of the blocks out of the way. They are only for show, and vanish where they land. */
     private static void throwSome(ServerLevel level, List<BlockPos> loose, Vec3 nose, Vec3 ahead, Vec3 side, WormAge age) {
+        // Sand that flew into land that is standing still would hang there in mid-air.
+        if (!level.isPositionEntityTicking(BlockPos.containing(nose.add(ahead.scale(FLIGHT))))) {
+            return;
+        }
         RandomSource random = level.getRandom();
         double force = Math.sqrt(age.width) * 0.09;
         for (int i = 0; i < THROWN && !loose.isEmpty(); i++) {
@@ -182,13 +189,22 @@ public final class SmashedDunes extends SavedData {
     /** Lets the sand slide back, from the bottom up, wherever a gap has been open for long enough. */
     public void fill(ServerLevel level, long now) {
         int filled = 0;
+        List<? extends SinkholeEntity> holes = null;
         for (var all = columns.values().iterator(); all.hasNext() && filled < FILL_AT_ONCE; ) {
             Column column = all.next();
-            if (column.due > now) {
-                break;
+            // A time further off than any gap stays open means that the clock was set back. Those are due as well.
+            if (column.due > now && column.due <= now + OPEN_TICKS) {
+                continue;
             }
             BlockPos pos = new BlockPos(column.x, column.bottom, column.z);
             if (!level.hasChunkAt(pos)) {
+                continue;
+            }
+            if (holes == null) {
+                holes = level.getEntities(ArrakisEntities.SINKHOLE.get(), hole -> !hole.isRemoved());
+            }
+            if (holes.stream().anyMatch(hole -> hole.covers(column.x, column.z))) {
+                // Whatever came back now would be swallowed for good.
                 continue;
             }
             filled++;

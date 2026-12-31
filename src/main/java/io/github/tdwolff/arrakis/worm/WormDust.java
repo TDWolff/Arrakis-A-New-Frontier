@@ -84,7 +84,7 @@ final class WormDust {
         }
         Vec3 side = new Vec3(-ahead.z, 0, ahead.x);
         Vec3 at = centre.add(ahead.scale((forward + jitter(0.045)) * width)).add(side.scale((across + jitter(0.045)) * width));
-        double ground = WormTerrain.height(level, at.x, at.z);
+        double ground = WormTerrain.ground(level, Mth.floor(at.x), Mth.floor(at.z));
         double up = force * (1.6 + random.nextDouble() * 3.6) * power * pulse;
         boolean high = random.nextDouble() < 0.25;
         Vec3 speed = ahead.scale(push * force * 0.45 * random.nextDouble())
@@ -112,7 +112,7 @@ final class WormDust {
                 Vec3 speed = ahead.scale(force * (1.6 + random.nextDouble() * 1.5))
                         .add(side.scale(Math.signum(across) * force * random.nextDouble() * 0.8))
                         .add(0, force * (0.15 + random.nextDouble() * 0.5), 0);
-                haze(new Vec3(at.x, WormTerrain.height(level, at.x, at.z) + random.nextDouble() * width * 0.07, at.z), speed, size,
+                haze(new Vec3(at.x, WormTerrain.ground(level, Mth.floor(at.x), Mth.floor(at.z)) + random.nextDouble() * width * 0.07, at.z), speed, size,
                         0.9 + random.nextDouble() * 1.1);
             } else {
                 double angle = (random.nextDouble() - 0.5) * Math.PI * 1.25;
@@ -138,7 +138,7 @@ final class WormDust {
             double z = Math.sin(angle);
             double distance = width * (0.3 + random.nextDouble() * 0.25);
             Vec3 at = place.add(x * distance, 0, z * distance);
-            haze(new Vec3(at.x, WormTerrain.height(level, at.x, at.z) + random.nextDouble() * width * 0.06, at.z),
+            haze(new Vec3(at.x, WormTerrain.ground(level, Mth.floor(at.x), Mth.floor(at.z)) + random.nextDouble() * width * 0.06, at.z),
                     new Vec3(x * force * 0.4, force * (0.2 + random.nextDouble() * 0.8), z * force * 0.4),
                     0.1 + random.nextDouble() * 0.15, 1.2 + random.nextDouble() * 1.4);
         }

@@ -18,10 +18,14 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @GameTestHolder(Arrakis.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -214,24 +218,34 @@ public final class WormHuntTests {
         helper.succeed();
     }
 
-    /** What a worm throws must vanish where it lands, not leave heaps of sand behind. */
-    @GameTest(template = "field", skyAccess = true, timeoutTicks = 200)
+    /** What a worm throws must vanish where it lands, not leave heaps of sand behind or hang in the air. */
+    @GameTest(template = "field", skyAccess = true)
     public static void thrownSandLeavesNothing(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var field = new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(80);
+        level.getEntitiesOfClass(FallingBlockEntity.class, field).forEach(FallingBlockEntity::discard);
         WormEntity worm = wormOn(helper, LENGTH);
         wall(helper);
         worm.strikeFromBelow(false);
         travel(worm, helper.absoluteVec(new Vec3(35, 2, 8)));
-        var field = new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(60);
-        helper.assertTrue(!helper.getLevel().getEntitiesOfClass(FallingBlockEntity.class, field).isEmpty(), "the worm threw nothing");
-        helper.runAfterDelay(120, () -> {
-            helper.assertTrue(helper.getLevel().getEntitiesOfClass(FallingBlockEntity.class, field).isEmpty(), "sand is still flying");
-            for (int x = 30; x < LENGTH; x++) {
-                for (int z = 0; z < WIDTH; z++) {
-                    helper.assertBlockPresent(Blocks.AIR, new BlockPos(x, 2, z));
-                }
+        var thrown = level.getEntitiesOfClass(FallingBlockEntity.class, field);
+        // How much of the land around a test is running depends on where the test was put.
+        boolean canLand = level.isPositionEntityTicking(BlockPos.containing(helper.absoluteVec(new Vec3(75, 2, 8))));
+        helper.assertTrue(!thrown.isEmpty() || !canLand, "the worm threw nothing");
+        for (var block : thrown) {
+            Vec3 from = block.position();
+            for (int i = 0; i < 200 && block.isAlive(); i++) {
+                block.tick();
             }
-            helper.succeed();
-        });
+            helper.assertTrue(!block.isAlive(), "a block never landed");
+            helper.assertTrue(block.position().subtract(from).horizontalDistance() < 40, "a block flew too far");
+        }
+        for (int x = 30; x < LENGTH; x++) {
+            for (int z = 0; z < WIDTH; z++) {
+                helper.assertBlockPresent(Blocks.AIR, new BlockPos(x, 2, z));
+            }
+        }
+        helper.succeed();
     }
 
     /** Ordinary slopes and wide dunes are ridden over, so they must not be dug up. */
@@ -249,6 +263,116 @@ public final class WormHuntTests {
         for (int x = 12; x < 34; x++) {
             int top = 1 + (x - 12) / 4;
             helper.assertBlockPresent(ArrakisBlocks.DUNE_SAND.get(), new BlockPos(x, top, 8));
+        }
+        helper.succeed();
+    }
+
+    /** Planks in the air don't keep worms out. High ones stay up, with whoever is on them. */
+    @GameTest(template = "field", skyAccess = true)
+    public static void wormPassesUnderHighWalkway(GameTestHelper helper) {
+        WormEntity worm = wormOn(helper, LENGTH);
+        // As wide as the worm, so that a worm riding on top of it would show.
+        for (int x = 18; x < 30; x++) {
+            for (int z = 0; z < WIDTH; z++) {
+                helper.setBlock(new BlockPos(x, 11, z), Blocks.OAK_PLANKS);
+            }
+        }
+        var walker = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(28, 12, 8));
+        worm.strikeFromBelow(false);
+        worm.headFor(helper.absoluteVec(new Vec3(28, 2, 8)));
+        double highest = worm.getY();
+        for (int i = 0; i < 1000 && !worm.isDiving(); i++) {
+            worm.tick();
+            highest = Math.max(highest, worm.getY());
+        }
+        helper.assertTrue(worm.isCharging() && worm.getX() > walker.getX(), "the worm never passed");
+        helper.assertTrue(highest < helper.absoluteVec(new Vec3(0, 2.5, 0)).y, "the worm climbed onto the walkway");
+        helper.assertTrue(walker.isAlive(), "a worm far below ate the cow");
+        helper.assertBlockPresent(Blocks.OAK_PLANKS, new BlockPos(28, 11, 8));
+        helper.succeed();
+    }
+
+    /** Low ones get smashed. */
+    @GameTest(template = "field", skyAccess = true)
+    public static void chargeSmashesLowWalkway(GameTestHelper helper) {
+        WormEntity worm = wormOn(helper, LENGTH);
+        for (int z = 0; z < WIDTH; z++) {
+            helper.setBlock(new BlockPos(28, 5, z), Blocks.OAK_PLANKS);
+        }
+        worm.strikeFromBelow(false);
+        travel(worm, helper.absoluteVec(new Vec3(28, 2, 8)));
+        helper.assertTrue(worm.isCharging() && worm.getX() > helper.absoluteVec(new Vec3(28, 0, 0)).x, "the worm never passed");
+        helper.assertBlockPresent(Blocks.AIR, new BlockPos(28, 5, 8));
+        helper.succeed();
+    }
+
+    /** Two layers of rock overhead still stop worms, as natural bridges do. */
+    @GameTest(template = "field", skyAccess = true)
+    public static void wormStopsAtRockBridge(GameTestHelper helper) {
+        WormEntity worm = wormOn(helper, LENGTH);
+        for (int z = 0; z < WIDTH; z++) {
+            for (int y = 9; y < 11; y++) {
+                helper.setBlock(new BlockPos(24, y, z), ArrakisBlocks.DESERT_ROCK.get());
+            }
+        }
+        double front = travel(worm, helper.absoluteVec(new Vec3(38, 2, 8)));
+        helper.assertTrue(worm.isDiving() && front < helper.absoluteVec(new Vec3(24, 0, 0)).x, "the worm went under the bridge");
+        helper.succeed();
+    }
+
+    /** Sends worm after worm through random dunes, with old gaps only partly filled. In the end every block must be back. */
+    @GameTest(template = "field", skyAccess = true)
+    public static void everyGrainComesBack(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (int round = 0; round < 6; round++) {
+            var random = RandomSource.create(round);
+            for (int x = 0; x < LENGTH; x++) {
+                for (int z = 0; z < WIDTH; z++) {
+                    for (int y = 2; y < 14; y++) {
+                        helper.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+                    }
+                }
+            }
+            wormOn(helper, LENGTH);
+            for (int i = 0; i < 14; i++) {
+                int x0 = 8 + random.nextInt(LENGTH - 10);
+                int z0 = random.nextInt(WIDTH);
+                int length = 1 + random.nextInt(9);
+                int width = 1 + random.nextInt(9);
+                int top = 3 + random.nextInt(9);
+                Block sand = random.nextBoolean() ? ArrakisBlocks.DUNE_SAND.get() : Blocks.RED_SAND;
+                for (int x = x0; x < Math.min(LENGTH, x0 + length); x++) {
+                    for (int z = z0; z < Math.min(WIDTH, z0 + width); z++) {
+                        for (int y = 2; y < top; y++) {
+                            helper.setBlock(new BlockPos(x, y, z), sand);
+                        }
+                    }
+                }
+            }
+            Map<BlockPos, BlockState> before = new HashMap<>();
+            for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, LENGTH - 1, 13, WIDTH - 1)) {
+                before.put(pos.immutable(), helper.getBlockState(pos));
+            }
+            SmashedDunes dunes = SmashedDunes.of(level);
+            int smashed = 0;
+            for (int i = 0; i < 5; i++) {
+                WormEntity worm = new WormEntity(ArrakisEntities.WORM.get(), level);
+                worm.setAge(random.nextInt(3) == 0 ? WormAge.ADULT : WormAge.JUVENILE);
+                worm.setPos(helper.absoluteVec(new Vec3(2, 2, 5 + random.nextInt(7))));
+                worm.strikeFromBelow(false);
+                travel(worm, helper.absoluteVec(new Vec3(15 + random.nextInt(24), 2, 2 + random.nextInt(13))));
+                smashed += (int) before.entrySet().stream().filter(entry -> helper.getBlockState(entry.getKey()) != entry.getValue()).count();
+                for (int pass = random.nextInt(9); pass > 0; pass--) {
+                    dunes.fill(level, level.getGameTime() + SmashedDunes.OPEN_TICKS);
+                }
+            }
+            helper.assertTrue(smashed > 0, "round " + round + " smashed nothing");
+            for (int pass = 0; pass < 200; pass++) {
+                dunes.fill(level, level.getGameTime() + SmashedDunes.OPEN_TICKS);
+            }
+            int number = round;
+            before.forEach((pos, state) -> helper.assertTrue(helper.getBlockState(pos) == state,
+                    "round " + number + ": " + pos.toShortString() + " was " + state + ", now " + helper.getBlockState(pos)));
         }
         helper.succeed();
     }

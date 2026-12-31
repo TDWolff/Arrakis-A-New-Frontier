@@ -6,6 +6,10 @@ Each version's section is also published as the description of its GitHub releas
 
 ## [Unreleased]
 
+## [0.0.6-alpha] - 2026-12-30
+
+See your own noise, and see what it brings. Worms now show you their open mouths from far off and smash straight through thin dunes. This is a test build, so expect rough edges, and back up any world you care about.
+
 ### Added
 - **Noise line.** Everyone can now see the noise they make on the sand: a dark orange line above your bars that jumps with every step, further the more has built up. When a worm hears you it turns red and goes wild until the worm loses you. It hides when there is nothing to show.
 - The mod has a logo, with our own grandfather worm on it.
@@ -13,6 +17,7 @@ Each version's section is also published as the description of its GitHub releas
 ### Changed
 - **Charging worms** no longer swell at the mouth. It stays as wide as the body, and the worm rises further out of the sand as it closes in, until only the bottom quarter of its mouth is under. The mouth also catches things slightly higher up, to match.
 - **Worms barrel through thin dunes** instead of being thrown up over them. They smash a gap and send blocks of sand flying, though the grandfather simply wipes the sand away. After a little over a minute the gap fills back in. The bigger the worm, the wider the dune it goes through, and standing on top won't save you from a charge.
+- **Worms go under planks** and anything else built in the air above the sand, which used to stop them. A charge smashes whatever hangs low enough to hit. Two layers of rock overhead still keep them out.
 - **Worms open their mouths much earlier**, so you can see what is coming for you. They charge from as close as before.
 
 ## [0.0.5-alpha] - 2026-12-30

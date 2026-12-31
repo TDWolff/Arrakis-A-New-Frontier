@@ -339,6 +339,10 @@ public class SinkholeEntity extends Entity {
         columns.clear();
     }
 
+    boolean covers(int x, int z) {
+        return columns.containsKey(ChunkPos.asLong(x, z));
+    }
+
     private AABB reach(SinkholeShape shape) {
         return new AABB(getX() - shape.radius(), getY() - shape.fullDepth() - 8, getZ() - shape.radius(),
                 getX() + shape.radius(), getY() + 12, getZ() + shape.radius());
