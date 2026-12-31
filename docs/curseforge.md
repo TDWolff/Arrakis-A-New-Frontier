@@ -9,7 +9,7 @@ Copy these into the project's settings. Everything under "Description" goes into
 
 ## Description
 
-![Arrakis: A New Frontier](https://raw.githubusercontent.com/TDWolff/Arrakis-A-New-Frontier/dev/docs/logo/banner.jpg)
+![Arrakis: A New Frontier](https://media.forgecdn.net/attachments/description/1924929/description_b3694919-11f3-4e25-a9b9-533570e9fbe4.png)
 
 *The banner is a render of the mod's own worm model, not a screenshot.*
 
@@ -18,6 +18,10 @@ Copy these into the project's settings. Everything under "Description" goes into
 Arrakis: A New Frontier turns Minecraft into a survival game on a desert planet. It adds its own world type with no Nether, no End and no grass. You live on islands of rock, and everything you need lies across the sand.
 
 > **This is an early test version.** Expect rough edges, and back up any world you care about.
+
+![Mesas rising out of open dunes](https://media.forgecdn.net/attachments/description/1924929/description_0ad213d1-e1d4-4aee-9c2e-f097a7accd13.png)
+
+*In-game, from an early development build.*
 
 ### What it adds
 
