@@ -26,7 +26,7 @@ public final class WreckStructure extends Structure {
 
     private static final int TRIES = 12;
     /** How far from the chunk it was meant for a wreck may end up while looking for level sand. */
-    private static final int DRIFT = 40;
+    static final int DRIFT = 40;
     /** The rock mask where the sand ends. See the biomes of the world preset. */
     private static final double ROCK = 0.2;
     /** Just above the flat sand, where every rock formation is at its widest. */

@@ -43,7 +43,7 @@ What has been decided, and what is still open.
 | Crysknives | Daggers, quicker than a sword but weaker and half a block shorter. The Fremen Crysknife goes to Fremen and anyone born on Arrakis, the Offworld Crysknife to everyone else. |
 | Noise line | A seismograph above the bars (`Seismograph`): a dark orange line without a background, as long as the row of hearts and centred on the screen. Each footfall jolts it, further the louder the step and the more noise has built up. Once a worm has heard the player it turns red and goes wild until the worm loses them. Hidden when there is no noise. |
 | Logo | Rendered in Blender from the real worm model, which `docs/logo` also holds the scene script for. Smooth dunes, but the sand in the air is blocks of dune sand and pixelated dust like the game's. Square for icons, wide with the title in blocks. |
-| Mental map | A Mentat holds the focus key (`V`) while standing still. After a second and a half they see which way things lie and a rough distance in words, never an exact spot: up to three rocks, home, their nearest dew collector, and the Deep Desert or its edge. Structures join it as they are added (`Recollection`). |
+| Mental map | A Mentat holds the focus key (`V`) while standing still. After a second and a half they see which way things lie and a rough distance in words, never an exact spot: up to three rocks, home, their nearest dew collector, the Deep Desert or its edge, and the nearest wreck of each size within 1,600 blocks. Structures join it as they are added (`Recollection`). |
 | Audience | Solo and small co-op, with NPC factions providing conflict |
 | Art | Vanilla-plus: 16x textures, blocky models, smoother animation |
 | Difficulty | Tense but fair by default, configurable |

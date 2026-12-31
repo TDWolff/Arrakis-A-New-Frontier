@@ -15,7 +15,8 @@ import java.util.function.IntFunction;
 public record MentalPlace(Kind kind, float bearing, Distance distance) {
     public enum Kind {
         ROCKS("rocks", 0xD98A5C), HOME("home", 0xF3DCB4), COLLECTOR("collector", 0x5FD0D8),
-        DEEP_DESERT("deep_desert", 0xB7A0E0), EDGE("edge", 0xB7A0E0);
+        DEEP_DESERT("deep_desert", 0xB7A0E0), EDGE("edge", 0xB7A0E0),
+        SMALL_WRECK("small_wreck", 0xA9BCC8), MEDIUM_WRECK("medium_wreck", 0xA9BCC8), LARGE_WRECK("large_wreck", 0xA9BCC8);
 
         private static final IntFunction<Kind> BY_ID = ByIdMap.continuous(Kind::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
 

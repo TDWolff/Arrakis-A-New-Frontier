@@ -10,6 +10,7 @@ import io.github.tdwolff.arrakis.worm.SinkholeEntity;
 import io.github.tdwolff.arrakis.worm.WormAge;
 import io.github.tdwolff.arrakis.worm.WormEntity;
 import io.github.tdwolff.arrakis.wreck.LockerBlock;
+import io.github.tdwolff.arrakis.wreck.NearestWrecks;
 import io.github.tdwolff.arrakis.wreck.SafeZones;
 import io.github.tdwolff.arrakis.wreck.WreckPiece;
 import io.github.tdwolff.arrakis.wreck.WreckShape;
@@ -393,5 +394,57 @@ public final class WreckTests {
 
     private static Structure structure(ServerLevel level) {
         return level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(Arrakis.id("small_wreck"));
+    }
+
+    /** What a Mentat recalls must be the same as what a search of every place around them finds. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void nearestWrecksAreFound(GameTestHelper helper) {
+        long seed = 42;
+        int furthest = 1600;
+        var level = helper.getLevel();
+        var registries = level.registryAccess();
+        var generator = registries.registryOrThrow(Registries.WORLD_PRESET)
+                .getOrThrow(ResourceKey.<WorldPreset>create(Registries.WORLD_PRESET, Arrakis.id("arrakis"))).createWorldDimensions().overworld();
+        var settings = ((net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator) generator).generatorSettings().value();
+        var random = RandomState.create(settings, registries.lookupOrThrow(Registries.NOISE), seed);
+        NearestWrecks.Lookup lookup = (wreck, placement, chunk) -> wreck.findValidGenerationPoint(new Structure.GenerationContext(registries, generator,
+                generator.getBiomeSource(), random, level.getStructureManager(), seed, chunk, level, wreck.biomes()::contains)).map(point -> point.position());
+        var sets = registries.registryOrThrow(Registries.STRUCTURE_SET);
+        Set<WreckTier> seen = new HashSet<>();
+        for (Vec3 from : new Vec3[] {new Vec3(0, 70, 0), new Vec3(1500, 70, -900), new Vec3(3000, 70, 200), new Vec3(-3500, 70, 2600)}) {
+            int[] looks = {0};
+            long started = System.nanoTime();
+            var found = NearestWrecks.of(sets, seed, from, furthest, (wreck, placement, chunk) -> {
+                looks[0]++;
+                return lookup.middle(wreck, placement, chunk);
+            });
+            Arrakis.LOGGER.info("NEAREST WRECKS from {}: {} ms, {} looks, {}", from, (System.nanoTime() - started) / 1_000_000, looks[0], found);
+            for (StructureSet set : sets) {
+                if (!(set.structures().getFirst().structure().value() instanceof WreckStructure wreck)) {
+                    continue;
+                }
+                var placement = (RandomSpreadStructurePlacement) set.placement();
+                double closest = Double.MAX_VALUE;
+                for (int i = -5; i <= 5; i++) {
+                    for (int j = -5; j <= 5; j++) {
+                        ChunkPos chunk = placement.getPotentialStructureChunk(seed, ((int) from.x >> 4) + i * placement.spacing(), ((int) from.z >> 4) + j * placement.spacing());
+                        BlockPos middle = Math.hypot(chunk.getMiddleBlockX() - from.x, chunk.getMiddleBlockZ() - from.z) > furthest + 100 ? null
+                                : lookup.middle(wreck, placement, chunk).orElse(null);
+                        double away = middle == null ? Double.MAX_VALUE : Math.hypot(middle.getX() + 0.5 - from.x, middle.getZ() + 0.5 - from.z);
+                        if (away > wreck.tier.reach && away <= furthest) {
+                            closest = Math.min(closest, away);
+                        }
+                    }
+                }
+                BlockPos recalled = found.get(wreck.tier);
+                double away = recalled == null ? Double.MAX_VALUE : Math.hypot(recalled.getX() + 0.5 - from.x, recalled.getZ() + 0.5 - from.z);
+                helper.assertTrue(away == closest, "from " + from + " the nearest " + wreck.tier + " wreck is " + closest + " away, not " + away);
+                if (recalled != null) {
+                    seen.add(wreck.tier);
+                }
+            }
+        }
+        helper.assertTrue(seen.size() == WreckTier.values().length, "only these sizes were ever found: " + seen);
+        helper.succeed();
     }
 }

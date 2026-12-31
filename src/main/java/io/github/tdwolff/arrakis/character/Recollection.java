@@ -2,6 +2,7 @@ package io.github.tdwolff.arrakis.character;
 
 import io.github.tdwolff.arrakis.registry.ArrakisAttachments;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
+import io.github.tdwolff.arrakis.wreck.NearestWrecks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
@@ -48,6 +49,13 @@ public final class Recollection {
             boolean deep = out > DEEP_DESERT;
             Vec3 edge = from.multiply(1, 0, 1).scale(DEEP_DESERT / out);
             places.add(place(deep ? MentalPlace.Kind.EDGE : MentalPlace.Kind.DEEP_DESERT, from, edge));
+        }
+        if (arrakis) {
+            NearestWrecks.of(level, from, FURTHEST).forEach((tier, middle) -> places.add(place(switch (tier) {
+                case SMALL -> MentalPlace.Kind.SMALL_WRECK;
+                case MEDIUM -> MentalPlace.Kind.MEDIUM_WRECK;
+                case LARGE -> MentalPlace.Kind.LARGE_WRECK;
+            }, from, middle.getCenter())));
         }
         return places;
     }

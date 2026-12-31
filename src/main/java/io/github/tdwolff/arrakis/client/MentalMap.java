@@ -83,9 +83,11 @@ final class MentalMap {
             }
         }
         List<ScreenRectangle> labels = new ArrayList<>();
+        // However many there are, the last is clear once the focus is at its deepest.
+        float wait = Math.min(0.24F, 1.2F / Math.max(1, places.size() - 1));
         for (int i = 0; i < places.size(); i++) {
             // They come to mind one after another.
-            float shown = Mth.clamp(focus * 2.2F - i * 0.24F, 0, 1);
+            float shown = Mth.clamp(focus * 2.2F - i * wait, 0, 1);
             MentalPlace place = places.get(i);
             int x = screenX(place.bearing(), yaw, across, width);
             if (shown > 0.05F && x > -60 && x < width + 60) {

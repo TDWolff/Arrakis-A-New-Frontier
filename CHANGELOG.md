@@ -6,6 +6,9 @@ Each version's section is also published as the description of its GitHub releas
 
 ## [Unreleased]
 
+### Added
+- A focusing Mentat now recalls the nearest small, medium and large wreck, as far as 1,600 blocks away.
+
 ## [0.0.8-alpha] - 2026-12-31
 
 Settle in. You can grow your own food in the sand now, and there is finally a bed to sleep in. This is a test build, so expect rough edges, and back up any world you care about.
