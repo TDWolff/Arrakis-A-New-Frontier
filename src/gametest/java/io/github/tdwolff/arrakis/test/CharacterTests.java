@@ -84,7 +84,8 @@ public final class CharacterTests {
         again.hurt(helper.getLevel().damageSources().fall(), 10);
         helper.assertTrue(again.getHealth() == 20, "hurt while choosing");
         Characters.choose(again, who(Homeworld.TRADER, Background.MENTAT));
-        helper.assertTrue(again.getInventory().countItem(Items.LEATHER) == 0, "a second set of starting items");
+        helper.assertTrue(again.getInventory().countItem(Items.LEATHER) == 6, "no starting items after a reset");
+        helper.assertTrue(again.getInventory().countItem(Items.DIAMOND) == 5 && again.experienceLevel == 7, "choosing again took items or experience");
         helper.succeed();
     }
 

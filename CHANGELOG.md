@@ -12,7 +12,7 @@ Each version's section is also published as the description of its GitHub releas
 - **Mental map.** Mentats can stand still and hold `V` to see which way rocks, home, their dew collector and the Deep Desert lie, and roughly how far.
 - **Crysknives.** Two quick daggers, one Fremen and one offworld. Swordmasters start with the one that fits where they come from.
 - **Spice eyes.** Glowing blue eyes on your own skin. Change your look at any time with `/arrakis look`.
-- `/arrakis character reset` lets operators give a player a fresh start with a new character. Items, experience and advancements stay.
+- `/arrakis character reset` lets operators give a player a fresh start with a new character and its starting items. Nothing they already have is taken away.
 
 ## [0.0.4-alpha] - 2026-12-30
 

@@ -7,7 +7,6 @@ import io.github.tdwolff.arrakis.character.Character;
 import io.github.tdwolff.arrakis.character.Choice;
 import io.github.tdwolff.arrakis.character.Homeworld;
 import io.github.tdwolff.arrakis.character.Look;
-import io.github.tdwolff.arrakis.registry.ArrakisAttachments;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -90,11 +89,6 @@ public final class CharacterScreen extends Screen {
         return false;
     }
 
-    /** Starting items come once, so someone choosing again gets none. */
-    private boolean hadKit() {
-        return minecraft.player.getData(ArrakisAttachments.CHARACTER).kitGiven();
-    }
-
     private Choice[] choices() {
         return switch (step) {
             case 0 -> Homeworld.values();
@@ -118,7 +112,7 @@ public final class CharacterScreen extends Screen {
                 choice instanceof Background background ? background : character.background(),
                 choice instanceof Allegiance allegiance ? allegiance : character.allegiance(),
                 choice instanceof Look look ? look : character.look());
-        figure.show(character, !hadKit());
+        figure.show(character);
         CharacterClient.keepDraft(character, step);
     }
 
@@ -132,7 +126,7 @@ public final class CharacterScreen extends Screen {
     protected void init() {
         if (figure == null) {
             figure = new PreviewPlayer(minecraft.level, minecraft.player);
-            figure.show(character, !hadKit());
+            figure.show(character);
         }
         int fullWidth = Math.min(width - 16, 440);
         int fullHeight = Math.min(height - 12, 250);
@@ -219,11 +213,11 @@ public final class CharacterScreen extends Screen {
     }
 
     private void drawFigure(GuiGraphics graphics, int x, int mouseX, int mouseY) {
-        List<ItemStack> kit = hadKit() ? List.of() : character.kit();
+        List<ItemStack> kit = character.kit();
         int kitTop = boxBottom - PAD - KIT_SLOT;
         graphics.drawString(font, Component.translatable("character.arrakis.kit"), x + PAD, kitTop - 11, PALE, false);
         if (kit.isEmpty()) {
-            graphics.drawString(font, Component.translatable(hadKit() ? "character.arrakis.kit.had" : "character.arrakis.kit.none"), x + PAD, kitTop + 4, FADED, false);
+            graphics.drawString(font, Component.translatable("character.arrakis.kit.none"), x + PAD, kitTop + 4, FADED, false);
         }
         for (int i = 0; i < kit.size(); i++) {
             int slotX = x + PAD - 1 + i * KIT_SLOT;

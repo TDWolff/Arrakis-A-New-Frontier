@@ -20,9 +20,9 @@ final class PreviewPlayer extends RemotePlayer {
         this.original = original;
     }
 
-    void show(Character character, boolean withKnife) {
+    void show(Character character) {
         spiceTouched = character.look() == Look.SPICE_TOUCHED;
-        setItemSlot(EquipmentSlot.MAINHAND, withKnife ? character.kit().stream().filter(stack -> stack.is(character.knife())).findFirst().orElse(ItemStack.EMPTY) : ItemStack.EMPTY);
+        setItemSlot(EquipmentSlot.MAINHAND, character.kit().stream().filter(stack -> stack.is(character.knife())).findFirst().orElse(ItemStack.EMPTY));
     }
 
     boolean isSpiceTouched() {

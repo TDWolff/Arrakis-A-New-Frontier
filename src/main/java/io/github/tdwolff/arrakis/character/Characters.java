@@ -55,16 +55,13 @@ public final class Characters {
         player.syncData(ArrakisAttachments.CHARACTER);
     }
 
-    /** Settles who a player is. Their starting items come only the first time. */
+    /** Settles who a player is, and gives them their starting items. */
     public static void choose(Player player, Character character) {
-        CharacterData data = player.getData(ArrakisAttachments.CHARACTER);
-        set(player, data.answer(character));
+        set(player, player.getData(ArrakisAttachments.CHARACTER).answer(character));
         applyPerks(player);
-        if (!data.kitGiven()) {
-            player.setHealth(player.getMaxHealth());
-            for (ItemStack stack : character.kit()) {
-                player.getInventory().placeItemBackInInventory(stack);
-            }
+        player.setHealth(player.getMaxHealth());
+        for (ItemStack stack : character.kit()) {
+            player.getInventory().placeItemBackInInventory(stack);
         }
     }
 
@@ -77,7 +74,7 @@ public final class Characters {
     public static void setLook(Player player, Look look) {
         CharacterData data = player.getData(ArrakisAttachments.CHARACTER);
         data.character().ifPresent(character -> set(player,
-                new CharacterData(Optional.of(character.withLook(look)), data.asking(), data.kitGiven(), data.collectors())));
+                new CharacterData(Optional.of(character.withLook(look)), data.asking(), data.collectors())));
     }
 
     /** Remembers a dew collector for the mental map. */
@@ -124,7 +121,7 @@ public final class Characters {
         CharacterData data = player.getData(ArrakisAttachments.CHARACTER);
         boolean asks = player.level().dimensionTypeRegistration().is(ASKS);
         if (data.character().isEmpty() && data.asking() != asks) {
-            data = new CharacterData(data.character(), asks, data.kitGiven(), data.collectors());
+            data = new CharacterData(data.character(), asks, data.collectors());
         }
         set(player, data);
         applyPerks(player);
