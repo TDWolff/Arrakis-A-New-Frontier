@@ -6,8 +6,12 @@ Each version's section is also published as the description of its GitHub releas
 
 ## [Unreleased]
 
+## [0.0.4-alpha] - 2026-12-30
+
+You can now live off the desert. Hunt mice, gather scrub and stones, and craft your first water jug, dew collector and patchwork suit. This is a test build, so expect rough edges, and back up any world you care about.
+
 ### Added
-- **You can now survive without creative mode.** Everything you need for water can be found and crafted. Bushes, stones and mice only appear in new land, so start a new world or explore further out.
+- **You can now survive without creative mode.** Everything you need for water can be found and crafted. Bushes and stones only appear in new land, so start a new world or explore further out.
 - **Desert mice.** Small, big-eared and quick. They come out at night and in the shade and bound away when you get close, unless you sneak up on them. They drop leather and sometimes raw mouse, which is much better cooked: one and a half drumsticks instead of half.
 - **Scrub bushes.** They grow on sand beside rocks and give desert fibre and sticks.
 - **Loose stones.** Pick them up by hand around the rocks to make your first stone tools.
