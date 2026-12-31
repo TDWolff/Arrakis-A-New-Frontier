@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 public record Sandstorm(long start, double x, double z, float heading) {
     public static final int WARNING = 90 * 20;
     /** How long it takes to pass over someone standing still. */
-    public static final int LASTS = 180 * 20;
+    public static final int LASTS = 150 * 20;
     /** Blocks per tick. That is 8 a second, where a sprint is 5.6. */
     public static final double SPEED = 0.4;
     public static final double LENGTH = LASTS * SPEED;

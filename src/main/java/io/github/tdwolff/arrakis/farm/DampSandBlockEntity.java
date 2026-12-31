@@ -27,7 +27,7 @@ public final class DampSandBlockEntity extends BlockEntity {
     /** A plant ripens in two whole nights. */
     public static final int RIPE = 2 * (DewCollectorBlockEntity.DAWN - DewCollectorBlockEntity.DUSK);
     /** How much faster a storm dries it than the sun. Enough for one storm to dry it all the way. */
-    private static final double STORM_DRIES = 1.5;
+    private static final double STORM_DRIES = 1.8;
     /** Growth at which a plant starts to look bigger. */
     private static final int TUFT = 5000;
     private static final int RING = 12000;

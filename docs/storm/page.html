@@ -3,11 +3,11 @@
 <style>:root{--ink:#2a1812;--pale:#f3dcb4;--rust:#8a3c17}*{box-sizing:border-box;min-width:0}body{margin:0;background:#d9a566;color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif}.w{max-width:1100px;margin:auto;padding:24px 16px}h1,h2{line-height:1.1;margin:0}h2{margin-top:36px}p{margin:8px 0;max-width:68ch}.row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 12px}button{font:inherit;font-weight:700;min-height:44px;padding:6px 16px;border:2px solid var(--ink);background:var(--pale);color:var(--ink);cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--pale)}:focus-visible{outline:3px solid #1f6fd6;outline-offset:2px}#v{display:block;width:100%;height:min(62vh,580px);cursor:grab;touch-action:pan-y;background:#dcc49a}.bar{display:flex;gap:12px;align-items:center;margin-top:12px}.bar input{flex:1;accent-color:var(--ink);min-height:32px}#clock{font-weight:700;min-width:15ch}#say{font-weight:700;min-height:3em;margin-top:6px}table{border-collapse:collapse;width:100%;margin-top:12px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #2a181255;vertical-align:top}.t{overflow-x:auto}li{margin:6px 0;max-width:68ch}</style></head><body><main class="w">
 <h1>Sandstorms</h1><p>How storms work in the game. Press play, or drag the slider. Drag the picture to look around.</p>
 <div class="row" id="views"></div><canvas id="v"></canvas>
-<div class="bar"><button id="play">Play</button><input id="time" type="range" min="0" max="310" step="0.1" value="0" aria-label="Time in the storm"><span id="clock"></span></div><p id="say"></p>
+<div class="bar"><button id="play">Play</button><input id="time" type="range" min="0" max="280" step="0.1" value="0" aria-label="Time in the storm"><span id="clock"></span></div><p id="say"></p>
 <h2>How it goes</h2><div class="t"><table><tr><th>When</th><th>What happens</th></tr>
 <tr><td>1½ minutes before</td><td>The wind picks up and a brown wall shows on the horizon. You can see which way it is coming from.</td></tr>
 <tr><td>Last 20 seconds</td><td>The sky goes dark orange and the wall towers over you. It is faster than a sprint, so running away does not work. Running to shelter does.</td></tr>
-<tr><td>3 minutes inside</td><td>Sand flies past and you see about 6 blocks. How bad it is depends on where you are.</td></tr>
+<tr><td>2½ minutes inside</td><td>Sand flies past and you see about 6 blocks. How bad it is depends on where you are.</td></tr>
 <tr><td>After</td><td>The air clears within a few seconds.</td></tr></table></div>
 <h2>Where you are matters</h2><div class="t"><table><tr><th>Place</th><th>You see</th><th>Water</th><th>Health</th></tr>
 <tr><td>In the open</td><td>6 blocks</td><td>3 times as fast</td><td>Half a heart every 4 seconds. A sealed stillsuit stops it.</td></tr>
@@ -18,8 +18,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>
 const T=THREE,$=i=>document.getElementById(i),cv=$('v'),R=new T.WebGLRenderer({canvas:cv,antialias:true}),S=new T.Scene(),C=new T.PerspectiveCamera(65,1,.1,3000);R.setPixelRatio(Math.min(devicePixelRatio,2));
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,smooth=(a,b,v)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v)};let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-// The storm comes from the west (-x) at 8 blocks a second and is 1,440 blocks long.
-const SPEED=8,WARN=90,LAST=180,front=t=>(t-WARN)*SPEED,END=310;
+// The storm comes from the west (-x) at 8 blocks a second and is 1,200 blocks long.
+const SPEED=8,WARN=90,LAST=150,front=t=>(t-WARN)*SPEED,END=280;
 // ---- land ----
 const N=90,H=(x,z)=>Math.floor(5+2.2*Math.sin(x*.05+z*.02)+1.6*Math.sin(z*.07-x*.025+1)+.8*Math.sin(x*.13+2));
 const FLOOR=3,near=(x,z)=>Math.hypot(Math.max(0,-4-x,x-24),Math.max(0,Math.abs(z)-16));
