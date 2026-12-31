@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Character builder, rough sketch</title>
+<style>
+:root{--sand:#d9a566;--ink:#2a1812;--pale:#f3dcb4;--eye:#1f6fd6;--panel:#2b211d;--slot:#1b1412;--line:#5b4334;--gold:#e0a850;--good:#a9c86a;--bad:#e58a68;--later:#a8988a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:var(--sand);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif}
+.w{max-width:1180px;margin:auto;padding:24px 16px}
+h1,h2,h3{line-height:1.1;margin:0}h2{margin-top:36px}p{margin:8px 0;max-width:68ch}
+canvas{display:block}button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #7db4ff;outline-offset:2px}
+.screen{margin-top:16px;background:linear-gradient(#7a5236,#3a261c 70%);padding:18px;color:var(--pale);border:4px solid var(--ink)}
+.steps{display:flex;flex-wrap:wrap;gap:6px}.steps button{flex:1 1 130px;min-height:44px;background:var(--slot);color:var(--later);border:2px solid var(--line);font-weight:700;text-align:left;padding:4px 12px}
+.steps button span{display:block;font-size:14px;font-weight:400;color:var(--pale)}
+.steps button[aria-current=step]{background:var(--gold);color:var(--ink);border-color:var(--pale)}.steps button[aria-current=step] span{color:var(--ink)}
+.main{display:grid;grid-template-columns:minmax(210px,1fr) minmax(260px,1.5fr) minmax(210px,1fr);gap:12px;margin-top:12px}
+.box{background:var(--panel);border:2px solid var(--line);padding:12px}
+.opts{display:grid;gap:6px;align-content:start}.opts button{display:flex;gap:12px;align-items:center;min-height:56px;padding:6px 10px;background:var(--slot);border:2px solid var(--line);color:var(--pale);font-weight:700;text-align:left}
+.opts button[aria-pressed=true]{border-color:var(--gold);background:#4a3423}
+.i{image-rendering:pixelated;width:40px;height:40px;flex:none}
+.detail .top{display:flex;gap:16px;align-items:center}.detail .top .i{width:80px;height:80px}.detail h3{font-size:26px;color:var(--gold)}
+ul{list-style:none;padding:0;margin:14px 0 0}li{padding:7px 0 7px 26px;position:relative;border-top:1px solid var(--line)}li:before{position:absolute;left:4px;font-weight:700}
+.good:before{content:'+';color:var(--good)}.bad:before{content:'−';color:var(--bad)}.later{color:var(--later)}.later:before{content:'…'}
+#who{height:250px}#who canvas{width:100%;height:100%;cursor:grab}
+.kit{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;min-height:44px}.kit div{width:44px;height:44px;background:#8b8b8b;box-shadow:inset 2px 2px #373737,inset -2px -2px #fff;position:relative;padding:6px}.kit .i{width:32px;height:32px}.kit b{position:absolute;right:3px;bottom:-2px;color:#fff;text-shadow:2px 2px #3f3f3f;font-size:15px}
+.small{font-size:15px;color:var(--later);margin:10px 0 0}
+.foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:12px}.foot button{min-height:44px;min-width:130px;background:#6f5744;color:#fff;border:2px solid var(--ink);box-shadow:inset 2px 2px #a08168,inset -2px -2px #4d3a2c;font-weight:700;padding:4px 16px}.foot button.go{background:var(--gold);color:var(--ink);box-shadow:inset 2px 2px #f6d391,inset -2px -2px #a87428}.foot button:disabled{opacity:.4;cursor:default}
+#done{text-align:center;padding:60px 12px}#done h2{font-size:34px;color:var(--gold);margin:0}#done p{margin:10px auto}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><main class="w">
+<h1>Character builder</h1>
+<p>Rough sketch for critique. Nothing here is in the game yet. This screen opens the first time you enter an Arrakis world, before you can move, so nothing can hurt you while you choose. Click through it like a player would.</p>
+<div class="screen" id="screen"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ---- 16x16 icons ----
+const PAL={o:'#1a1210',w:'#f0e2c4',g:'#8d9198',G:'#c4c8ce',d:'#54575e',b:'#7a5530',B:'#a87a48',r:'#a33a2c',R:'#d2624a',n:'#4c7a3a',N:'#86b05a',u:'#2466c4',U:'#6fb0f2',y:'#e0a850',Y:'#f6d391',p:'#5b4a86',P:'#8f7cc0',s:'#c48a62',S:'#dca880',l:'#a86a3c',L:'#c58a56',c:'#39b9c4',C:'#c9f6f0',f:'#7d7740',F:'#aca35c'};
+const ART={
+sword:'............ooo.|...........oGGo.|..........oGgGo.|.........oGgGo..|........oGgGo...|.......oGgGo....|......oGgGo.....|.oo..oGgGo......|.oyooGgGo.......|..oyogGo........|...oyoo.........|..oboyo.........|.obBo.oyo.......|obBo...oo.......|obo.............|.o..............',
+mind:'................|.....oooooo.....|...ooSSSSSSoo...|..oSSSSSSSSSSo..|..oSSSooooSSSo..|.oSSooUUUUooSSo.|.oSoUUuuuuUUoSo.|.oSoUuuoouuUoSo.|.oSoUUuuuuUUoSo.|.oSSooUUUUooSSo.|..oSSSooooSSSo..|..osSSSSSSSSso..|...oossSSssoo...|.....osSSso.....|.....osSSso.....|.....oooooo.....',
+veil:'.....oooooo.....|...oodddddoo....|..oddoooooddo...|..odoSSSSSodo...|.oddoSSSSSoddo..|.odoSuSSSuSodo..|.odoSSSSSSSodo..|.oddoooooooddo..|.odddddddddddo..|..odddddddddo...|..oddddddddddo..|.odddddddddddo..|.oddddddddddddo.|odddddddddddddo.|oddddddddddddddo|oooooooooooooooo',
+helm:'................|.....oooooo.....|...oogGGGGgoo...|..ogGGGGGGGGgo..|..ogGGGGGGGGgo..|.ogGGGGGGGGGGgo.|.ogGooooooooGgo.|.ogGoRRRRRRoGgo.|.ogGoooooooogGo.|.ogGGGgooGGGGgo.|..ogGGgooGGGgo..|..odgGgooGgdo...|...oddgoogdo....|....oooooooo....|................|................',
+leaf:'................|..........oooo..|.......oooNNNo..|.....ooNNNNNno..|....oNNNNNNnno..|...oNNNNNnNno...|...oNNNNnNNno...|..oNNNNnNNnno...|..oNNNnNNnno....|..oNNnNNnnoo....|..onnNnnoo......|..obnoooo.......|.obBo...........|.obo............|.oo.............|................',
+spice:'................|................|.....oooooo.....|...oowwwwwwoo...|..owwUUUUUUwwo..|.owwUUuuuuUUwwo.|.owUUuuoouuUUwo.|.owUUuoooouUUwo.|.owUUuuoouuUUwo.|.owwUUuuuuUUwwo.|..owwUUUUUUwwo..|...oowwwwwwoo...|.....oooooo.....|................|................|................',
+plain:'................|................|.....oooooo.....|...oowwwwwwoo...|..owwwwwwwwwwo..|.owwwwBBBBwwwwo.|.owwwBBooBBwwwo.|.owwwBooooBwwwo.|.owwwBBooBBwwwo.|.owwwwBBBBwwwwo.|..owwwwwwwwwwo..|...oowwwwwwoo...|.....oooooo.....|................|................|................',
+jug:'......okko......|......obbo......|.....owwwwo.....|......obbo..oo..|....ooLLLloo.wo.|...oLLLllllbo.wo|..oLLwllllwlbowo|..oLLoooooolbowo|..oLwoCCccowbowo|..oLloCccclbwo..|..oLwoccccowbo..|..oLloooooolbo..|...olllwllwbo...|....obbbbbbo....|.....oooooo.....|................',
+stick:'................|............ooo.|...........oBBo.|..........oBbo..|.........oBbo...|........oBbo....|.......oBbo.....|......oBbo......|.....oBbo.......|....oBbo........|...oBbo.........|..oBbo..........|.oBbo...........|.obo............|.oo.............|................',
+fibre:'...o......o.....|..oFo....oFo.o..|..oFo.o..oFooFo.|...oFoFo.oFoFo..|...oFfFo.oFFo...|....oFfFoFfo....|....oFfFFFfo....|.....oFfFfo.....|.....obbbbo.....|.....obbbbo.....|.....oFfFfo.....|....oFfFfFfo....|...oFfoFfoFfo...|...ofo.ofo.ofo..|....o...o...o...|................',
+leather:'..oo........oo..|.oLLoo....ooLlo.|.olLLLooooLLllo.|..olLLLLLLLLlo..|...oLLLllLLlo...|...olLlllllllo..|...oLLlllllbo...|...olLlllllbo...|...olllllllbbo..|..olllllllbbbo..|.ollllbbbblbbo..|.ollboooooobbbo.|..ooo......ooo..|................|................|................',
+sworditem:'............ooo.|...........oggo.|..........oggo..|.........oggo...|........oggo....|.......oggo.....|......oggo......|..o..oggo.......|..booggo........|...obgo.........|....obo.........|...obobo........|..obo..o........|.obo............|.oo.............|................',
+map:'................|..oooooooooooo..|.owwwwwwwwwwwwo.|.owyywwwwwwbwwo.|.owyyywwwwbbwwo.|.owwyywwwwwwwwo.|.owwwwoowwwwwwo.|.owwwwoowwwwrwo.|.owwwwwwwwrrrwo.|.owbbwwwwwwrwwo.|.owwbbwwwwwwwwo.|.owwwwwwyywwwwo.|.owwwwwyyyywwwo.|.owwwwwwwwwwwwo.|..oooooooooooo..|................'};
+PAL.k='#5b3b22';
+function icon(name){const c=document.createElement('canvas');c.className='i';c.width=c.height=16;const g=c.getContext('2d');
+ if(name[0]==='#'){// a planet: base, bands and shade
+  const[a,b,d]=name.split(',');for(let y=0;y<16;y++)for(let x=0;x<16;x++){const X=x-7.5,Y=y-7.5,q=X*X+Y*Y;if(q>54)continue;const v=Math.sin(Y*1.1+Math.sin(X*.7+a.length)*1.3);g.fillStyle=q>43?'#1a1210':v>.35?b:a;g.fillRect(x,y,1,1);if(q<=43&&X*.7+Y*.7>2.6){g.fillStyle='#0006';g.fillRect(x,y,1,1)}if(d&&q<=43&&v<-.8){g.fillStyle=d;g.fillRect(x,y,1,1)}}return c}
+ if(name[0]==='@'){// a banner: cloth, trim and a plain mark of our own
+  const[a,b,m]=name.slice(1).split(',');const p=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};p('#1a1210',2,0,12,14);p('#1a1210',3,14,4,2);p('#1a1210',9,14,4,2);p(a,3,1,10,12);p(a,4,13,2,2);p(a,10,13,2,2);p(b,3,1,10,1);
+  ({bar:()=>p(b,3,6,10,2),ring:()=>{p(b,6,4,4,1);p(b,5,5,1,4);p(b,10,5,1,4);p(b,6,9,4,1)},spike:()=>{p(b,7,4,2,6);p(b,6,6,4,3);p(b,5,8,6,1)},moon:()=>{p(b,6,4,3,1);p(b,5,5,2,4);p(b,6,9,3,1);p(b,9,5,1,1);p(b,9,8,1,1)},dots:()=>{p(b,5,5,2,2);p(b,9,5,2,2);p(b,7,8,2,2)}})[m]();return c}
+ (ART[name]||'').split('|').forEach((r,y)=>[...r].forEach((q,x)=>{if(PAL[q]){g.fillStyle=PAL[q];g.fillRect(x,y,1,1)}}));return c}
+// ---- choices. + good, - bad, ~ does nothing until a later update ----
+const STEPS=[
+['Homeworld','Where you grew up. You can never change this.',[
+ ['Arrakis','#c98f4e,#e0b070,#9a6234','You were born to the sand. Your body wastes nothing.',['+You lose water 15% slower','-You bring nothing from home'],[]],
+ ['Caladan','#2f6f9e,#4f94bd,#4c7a3a','A world of oceans and rain. You brought some of it with you.',['+You start with a full water jug','-The sun heats you up 20% faster'],[['jug',1]]],
+ ['Giedi Prime','#4a4544,#6a5f58,#8a3a28','Smoke, factories and hard labour.',['+You mine 20% faster','-You lose water 10% faster'],[]],
+ ['Off-world trader','#6a5a86,#8f7cc0,#c4b08a','No world is home, and you never travel empty-handed.',['+You start with supplies','~Better prices once there are traders'],[['stick',12],['fibre',12],['leather',6]]]]],
+['Background','What you trained as. You can never change this.',[
+ ['Swordmaster','sword','Years of drill with a blade.',['+Swords hit a full heart harder'],[['sworditem',1]]],
+ ['Mentat','mind','A human computer. You notice what others miss.',['+A warning when a worm has heard you','+You see how much noise you are making'],[['map',1]]],
+ ['Bene Gesserit','veil','Trained to move without being noticed.',['+Your footsteps are 25% quieter','+Desert mice let you get closer'],[]],
+ ['Trooper','helm','You have marched further than this, carrying more.',['+Two extra hearts','-You get hungry a little faster'],[]],
+ ['Planetologist','leaf','You see a garden where others see dust.',['+Scrub bushes always give 3 items','+Dew collectors you put up fill 25% faster'],[]]]],
+['Allegiance','Who you stand with. You can change this later in the game.',[
+ ['Unaligned','@#8a7a66,#d8c8a8,bar','You answer to nobody.',['~Everyone is neutral to you, and nobody comes to help'],[]],
+ ['Atreides','@#2f5a3a,#d8d2b8,ring','Loyalty, repaid with loyalty.',['~Atreides trust you, Harkonnen are hostile'],[]],
+ ['Harkonnen','@#2a2426,#c2542c,spike','Power is the only thing that lasts.',['~Harkonnen trust you, Atreides and Fremen are hostile'],[]],
+ ['Fremen','@#a8743f,#2466c4,moon','The desert is not your enemy.',['~Fremen trust you, Harkonnen are hostile'],[]],
+ ['Smugglers','@#4a4030,#e0a850,dots','Every rule has a price.',['~Good prices, little trust'],[]]]],
+['Look','Only how you look. You can change it whenever you like.',[
+ ['Newcomer','plain','Your own skin, as it is.',['+Nothing changes'],[]],
+ ['Spice-touched','spice','Blue within blue, the mark of years of spice.',['+Your eyes glow blue on your own skin'],[]]]]];
+let at=0,pick=[0,0,0,0],finished=false,eyes=()=>{};
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const chosen=()=>STEPS.map((s,i)=>s[2][pick[i]]);
+function draw(focus){const S=$('screen');
+ if(finished){const c=chosen(),kit=c.flatMap(o=>o[4]);S.innerHTML='';const d=el('div','',`<h2>${c[1][0]} of ${c[0][0]==='Off-world trader'?'no world':c[0][0]}</h2><p>${c[2][0]==='Unaligned'?'You answer to nobody.':'You stand with the '+c[2][0]+'.'}</p><p>The screen fades and you are standing on rock at first light${kit.length?', with your things in your pack':', with nothing but your wits'}.</p>`);d.id='done';const b=el('button','','Start over');b.onclick=()=>{finished=false;at=0;draw()};const f=el('div','foot');f.style.justifyContent='center';f.append(b);d.append(f);S.append(d);b.focus();return}
+ const keep=$('who');S.innerHTML='';
+ const nav=el('nav','steps');STEPS.forEach((s,i)=>{const b=el('button','',`${i+1}. ${s[0]}<span>${s[2][pick[i]][0]}</span>`);if(i===at)b.setAttribute('aria-current','step');b.onclick=()=>{at=i;draw()};nav.append(b)});S.append(nav);
+ const m=el('div','main'),opts=el('div','box opts'),s=STEPS[at],o=s[2][pick[at]];
+ s[2].forEach((q,i)=>{const b=el('button');b.append(icon(q[1]),q[0]);b.setAttribute('aria-pressed',i===pick[at]);b.onclick=()=>{pick[at]=i;draw(i)};opts.append(b)});
+ const d=el('div','box detail'),top=el('div','top');top.append(icon(o[1]),el('div','',`<h3>${o[0]}</h3><p style="margin:4px 0 0">${o[2]}</p>`));d.append(top);
+ const ul=el('ul');o[3].forEach(p=>ul.append(el('li',{'+':'good','-':'bad','~':'later'}[p[0]],p.slice(1)+(p[0]==='~'?' <em>(later update)</em>':''))));d.append(ul,el('p','small',s[1]));
+ const r=el('div','box'),who=keep||el('div');who.id='who';r.append(who,el('b','','You start with'));const kit=el('div','kit'),all={};chosen().flatMap(q=>q[4]).forEach(([n,c])=>all[n]=(all[n]||0)+c);
+ for(const n in all){const k=el('div');k.append(icon(n));if(all[n]>1)k.append(el('b','',all[n]));kit.append(k)}if(!Object.keys(all).length)kit.append(el('span','small','Nothing'));r.append(kit);
+ m.append(opts,d,r);S.append(m);
+ const f=el('div','foot'),back=el('button','','Back'),next=el('button','go',at===3?'Begin':'Next');back.disabled=!at;back.onclick=()=>{at--;draw()};next.onclick=()=>{if(at===3)finished=true;else at++;draw()};f.append(back,next);S.append(f);
+ if(focus!=null)opts.children[focus].focus();eyes()}
+draw();
+if(window.THREE){const T=THREE,R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));$('who').append(R.domElement);
+ const S=new T.Scene(),C=new T.PerspectiveCamera(30,1,1,300);const sun=new T.DirectionalLight('#fff0d8',.6);sun.position.set(3,5,4);S.add(new T.HemisphereLight('#fff3dd','#8a6a50',.8),sun);
+ const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');for(let y=0;y<h;y++)for(let x=0;x<w;x++){g.fillStyle=f(x,y);g.fillRect(x,y,1,1)}const t=new T.CanvasTexture(c);t.magFilter=t.minFilter=T.NearestFilter;return new T.MeshLambertMaterial({map:t})};
+ const pick2=(a,x,y)=>a[(x*7+y*11+(x*y)%3)%a.length],SKIN=['#b98563','#b27e5c','#c08c69'],SHIRT=['#8a6a48','#826341','#936f4b'],PANTS=['#54443a','#4d3e35','#5b4a3f'],HAIR='#3a2418';
+ const box=(p,w,h,d,x,y,z,pal,front)=>{const m=(a,b,f)=>tex(a,b,f||((i,j)=>pick2(pal,i,j)));const q=new T.Mesh(new T.BoxGeometry(w,h,d),[m(d,h),m(d,h),m(w,d),m(w,d),m(w,h,front),m(w,h)]);q.position.set(x,y,z);p.add(q);return q};
+ const g=new T.Group();S.add(g);const face=b=>(x,y)=>y<2||(y===2&&(x===0||x===7))?HAIR:y===4&&(x===1||x===6)?(b?'#5fa3ee':'#f4efe6'):y===4&&(x===2||x===5)?(b?'#1f6fd6':'#4a3322'):y===6&&x>2&&x<5?'#8a5a42':pick2(SKIN,x,y);
+ const head=box(g,8,8,8,0,28,0,SKIN,face(0));[0,1,2,5].forEach(i=>head.material[i]=tex(8,8,(x,y)=>i===2||y<(i===5?6:4)?HAIR:pick2(SKIN,x,y)));const normal=head.material[4],blue=tex(8,8,face(1));eyes=()=>head.material[4]=pick[3]?blue:normal;
+ box(g,8,12,4,0,18,0,SHIRT,(x,y)=>y===11?'#3a2a20':x===3||x===4?'#735538':pick2(SHIRT,x,y));for(const s of[-1,1]){box(g,4,12,4,s*6,18,0,SHIRT);box(g,4.05,4,4.05,s*6,14,0,SKIN);box(g,4,12,4,s*2,6,0,PANTS);box(g,4.1,3,4.1,s*2,1.5,0,['#3a2a20','#33251c'])}
+ let yaw=.45,drag;const c=R.domElement;c.onpointerdown=e=>{drag=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointerup=c.onpointercancel=()=>drag=null;c.onpointermove=e=>{if(drag==null)return;yaw-=(e.clientX-drag)*.012;drag=e.clientX};
+ (function loop(now){const b=c.parentElement?.getBoundingClientRect();if(b?.width){if(c.w!==b.width||c.h!==b.height){c.w=b.width;c.h=b.height;R.setSize(b.width,b.height,false);C.aspect=b.width/b.height;C.updateProjectionMatrix()}const a=yaw+(still?0:Math.sin(now/2600)*.12);C.position.set(Math.sin(a)*72,21,Math.cos(a)*72);C.lookAt(0,16.5,0);R.render(S,C)}requestAnimationFrame(loop)})(0);eyes()}
+</script></body></html>
