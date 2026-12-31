@@ -16,6 +16,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -24,6 +25,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -219,8 +221,28 @@ public final class WormHuntTests {
     }
 
     /** What a worm throws must vanish where it lands, not leave heaps of sand behind or hang in the air. */
-    @GameTest(template = "field", skyAccess = true)
+    @GameTest(template = "field", skyAccess = true, timeoutTicks = 400)
     public static void thrownSandLeavesNothing(GameTestHelper helper) {
+        var level = helper.getLevel();
+        // Worms throw nothing towards land that is standing still, and how much of it is running depends on where the test was put.
+        var woken = new ArrayList<ChunkPos>();
+        ChunkPos.rangeClosed(new ChunkPos(helper.absolutePos(BlockPos.ZERO)), new ChunkPos(helper.absolutePos(new BlockPos(96, 0, WIDTH)))).forEach(chunk -> {
+            if (level.setChunkForced(chunk.x, chunk.z, true)) {
+                woken.add(chunk);
+            }
+        });
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    for (int x = 0; x <= 96; x += 8) {
+                        helper.assertTrue(level.isPositionEntityTicking(helper.absolutePos(new BlockPos(x, 2, 8))), "the land is still asleep");
+                    }
+                })
+                .thenExecute(() -> throwSand(helper))
+                .thenExecute(() -> woken.forEach(chunk -> level.setChunkForced(chunk.x, chunk.z, false)))
+                .thenSucceed();
+    }
+
+    private static void throwSand(GameTestHelper helper) {
         var level = helper.getLevel();
         var field = new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(80);
         level.getEntitiesOfClass(FallingBlockEntity.class, field).forEach(FallingBlockEntity::discard);
@@ -229,9 +251,7 @@ public final class WormHuntTests {
         worm.strikeFromBelow(false);
         travel(worm, helper.absoluteVec(new Vec3(35, 2, 8)));
         var thrown = level.getEntitiesOfClass(FallingBlockEntity.class, field);
-        // How much of the land around a test is running depends on where the test was put.
-        boolean canLand = level.isPositionEntityTicking(BlockPos.containing(helper.absoluteVec(new Vec3(75, 2, 8))));
-        helper.assertTrue(!thrown.isEmpty() || !canLand, "the worm threw nothing");
+        helper.assertTrue(!thrown.isEmpty(), "the worm threw nothing");
         for (var block : thrown) {
             Vec3 from = block.position();
             for (int i = 0; i < 200 && block.isAlive(); i++) {
@@ -245,7 +265,6 @@ public final class WormHuntTests {
                 helper.assertBlockPresent(Blocks.AIR, new BlockPos(x, 2, z));
             }
         }
-        helper.succeed();
     }
 
     /** Ordinary slopes and wide dunes are ridden over, so they must not be dug up. */
