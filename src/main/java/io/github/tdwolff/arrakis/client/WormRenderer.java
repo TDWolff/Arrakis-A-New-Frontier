@@ -30,7 +30,7 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
 
     /** How far to look ahead for ground, enough to bend a diving head all the way under. */
     private static final double AHEAD = 2;
-    private static final double AHEAD_STEP = 0.1;
+    private static final double AHEAD_STEP = WormTerrain.RIDE_STEP;
 
     private static final double NOSE = WormEntity.NOSE;
     /** The length of one ring. */
@@ -45,7 +45,6 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
     private static final double RISEN = 5;
     /** The mouth's size next to the end of the body. Its lip is then exactly as wide as the widest plates. */
     private static final double MOUTH = 0.905;
-    private static final int STIFFNESS = 7;
     private static final int BODY_SIDES = 14;
     private static final double BODY_ARC = Math.toRadians(80);
     /** A raised head shows more of its flanks. */
@@ -216,28 +215,13 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
         return next;
     }
 
-    /** Ground heights along the path, averaged so the stiff body bridges small dips instead of bending into them. */
+    /** The height of the body along the path. */
     private static double[] spine(Level level, List<Row> rows, double width) {
         double[] ground = new double[rows.size()];
         for (int i = 0; i < ground.length; i++) {
-            Row row = rows.get(i);
-            for (int j = -1; j <= 1; j++) {
-                Vec3 at = row.at(j * 0.25, width);
-                ground[i] += ground(level, at.x, at.z) / 3;
-            }
+            ground[i] = WormTerrain.groundAcross(level, rows.get(i).centre, rows.get(i).side, width);
         }
-        double[] smooth = new double[ground.length];
-        for (int i = 0; i < ground.length; i++) {
-            double total = 0;
-            double weights = 0;
-            for (int j = Math.max(0, i - STIFFNESS); j <= Math.min(ground.length - 1, i + STIFFNESS); j++) {
-                double weight = STIFFNESS + 1 - Math.abs(i - j);
-                total += ground[j] * weight;
-                weights += weight;
-            }
-            smooth[i] = total / weights;
-        }
-        return smooth;
+        return WormTerrain.ride(ground);
     }
 
     private static double angle(int side, int sides, double arc) {
@@ -309,14 +293,5 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
     private static int lightAt(Level level, Vec3 centre, double width) {
         int y = WormTerrain.height(level, centre.x, centre.z) + Mth.ceil(width * 0.4);
         return LevelRenderer.getLightColor(level, BlockPos.containing(centre.x, y, centre.z));
-    }
-
-    /** The height of the ground, smoothed between block centres. */
-    private static double ground(Level level, double x, double z) {
-        int x0 = Mth.floor(x - 0.5);
-        int z0 = Mth.floor(z - 0.5);
-        return Mth.lerp2(x - 0.5 - x0, z - 0.5 - z0,
-                WormTerrain.height(level, x0, z0), WormTerrain.height(level, x0 + 1, z0),
-                WormTerrain.height(level, x0, z0 + 1), WormTerrain.height(level, x0 + 1, z0 + 1));
     }
 }

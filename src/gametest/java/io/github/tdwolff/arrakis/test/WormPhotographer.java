@@ -49,7 +49,9 @@ public final class WormPhotographer {
     /** Drops a survival player with diamonds into an adult's sinkhole and reports what is left of them. */
     private static final boolean SWALLOW = MODE.equals("swallow");
     /** Photographs an adult charging a cow from the side, then charges a survival player and reports what is left. */
-    private static final boolean CHARGE = MODE.equals("charge");
+    private static final boolean CHARGE = MODE.equals("charge") || MODE.equals("ridge");
+    /** The same, with a thin ridge of sand in the way. */
+    private static final boolean RIDGE = MODE.equals("ridge");
     /** Photographs the character builder and the mental map. */
     private static final boolean CHARACTER = MODE.equals("character");
     /** Photographs the noise line while a survival player walks, sprints and is heard. */
@@ -233,6 +235,18 @@ public final class WormPhotographer {
                     player.teleportTo(prey.x, prey.y, prey.z);
                 } else {
                     EntityType.COW.spawn(level, net.minecraft.core.BlockPos.containing(prey), MobSpawnType.COMMAND).setNoAi(true);
+                }
+                if (RIDGE && !onPlayer) {
+                    for (int across = -14; across <= 14; across++) {
+                        for (int along = -14; along <= -10; along++) {
+                            int tall = 12 - Math.abs(along + 12) * 3 - Math.abs(across) / 3;
+                            int bottom = WormTerrain.height(level, scene.x + along, scene.z + across);
+                            for (int up = 0; up < tall; up++) {
+                                level.setBlockAndUpdate(net.minecraft.core.BlockPos.containing(scene.x + along, bottom + up, scene.z + across),
+                                        io.github.tdwolff.arrakis.registry.ArrakisBlocks.DUNE_SAND.get().defaultBlockState());
+                            }
+                        }
+                    }
                 }
                 WormEntity worm = new WormEntity(ArrakisEntities.WORM.get(), level);
                 worm.setAge(WormAge.ADULT);

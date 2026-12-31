@@ -45,11 +45,13 @@ public class WormEntity extends Entity {
     private static final double FOLLOW_THROUGH = 0.8;
     /** Half the width of the open mouth, in widths. */
     private static final double MOUTH = 0.42;
+    /** How far above it a charging worm looks for prey standing on a thin dune, in blocks. */
+    private static final int HIGHEST_PERCH = 64;
     private static final int GIVE_UP_TICKS = 20 * 120;
     private static final double[] STEERING = {0, 15, -15, 30, -30, 50, -50, 75, -75, 100, -100};
 
     /** Lengths are in worm widths. Points along the path are this far apart. */
-    private static final double PATH_STEP = 0.1;
+    private static final double PATH_STEP = WormTerrain.RIDE_STEP;
     public static final double BODY_LENGTH = 8;
     /** How far the nose reaches ahead of the worm's position. A diving worm goes under here. */
     public static final double NOSE = 0.45;
@@ -261,7 +263,11 @@ public class WormEntity extends Entity {
             dive();
             return;
         }
-        setPos(next.x, WormTerrain.height(level(), next.x, next.z), next.z);
+        ride(next, direction(getYRot()));
+    }
+
+    private void ride(Vec3 next, Vec3 ahead) {
+        setPos(next.x, WormTerrain.rideHeight(level(), next, ahead, age().width), next.z);
     }
 
     /** Goes for whichever is louder, its target or a thumper. Returns false once it has lost them both. */
@@ -343,7 +349,7 @@ public class WormEntity extends Entity {
             dive();
             return;
         }
-        setPos(next.x, WormTerrain.height(level, next.x, next.z), next.z);
+        ride(next, ahead);
         eatAhead(level, age, ahead);
     }
 
@@ -368,17 +374,22 @@ public class WormEntity extends Entity {
                 SinkholeEntity.breakBuilds(level, Mth.floor(at.x), Mth.floor(at.z));
             }
         }
-        for (Entity entity : level.getEntities(this, getBoundingBox().inflate(width), SinkholeEntity::canBeTaken)) {
+        for (Entity entity : level.getEntities(this, getBoundingBox().inflate(width).expandTowards(0, HIGHEST_PERCH, 0), SinkholeEntity::canBeTaken)) {
             Vec3 way = entity.position().subtract(position());
             double forward = way.dot(ahead);
             if (forward > -0.5 * width && forward < 0.35 * width && Math.abs(way.dot(side)) < MOUTH * width
-                    && way.y > -0.35 * width && way.y < 0.75 * width) {
+                    && way.y > -0.35 * width && (way.y < 0.75 * width || isPerched(level, entity))) {
                 SinkholeEntity.swallow(level, entity);
                 if (entity instanceof Player) {
                     charged = Math.max(charged, CHARGE_LENGTH - FOLLOW_THROUGH);
                 }
             }
         }
+    }
+
+    /** Standing on top of a thin dune is no escape. The worm goes through it and takes whatever comes down. */
+    private static boolean isPerched(Level level, Entity entity) {
+        return entity.getY() < WormTerrain.height(level, entity.getX(), entity.getZ()) + 0.5;
     }
 
     private boolean isSandAlong(double heading, double distance) {
@@ -456,6 +467,11 @@ public class WormEntity extends Entity {
         dust.alongBody(position(), ahead, List.copyOf(path), travel - BODY_LENGTH, exit, opening, tickCount);
         if (opening > 0) {
             dust.aroundMouth(position(), ahead, opening);
+        }
+        Vec3 nose = position().add(ahead.scale(NOSE * width));
+        if (!isDiving() && WormTerrain.height(level(), nose.x, nose.z) > getY() + width * 0.2) {
+            // Bursting through a dune too thin to climb.
+            dust.atHole(nose);
         }
         if (isDiving()) {
             dust.atHole(position().add(ahead.scale(NOSE * width)));

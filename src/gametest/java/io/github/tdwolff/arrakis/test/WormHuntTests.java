@@ -7,6 +7,7 @@ import io.github.tdwolff.arrakis.registry.ArrakisEntities;
 import io.github.tdwolff.arrakis.worm.WormAge;
 import io.github.tdwolff.arrakis.worm.WormEntity;
 import io.github.tdwolff.arrakis.worm.WormSpawner;
+import io.github.tdwolff.arrakis.worm.WormTerrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -129,6 +130,43 @@ public final class WormHuntTests {
             counts[WormAge.pick(random, remoteness, grandfatherAllowed, 0).ordinal()]++;
         }
         return counts;
+    }
+
+    /** A wall of sand three blocks thick and ten high, with a cow on top. */
+    @GameTest(template = "field", skyAccess = true)
+    public static void wormGoesThroughThinDunes(GameTestHelper helper) {
+        WormEntity worm = wormOn(helper, LENGTH);
+        for (int x = 27; x < 30; x++) {
+            for (int z = 0; z < WIDTH; z++) {
+                for (int y = 2; y < 12; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), ArrakisBlocks.DUNE_SAND.get());
+                }
+            }
+        }
+        var prey = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(28, 12, 8));
+        worm.strikeFromBelow(false);
+        worm.headFor(helper.absoluteVec(new Vec3(28, 2, 8)));
+        double ground = helper.absoluteVec(new Vec3(0, 2, 0)).y;
+        double highest = ground;
+        for (int i = 0; i < 1000 && !worm.isDiving(); i++) {
+            worm.tick();
+            highest = Math.max(highest, worm.getY());
+        }
+        helper.assertTrue(worm.isCharging() && worm.getX() > helper.absoluteVec(new Vec3(28, 0, 0)).x, "the worm never got through");
+        helper.assertTrue(highest < ground + 0.5, "the worm climbed " + (highest - ground) + " blocks");
+        helper.assertTrue(!prey.isAlive(), "the cow was safe on top");
+        helper.succeed();
+    }
+
+    @GameTest(template = "field", skyAccess = true)
+    public static void wormStillRidesOverWideDunes(GameTestHelper helper) {
+        double[] ground = new double[200];
+        for (int i = 0; i < ground.length; i++) {
+            ground[i] = Math.max(0, 12 - Math.abs(i - 100) * 0.2);
+        }
+        double top = WormTerrain.ride(ground)[100];
+        helper.assertTrue(top > 10 && top <= 12, "it rode at " + top + " over a dune 12 high");
+        helper.succeed();
     }
 
     /** Lays sand up to a distance and rock beyond it, with a juvenile at the near end. */

@@ -15,7 +15,89 @@ public final class WormTerrain {
     private static final int OPEN_STEP = 8;
     private static final int OPEN_DIRECTIONS = 16;
 
+    /** Heights along a worm's path are measured this far apart, in widths. */
+    public static final double RIDE_STEP = 0.1;
+    /** Peaks thinner than about one width, or twice this many steps, are ploughed through instead of climbed. */
+    private static final int THIN = 5;
+    /** The body is too stiff to follow anything shorter than this many steps either way. */
+    private static final int STIFFNESS = 7;
+
     private WormTerrain() {}
+
+    /**
+     * The height a worm rides at. It follows the broad shape of the land, but goes straight through any part of a dune
+     * that is thinner than the worm is wide, however tall.
+     */
+    public static double rideHeight(Level level, Vec3 centre, Vec3 ahead, double width) {
+        int reach = THIN * 2 + STIFFNESS;
+        Vec3 side = new Vec3(-ahead.z, 0, ahead.x);
+        double[] ground = new double[reach * 2 + 1];
+        for (int i = 0; i < ground.length; i++) {
+            ground[i] = groundAcross(level, centre.add(ahead.scale((i - reach) * RIDE_STEP * width)), side, width);
+        }
+        return ride(ground)[reach];
+    }
+
+    /** The same for a whole path of ground heights, one every {@link #RIDE_STEP}. */
+    public static double[] ride(double[] ground) {
+        double[] shaved = highest(lowest(ground));
+        double[] smooth = new double[ground.length];
+        for (int i = 0; i < ground.length; i++) {
+            double total = 0;
+            double weights = 0;
+            for (int j = Math.max(0, i - STIFFNESS); j <= Math.min(ground.length - 1, i + STIFFNESS); j++) {
+                double weight = STIFFNESS + 1 - Math.abs(i - j);
+                total += shaved[j] * weight;
+                weights += weight;
+            }
+            smooth[i] = total / weights;
+        }
+        return smooth;
+    }
+
+    /** The ground under the middle of the body. A thin ridge along only part of it doesn't count. */
+    public static double groundAcross(Level level, Vec3 centre, Vec3 side, double width) {
+        double left = ground(level, centre.add(side.scale(-0.25 * width)), centre.y);
+        double middle = ground(level, centre, centre.y);
+        double right = ground(level, centre.add(side.scale(0.25 * width)), centre.y);
+        return Math.max(Math.min(left, right), Math.min(Math.max(left, right), middle));
+    }
+
+    /** The height of the ground, smoothed between block centres. */
+    private static double ground(Level level, Vec3 at, double unknown) {
+        int x = Mth.floor(at.x - 0.5);
+        int z = Mth.floor(at.z - 0.5);
+        return Mth.lerp2(at.x - 0.5 - x, at.z - 0.5 - z, height(level, x, z, unknown), height(level, x + 1, z, unknown),
+                height(level, x, z + 1, unknown), height(level, x + 1, z + 1, unknown));
+    }
+
+    /** Land that isn't loaded, or isn't there, must not drag the worm down. */
+    private static double height(Level level, int x, int z, double unknown) {
+        int height = height(level, x, z);
+        return height <= level.getMinBuildHeight() ? unknown : height;
+    }
+
+    private static double[] lowest(double[] heights) {
+        double[] result = new double[heights.length];
+        for (int i = 0; i < heights.length; i++) {
+            result[i] = heights[i];
+            for (int j = Math.max(0, i - THIN); j <= Math.min(heights.length - 1, i + THIN); j++) {
+                result[i] = Math.min(result[i], heights[j]);
+            }
+        }
+        return result;
+    }
+
+    private static double[] highest(double[] heights) {
+        double[] result = new double[heights.length];
+        for (int i = 0; i < heights.length; i++) {
+            result[i] = heights[i];
+            for (int j = Math.max(0, i - THIN); j <= Math.min(heights.length - 1, i + THIN); j++) {
+                result[i] = Math.max(result[i], heights[j]);
+            }
+        }
+        return result;
+    }
 
     /** How far a place is from rock: 0 right beside it, 1 on wide open sand. Unloaded ground is taken to be sand. */
     public static float openness(Level level, Vec3 centre) {
