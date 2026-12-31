@@ -52,7 +52,7 @@ public class SinkholeEntity extends Entity {
     private static final EntityDataAccessor<Integer> TIME = SynchedEntityData.defineId(SinkholeEntity.class, EntityDataSerializers.INT);
 
     /** Changes blocks without telling their neighbours, or the sand around the hole would fall in. */
-    private static final int QUIETLY = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
+    static final int QUIETLY = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
     private static final int SYNC_TICKS = 20;
     /** How far below the top of a column to look for sand, through floors built on it. */
     private static final int SEARCH = 24;
@@ -148,7 +148,7 @@ public class SinkholeEntity extends Entity {
     }
 
     /** The highest sand of a column that thick rock doesn't cover, or MIN_VALUE. */
-    private static int sandTop(Level level, int x, int z) {
+    static int sandTop(Level level, int x, int z) {
         int surface = WormTerrain.height(level, x, z) - 1;
         var pos = new BlockPos.MutableBlockPos(x, surface, z);
         int rock = 0;
@@ -204,7 +204,7 @@ public class SinkholeEntity extends Entity {
     }
 
     /** Whether nothing built stands here. Plants, stones and bait are taken even where worms may not break builds. */
-    private static boolean isBare(Level level, BlockPos pos) {
+    static boolean isBare(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         return state.isAir() || (state.is(ArrakisBlocks.THUMPER) || state.is(ArrakisBlocks.SCRUB_BUSH) || state.is(ArrakisBlocks.LOOSE_STONE)) && level.getBlockState(pos.above()).isAir();
     }

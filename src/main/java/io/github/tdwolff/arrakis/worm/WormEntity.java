@@ -33,9 +33,12 @@ public class WormEntity extends Entity {
 
     private static final EntityDataAccessor<Boolean> CHARGING = SynchedEntityData.defineId(WormEntity.class, EntityDataSerializers.BOOLEAN);
 
+    /** Coming for its prey with its mouth already open, but not charging yet. */
+    private static final EntityDataAccessor<Boolean> GAPING = SynchedEntityData.defineId(WormEntity.class, EntityDataSerializers.BOOLEAN);
+
     private static final int RISE_TICKS = 40;
-    /** Ticks for the head to rear up and the mouth to open, and to shut again. */
-    private static final int OPEN_TICKS = 12;
+    /** Ticks for the mouth to open, and to shut again. */
+    private static final int OPEN_TICKS = 24;
     private static final int SHUT_TICKS = 15;
     /** How much of the way to its prey a charging worm spends rising out of the sand. */
     private static final double RISE_SHARE = 0.7;
@@ -60,6 +63,12 @@ public class WormEntity extends Entity {
 
     /** How close the worm comes before it charges, in widths. */
     public static final double STRIKE = 1.6;
+
+    /** How close it comes before it opens its mouth, in widths, and never less than this many blocks. */
+    private static final double GAPE = 4;
+    private static final int GAPE_BLOCKS = 40;
+    /** How far it rises while it only shows its mouth. It does the rest while charging. */
+    private static final float GAPING_RISE = 0.5F;
 
     /** A thumper that has made no sound for this long has stopped. */
     private static final int THUMP_MEMORY = ThumperBlockEntity.BEAT + 10;
@@ -105,6 +114,7 @@ public class WormEntity extends Entity {
         builder.define(AGE, WormAge.JUVENILE.ordinal());
         builder.define(DIVING, false);
         builder.define(CHARGING, false);
+        builder.define(GAPING, false);
     }
 
     public WormAge age() {
@@ -117,6 +127,11 @@ public class WormEntity extends Entity {
 
     public boolean isDiving() {
         return entityData.get(DIVING);
+    }
+
+    /** Whether its mouth is open, or opening. */
+    public boolean isGaping() {
+        return !isDiving() && (isCharging() || entityData.get(GAPING));
     }
 
     public boolean isCharging() {
@@ -250,6 +265,12 @@ public class WormEntity extends Entity {
             return;
         }
 
+        if (!fromBelow) {
+            // Prey sees it coming. One that gets well away again makes it shut its mouth.
+            double near = Math.max(GAPE * age.width, GAPE_BLOCKS) * (isGaping() ? 1.25 : 1);
+            entityData.set(GAPING, way.horizontalDistance() < near);
+        }
+
         double wanted = Mth.atan2(-way.x, way.z) * Mth.RAD_TO_DEG;
         for (double detour : STEERING) {
             if (isSandAlong(wanted + detour, age.width)) {
@@ -263,7 +284,12 @@ public class WormEntity extends Entity {
             dive();
             return;
         }
+        smashAhead((ServerLevel) level(), next, direction(getYRot()), false);
         ride(next, direction(getYRot()));
+    }
+
+    private void smashAhead(ServerLevel level, Vec3 next, Vec3 ahead, boolean mayBreakBuilds) {
+        SmashedDunes.of(level).smash(level, next.add(ahead.scale(NOSE * age().width)), ahead, age(), mayBreakBuilds);
     }
 
     private void ride(Vec3 next, Vec3 ahead) {
@@ -349,6 +375,7 @@ public class WormEntity extends Entity {
             dive();
             return;
         }
+        smashAhead(level, next, ahead, level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING));
         ride(next, ahead);
         eatAhead(level, age, ahead);
     }
@@ -388,8 +415,8 @@ public class WormEntity extends Entity {
     }
 
     /** Standing on top of a thin dune is no escape. The worm goes through it and takes whatever comes down. */
-    private static boolean isPerched(Level level, Entity entity) {
-        return entity.getY() < WormTerrain.height(level, entity.getX(), entity.getZ()) + 0.5;
+    private static boolean isPerched(ServerLevel level, Entity entity) {
+        return SmashedDunes.of(level).isOver(entity) || entity.getY() < WormTerrain.height(level, entity.getX(), entity.getZ()) + 0.5;
     }
 
     private boolean isSandAlong(double heading, double distance) {
@@ -421,11 +448,12 @@ public class WormEntity extends Entity {
         lastStrength = strength;
         double width = age().width;
         lastOpening = opening;
-        opening = Mth.clamp(opening + (isCharging() && !isDiving() ? 1F / OPEN_TICKS : -1F / SHUT_TICKS), 0, 1);
+        opening = Mth.clamp(opening + (isGaping() ? 1F / OPEN_TICKS : -1F / SHUT_TICKS), 0, 1);
         lastRisen = risen;
         // Bigger worms take longer to reach their prey, and longer to rise.
         float riseTicks = (float) (STRIKE * width / age().chargeSpeed * RISE_SHARE);
-        risen = Mth.clamp(risen + (isCharging() && !isDiving() ? 1 / riseTicks : -1F / SHUT_TICKS), 0, 1);
+        float wanted = !isGaping() ? 0 : isCharging() ? 1 : GAPING_RISE;
+        risen = Mth.approach(risen, wanted, wanted < risen ? 1F / SHUT_TICKS : 1 / riseTicks);
         if (isDiving()) {
             lastSurfaced = surfaced;
             divingFor++;
@@ -466,9 +494,10 @@ public class WormEntity extends Entity {
         double exit = Math.min(surfaced - NOSE, BODY_LENGTH - travel);
         dust.alongBody(position(), ahead, List.copyOf(path), travel - BODY_LENGTH, exit, opening, tickCount);
         if (opening > 0) {
-            dust.aroundMouth(position(), ahead, opening);
+            dust.aroundMouth(position(), ahead, opening, risen * risen * (3 - 2 * risen));
         }
-        Vec3 nose = position().add(ahead.scale(NOSE * width));
+        // A little ahead, because the sand at the nose itself is already gone.
+        Vec3 nose = position().add(ahead.scale((NOSE + 0.12) * width + 1));
         if (!isDiving() && WormTerrain.height(level(), nose.x, nose.z) > getY() + width * 0.2) {
             // Bursting through a dune too thin to climb.
             dust.atHole(nose);

@@ -98,9 +98,10 @@ final class WormDust {
     }
 
     /** A charge throws up far more: a low bank rolling ahead of the mouth, and a ring billowing off the whole rim. */
-    void aroundMouth(Vec3 position, Vec3 ahead, float opening) {
+    void aroundMouth(Vec3 position, Vec3 ahead, float opening, double risen) {
         Vec3 side = new Vec3(-ahead.z, 0, ahead.x);
-        double middle = position.y + width * 0.25;
+        // The middle of the mouth starts below the sand and comes up with the worm.
+        double middle = position.y + width * Mth.lerp(risen, -0.3, 0.25);
         int puffs = Mth.ceil(MOUTH_PUFFS * amount * opening);
         for (int i = 0; i < puffs; i++) {
             double size = 0.12 + random.nextDouble() * 0.15;
@@ -117,6 +118,9 @@ final class WormDust {
                 double angle = (random.nextDouble() - 0.5) * Math.PI * 1.25;
                 double rim = width * 0.54;
                 Vec3 at = position.add(ahead.scale(width * (0.34 + random.nextDouble() * 0.12))).add(side.scale(Math.sin(angle) * rim));
+                if (middle + Math.cos(angle) * rim < position.y - width * 0.05) {
+                    continue;
+                }
                 Vec3 speed = ahead.scale(-force * random.nextDouble() * 0.5)
                         .add(side.scale(Math.sin(angle) * force * (0.5 + random.nextDouble() * 0.9)))
                         .add(0, Math.cos(angle) * force * (0.5 + random.nextDouble() * 0.8), 0);

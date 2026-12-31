@@ -67,6 +67,7 @@ public final class WormPhotographer {
     private static int ticks;
     private static Vec3 scene;
     private static int chargeTicks;
+    private static int gapeTicks;
     private static volatile long worstTick;
     private static long tickStart;
 
@@ -274,7 +275,12 @@ public final class WormPhotographer {
         }
         minecraft.player.lookAt(EntityAnchorArgument.Anchor.EYES, worm.position().add(onPlayer ? 0 : -4, 4, 0));
         chargeTicks = worm.isCharging() ? chargeTicks + 1 : 0;
-        for (int shot : onPlayer ? new int[] {20, 27} : new int[] {8, 22, 34, 50}) {
+        gapeTicks = worm.isGaping() ? gapeTicks + 1 : 0;
+        if (!worm.isCharging() && (gapeTicks == 10 || gapeTicks == 35)) {
+            Screenshot.grab(minecraft.gameDirectory, (onPlayer ? "gape_player_" : "gape_") + gapeTicks + ".png",
+                    minecraft.getMainRenderTarget(), message -> {});
+        }
+        for (int shot : onPlayer ? new int[] {20, 27} : RIDGE ? new int[] {5, 10, 15, 22, 34, 50} : new int[] {8, 22, 34, 50}) {
             if (chargeTicks == shot && !worm.isDiving()) {
                 Screenshot.grab(minecraft.gameDirectory, (onPlayer ? "charge_player_" : "charge_") + shot + ".png",
                         minecraft.getMainRenderTarget(), message -> {});

@@ -55,6 +55,30 @@ public final class WormTerrain {
         return smooth;
     }
 
+    /** How much of the top of a column a worm goes through instead of over, because it is thin one way or the other. */
+    static double thinPart(Level level, int x, int z, Vec3 ahead, Vec3 side, double width) {
+        int height = height(level, x, z);
+        return height - Math.min(shaved(level, x, z, height, ahead, width), shaved(level, x, z, height, side, width));
+    }
+
+    /** The height of a column once everything thin along a line through it is gone. */
+    private static double shaved(Level level, int x, int z, int height, Vec3 line, double width) {
+        double[] heights = new double[THIN * 4 + 1];
+        for (int i = 0; i < heights.length; i++) {
+            double along = (i - THIN * 2) * RIDE_STEP * width;
+            heights[i] = height(level, Mth.floor(x + 0.5 + line.x * along), Mth.floor(z + 0.5 + line.z * along), height);
+        }
+        double best = Double.NEGATIVE_INFINITY;
+        for (int start = 0; start <= THIN * 2; start++) {
+            double lowest = height;
+            for (int i = start; i <= start + THIN * 2; i++) {
+                lowest = Math.min(lowest, heights[i]);
+            }
+            best = Math.max(best, lowest);
+        }
+        return best;
+    }
+
     /** The ground under the middle of the body. A thin ridge along only part of it doesn't count. */
     public static double groundAcross(Level level, Vec3 centre, Vec3 side, double width) {
         double left = ground(level, centre.add(side.scale(-0.25 * width)), centre.y);

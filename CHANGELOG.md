@@ -12,7 +12,8 @@ Each version's section is also published as the description of its GitHub releas
 
 ### Changed
 - **Charging worms** no longer swell at the mouth. It stays as wide as the body, and the worm rises further out of the sand as it closes in, until only the bottom quarter of its mouth is under. The mouth also catches things slightly higher up, to match.
-- **Worms barrel through thin dunes** instead of being thrown up over them. The bigger the worm, the wider the dune it goes through, and standing on top won't save you from a charge.
+- **Worms barrel through thin dunes** instead of being thrown up over them. They smash a gap and send blocks of sand flying, though the grandfather simply wipes the sand away. After a little over a minute the gap fills back in. The bigger the worm, the wider the dune it goes through, and standing on top won't save you from a charge.
+- **Worms open their mouths much earlier**, so you can see what is coming for you. They charge from as close as before.
 
 ## [0.0.5-alpha] - 2026-12-30
 

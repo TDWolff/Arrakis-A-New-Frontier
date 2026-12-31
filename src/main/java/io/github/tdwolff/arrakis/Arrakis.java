@@ -18,6 +18,7 @@ import io.github.tdwolff.arrakis.world.InFormation;
 import io.github.tdwolff.arrakis.world.OriginDistance;
 import io.github.tdwolff.arrakis.world.RockFormations;
 import io.github.tdwolff.arrakis.worm.SinkholeEntity;
+import io.github.tdwolff.arrakis.worm.SmashedDunes;
 import io.github.tdwolff.arrakis.worm.WormCommands;
 import io.github.tdwolff.arrakis.worm.WormHearing;
 import net.minecraft.core.registries.Registries;
@@ -65,6 +66,7 @@ public final class Arrakis {
         NeoForge.EVENT_BUS.addListener(Thirst::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Thirst::onHeal);
         NeoForge.EVENT_BUS.addListener(SleptNights::onSleepFinished);
+        NeoForge.EVENT_BUS.addListener(SmashedDunes::onLevelTick);
         NeoForge.EVENT_BUS.addListener(SinkholeEntity::onDrops);
         NeoForge.EVENT_BUS.addListener(SinkholeEntity::onExperienceDrop);
         NeoForge.EVENT_BUS.addListener(WormCommands::onRegister);

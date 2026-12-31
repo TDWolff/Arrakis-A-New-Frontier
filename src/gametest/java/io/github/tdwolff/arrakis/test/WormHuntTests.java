@@ -4,6 +4,7 @@ import io.github.tdwolff.arrakis.Arrakis;
 import io.github.tdwolff.arrakis.ArrakisConfig;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
+import io.github.tdwolff.arrakis.worm.SmashedDunes;
 import io.github.tdwolff.arrakis.worm.WormAge;
 import io.github.tdwolff.arrakis.worm.WormEntity;
 import io.github.tdwolff.arrakis.worm.WormSpawner;
@@ -11,10 +12,13 @@ import io.github.tdwolff.arrakis.worm.WormTerrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -136,13 +140,7 @@ public final class WormHuntTests {
     @GameTest(template = "field", skyAccess = true)
     public static void wormGoesThroughThinDunes(GameTestHelper helper) {
         WormEntity worm = wormOn(helper, LENGTH);
-        for (int x = 27; x < 30; x++) {
-            for (int z = 0; z < WIDTH; z++) {
-                for (int y = 2; y < 12; y++) {
-                    helper.setBlock(new BlockPos(x, y, z), ArrakisBlocks.DUNE_SAND.get());
-                }
-            }
-        }
+        wall(helper);
         var prey = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(28, 12, 8));
         worm.strikeFromBelow(false);
         worm.headFor(helper.absoluteVec(new Vec3(28, 2, 8)));
@@ -156,6 +154,114 @@ public final class WormHuntTests {
         helper.assertTrue(highest < ground + 0.5, "the worm climbed " + (highest - ground) + " blocks");
         helper.assertTrue(!prey.isAlive(), "the cow was safe on top");
         helper.succeed();
+    }
+
+    /** You see the open mouth well before the charge, but nothing gives away a worm that will come from below. */
+    @GameTest(template = "field", skyAccess = true)
+    public static void mouthOpensLongBeforeTheCharge(GameTestHelper helper) {
+        WormEntity worm = wormOn(helper, LENGTH);
+        worm.strikeFromBelow(false);
+        worm.headFor(worm.position().add(60, 0, 0));
+        worm.tick();
+        helper.assertTrue(!worm.isGaping(), "it opened its mouth too far away");
+        worm.headFor(helper.absoluteVec(new Vec3(35, 2, 8)));
+        int warning = 0;
+        for (int i = 0; i < 1000 && !worm.isCharging() && !worm.isDiving(); i++) {
+            worm.tick();
+            warning += worm.isGaping() && !worm.isCharging() ? 1 : 0;
+        }
+        helper.assertTrue(worm.isCharging() && warning >= 40, "its mouth was open for only " + warning + " ticks");
+        WormEntity sneaky = wormOn(helper, LENGTH);
+        sneaky.strikeFromBelow(true);
+        sneaky.headFor(helper.absoluteVec(new Vec3(35, 2, 8)));
+        sneaky.tick();
+        helper.assertTrue(!sneaky.isDiving() && !sneaky.isGaping(), "a worm from below gave itself away");
+        helper.succeed();
+    }
+
+    @GameTest(template = "field", skyAccess = true)
+    public static void smashedDunesFillBackIn(GameTestHelper helper) {
+        WormEntity worm = wormOn(helper, LENGTH);
+        wall(helper);
+        worm.strikeFromBelow(false);
+        travel(worm, helper.absoluteVec(new Vec3(35, 2, 8)));
+        for (int x = 27; x < 30; x++) {
+            helper.assertBlockPresent(Blocks.AIR, new BlockPos(x, 2, 8));
+            helper.assertBlockPresent(Blocks.AIR, new BlockPos(x, 11, 8));
+            helper.assertBlockPresent(ArrakisBlocks.DUNE_SAND.get(), new BlockPos(x, 1, 8));
+            helper.assertBlockPresent(ArrakisBlocks.DUNE_SAND.get(), new BlockPos(x, 11, 1));
+        }
+        // Something built in the gap stays, and so does the space above it.
+        helper.setBlock(new BlockPos(28, 4, 8), Blocks.OAK_PLANKS);
+        var sleeper = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(27, 2, 8));
+        var level = helper.getLevel();
+        SmashedDunes dunes = SmashedDunes.load(SmashedDunes.of(level).save(new CompoundTag(), level.registryAccess()), level.registryAccess());
+        dunes.fill(level, level.getGameTime());
+        helper.assertBlockPresent(Blocks.AIR, new BlockPos(27, 2, 8));
+        // Gaps left by other tests, in land that is no longer loaded, stay open.
+        for (int i = 0; i < 200; i++) {
+            dunes.fill(level, level.getGameTime() + SmashedDunes.OPEN_TICKS);
+        }
+        for (int x = 27; x < 30; x++) {
+            for (int z = 0; z < WIDTH; z++) {
+                for (int y = 2; y < 12; y++) {
+                    boolean built = x == 28 && z == 8 && y >= 4;
+                    helper.assertBlockPresent(!built ? ArrakisBlocks.DUNE_SAND.get() : y == 4 ? Blocks.OAK_PLANKS : Blocks.AIR, new BlockPos(x, y, z));
+                }
+            }
+        }
+        helper.assertTrue(sleeper.isAlive() && sleeper.getY() >= helper.absolutePos(new BlockPos(0, 12, 0)).getY(), "the cow was buried");
+        helper.succeed();
+    }
+
+    /** What a worm throws must vanish where it lands, not leave heaps of sand behind. */
+    @GameTest(template = "field", skyAccess = true, timeoutTicks = 200)
+    public static void thrownSandLeavesNothing(GameTestHelper helper) {
+        WormEntity worm = wormOn(helper, LENGTH);
+        wall(helper);
+        worm.strikeFromBelow(false);
+        travel(worm, helper.absoluteVec(new Vec3(35, 2, 8)));
+        var field = new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(60);
+        helper.assertTrue(!helper.getLevel().getEntitiesOfClass(FallingBlockEntity.class, field).isEmpty(), "the worm threw nothing");
+        helper.runAfterDelay(120, () -> {
+            helper.assertTrue(helper.getLevel().getEntitiesOfClass(FallingBlockEntity.class, field).isEmpty(), "sand is still flying");
+            for (int x = 30; x < LENGTH; x++) {
+                for (int z = 0; z < WIDTH; z++) {
+                    helper.assertBlockPresent(Blocks.AIR, new BlockPos(x, 2, z));
+                }
+            }
+            helper.succeed();
+        });
+    }
+
+    /** Ordinary slopes and wide dunes are ridden over, so they must not be dug up. */
+    @GameTest(template = "field", skyAccess = true)
+    public static void gentleSlopesStayWhole(GameTestHelper helper) {
+        WormEntity worm = wormOn(helper, LENGTH);
+        for (int x = 12; x < LENGTH; x++) {
+            for (int z = 0; z < WIDTH; z++) {
+                for (int y = 2; y < 2 + (x - 12) / 4; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), ArrakisBlocks.DUNE_SAND.get());
+                }
+            }
+        }
+        travel(worm, helper.absoluteVec(new Vec3(35, 7, 8)));
+        for (int x = 12; x < 34; x++) {
+            int top = 1 + (x - 12) / 4;
+            helper.assertBlockPresent(ArrakisBlocks.DUNE_SAND.get(), new BlockPos(x, top, 8));
+        }
+        helper.succeed();
+    }
+
+    /** A wall of sand three blocks thick and ten high. */
+    private static void wall(GameTestHelper helper) {
+        for (int x = 27; x < 30; x++) {
+            for (int z = 0; z < WIDTH; z++) {
+                for (int y = 2; y < 12; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), ArrakisBlocks.DUNE_SAND.get());
+                }
+            }
+        }
     }
 
     @GameTest(template = "field", skyAccess = true)
