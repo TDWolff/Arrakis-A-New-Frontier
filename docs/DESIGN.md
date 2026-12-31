@@ -86,6 +86,7 @@ All five stages are built and pass their game tests; their values still need tun
 - Whether worms destroy every block on sand or only what they pass through
 - The grandfather's attack from below, saved for when machinery is added. It should open the sand with no run-up: no travelling worm beforehand, unlike the younger ages. Its sizes are still in `SinkholeShape`.
 - How early each tool tier arrives
+- What our ornithopter looks like. The small wreck in `docs/concepts/blocks.html` is a crashed one and a first idea: a teardrop body with a faceted cockpit over most of the nose, round shoulder joints, four long thin blade wings with an orange band near the tip, and a thin tail with two small blades. It does not tie us to anything.
 - Sandworm lengths, breach heights and sinkhole sizes for each age. Proposals are in `docs/concepts/worm-ages.html`.
 - Sound and music
 - How to spare players Minecraft's "experimental settings" warning, which any custom world type triggers
