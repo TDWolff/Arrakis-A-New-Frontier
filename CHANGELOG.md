@@ -6,6 +6,20 @@ Each version's section is also published as the description of its GitHub releas
 
 ## [Unreleased]
 
+## [0.1.0-beta] - 2026-12-31
+
+**Survive the Sand.** The first chapter of Arrakis can now be played from start to finish. It is the same game as 0.0.9-alpha, now considered ready for more players. It is still a beta, so expect rough edges, and back up any world you care about.
+
+If you are new here, this is what's waiting for you:
+
+- **A world of rock and sand.** Choose Arrakis as the world type. There is no Overworld, Nether or End, only islands of rock with open dunes between them, and a Deep Desert far from the start.
+- **Sandworms** in three sizes, which hunt by sound and can't be killed. A line on your screen shows the noise you make. Rock keeps you safe, and a thumper draws them away.
+- **Thirst and heat.** Gather dew overnight, carry it in a jug, and wear a patchwork suit or a full stillsuit to win water back.
+- **Sandstorms** that roll in over the horizon and send you running for shelter.
+- **Crashed ships** in three sizes, with salvage for tools, a stillsuit and a thumper.
+- **Hunting, gathering and farming.** Desert mice, scrub bushes, and sand tubers you can grow yourself.
+- **Your own character.** Your homeworld and background change how you start and survive.
+
 ## [0.0.9-alpha] - 2026-12-31
 
 Watch the horizon. Sandstorms now sweep across Arrakis, and rock is no longer only for hiding from worms. This is a test build, so expect rough edges, and back up any world you care about.
