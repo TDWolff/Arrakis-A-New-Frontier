@@ -7,6 +7,7 @@ import io.github.tdwolff.arrakis.wreck.WreckStructure;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
@@ -27,7 +28,11 @@ public final class WreckBlocks {
     public static final DeferredBlock<Block> PAINTED_HULL = plate("painted_hull_plating", MapColor.COLOR_ORANGE);
     public static final DeferredBlock<Block> FRAME = plate("hull_frame", MapColor.COLOR_GRAY);
     public static final DeferredBlock<Block> ENGINE = plate("ship_engine", MapColor.COLOR_BLACK);
-    public static final DeferredBlock<Block> VIEWPORT = plate("ship_viewport", MapColor.COLOR_CYAN);
+    /** Dark blue, but it can be seen through. Like glass, it gives no shade. */
+    public static final DeferredBlock<TransparentBlock> VIEWPORT = ArrakisBlocks.BLOCKS.registerBlock("ship_viewport", TransparentBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(5, 6).requiresCorrectToolForDrops().sound(SoundType.GLASS).noOcclusion()
+                    .isValidSpawn((state, level, pos, type) -> false).isRedstoneConductor((state, level, pos) -> false)
+                    .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false));
     /** Comes away with a stone pick, and is where hull scrap comes from. */
     public static final DeferredBlock<Block> LOOSE_PLATING = add("loose_plating",
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2, 4).requiresCorrectToolForDrops().sound(SoundType.COPPER));
@@ -41,6 +46,7 @@ public final class WreckBlocks {
 
     static {
         ArrakisBlocks.ITEMS.registerSimpleBlockItem("ship_locker", LOCKER);
+        ArrakisBlocks.ITEMS.registerSimpleBlockItem("ship_viewport", VIEWPORT);
     }
 
     private WreckBlocks() {}

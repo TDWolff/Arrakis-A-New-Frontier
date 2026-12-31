@@ -1,7 +1,13 @@
 {
   "variants": {
-    "": {
-      "model": "arrakis:block/ship_viewport"
-    }
+    "": [
+      {
+        "model": "arrakis:block/ship_viewport_0",
+        "weight": 4
+      },
+      {
+        "model": "arrakis:block/ship_viewport_1"
+      }
+    ]
   }
 }
