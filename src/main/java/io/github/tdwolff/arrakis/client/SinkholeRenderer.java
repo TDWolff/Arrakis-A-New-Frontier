@@ -112,7 +112,7 @@ final class SinkholeRenderer extends EntityRenderer<SinkholeEntity> {
         VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(PLATES));
         pose.pushPose();
         pose.translate(0, -shape.mouthDepth(time), 0);
-        drawLip(r, pose.last(), buffer, light);
+        drawLip(r, true, pose.last(), buffer, light);
         drawSkirt(r, (float) (shape.lid() - shape.ledge()), pose.last(), buffer, light);
         float depth = (float) (shape.fullDepth() - shape.lid()) - 0.03F;
         float darkness = -depth;
@@ -149,8 +149,11 @@ final class SinkholeRenderer extends EntityRenderer<SinkholeEntity> {
     }
 
     /** The outside: overlapping rings of plates with pale rims, like those along the back, rounding over into the mouth. */
-    static void drawLip(float r, PoseStack.Pose pose, VertexConsumer buffer, int light) {
-        band(buffer, pose, r * 1.17F, -r * 0.9F, WormRenderer.HIDE, r * 1.10F, -r * 0.42F, WormRenderer.HIDE, 1, light);
+    static void drawLip(float r, boolean collar, PoseStack.Pose pose, VertexConsumer buffer, int light) {
+        // On a travelling worm the rings of the body run right up to the lip instead.
+        if (collar) {
+            band(buffer, pose, r * 1.17F, -r * 0.9F, WormRenderer.HIDE, r * 1.10F, -r * 0.42F, WormRenderer.HIDE, 1, light);
+        }
         band(buffer, pose, r * 1.10F, -r * 0.42F, WormRenderer.GAP, r * 1.17F, -r * 0.40F, WormRenderer.RIM, 1, light);
         band(buffer, pose, r * 1.17F, -r * 0.40F, WormRenderer.RIM, r * 1.16F, -r * 0.32F, WormRenderer.HIDE, 1, light);
         band(buffer, pose, r * 1.16F, -r * 0.32F, WormRenderer.HIDE, r * 1.07F, r * 0.08F, WormRenderer.HIDE, 1, light);

@@ -39,8 +39,12 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
     private static final double SHOWING = 0.2;
     /** The body is out of sight once it is this far past the place where it goes under. */
     private static final double BURIED = 1.3;
-    /** How much further the head lifts to charge. */
-    private static final double REAR = 0.42;
+    /** How much further it rises to charge. Only the bottom quarter of the mouth stays under the sand. */
+    private static final double REAR = 0.55;
+    /** How far back along the body it rises, so that what follows the mouth is as big as the mouth. */
+    private static final double RISEN = 5;
+    /** The mouth's size next to the end of the body. Its lip is then exactly as wide as the widest plates. */
+    private static final double MOUTH = 0.905;
     private static final int STIFFNESS = 7;
     private static final int BODY_SIDES = 14;
     private static final double BODY_ARC = Math.toRadians(80);
@@ -74,9 +78,10 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
         Vec3 origin = worm.getPosition(partialTick);
         double travel = worm.diveTravel(partialTick);
         float opening = (float) smooth(worm.opening(partialTick));
+        double risen = smooth(worm.risen(partialTick));
         double exit = worm.surfaceTravel(partialTick) - NOSE;
         List<Row> rows = rows(worm, origin, partialTick, width);
-        drawBody(worm.level(), rows, origin, width, travel, exit, opening, time, pose, buffers);
+        drawBody(worm.level(), rows, origin, width, travel, exit, opening, risen, time, pose, buffers);
         super.render(worm, yaw, partialTick, pose, buffers, light);
     }
 
@@ -117,13 +122,13 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
      * The long back of the worm, riding just clear of the sand from nose to tail. Overlapping rings of plates run its
      * whole length, each sliding against the next, with a double row of blunt fins along the spine.
      */
-    private static void drawBody(Level level, List<Row> rows, Vec3 origin, double width, double travel, double exit, float opening, double time,
+    private static void drawBody(Level level, List<Row> rows, Vec3 origin, double width, double travel, double exit, float opening, double risen, double time,
                                  PoseStack poses, MultiBufferSource buffers) {
         PoseStack.Pose pose = poses.last();
         VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(PLATES));
         double[] heights = spine(level, rows, width);
-        int sides = opening > 0 ? RAISED_SIDES : BODY_SIDES;
-        double arc = opening > 0 ? RAISED_ARC : BODY_ARC;
+        int sides = risen > 0 ? RAISED_SIDES : BODY_SIDES;
+        double arc = risen > 0 ? RAISED_ARC : BODY_ARC;
         int rings = (int) ((WormEntity.BODY_LENGTH + NOSE) / RING);
         for (int ring = 0; ring < rings; ring++) {
             double front = -NOSE + ring * RING;
@@ -136,7 +141,7 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
             int[] colors = {GAP, RIM, HIDE, HIDE};
             Hoop[] hoops = new Hoop[along.length];
             for (int i = 0; i < hoops.length; i++) {
-                hoops[i] = hoop(rows, heights, along[i], travel, exit, flare[i], width, opening);
+                hoops[i] = hoop(rows, heights, along[i], travel, exit, flare[i], width, opening, risen);
             }
             int light = lightAt(level, hoops[0].centre, width);
             float slide = (float) ((ring % 2 == 0 ? time : -time) * width * 0.003);
@@ -154,7 +159,7 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
             }
         }
         if (opening > 0.05 && travel < BURIED) {
-            Hoop front = hoop(rows, heights, -NOSE, travel, exit, 1, width, opening);
+            Hoop front = hoop(rows, heights, -NOSE, travel, exit, 1, width, opening, risen);
             drawOpenMouth(front, origin, time, poses, buffer, lightAt(level, front.centre, width));
         }
     }
@@ -175,7 +180,7 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
      * @param travel how far the body has moved forward since the dive began
      * @param exit   where along the path the body comes out of the ground
      */
-    private static Hoop hoop(List<Row> rows, double[] heights, double along, double travel, double exit, double flare, double width, float opening) {
+    private static Hoop hoop(List<Row> rows, double[] heights, double along, double travel, double exit, double flare, double width, float opening, double risen) {
         double end = WormEntity.BODY_LENGTH;
         double place = along - travel;
         int next = rowAfter(rows, place);
@@ -193,7 +198,7 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
         if (travel > 0) {
             ground = bend(ground, heights[rowAfter(rows, -NOSE)], -place - NOSE, width);
         }
-        double top = ground + width * (SHOWING * girth + REAR * opening * smooth((1.6 - along) / 1.6));
+        double top = ground + width * (SHOWING * girth + REAR * risen * smooth((RISEN - along) / RISEN));
         Vec3 centre = a.centre.lerp(b.centre, part);
         return new Hoop(new Vec3(centre.x, top - radius, centre.z), a.side.lerp(b.side, part).normalize(), radius * flare);
     }
@@ -241,12 +246,12 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
 
     /** The open mouth on the front of the body, facing the way the worm charges. */
     private static void drawOpenMouth(Hoop front, Vec3 origin, double time, PoseStack poses, VertexConsumer buffer, int light) {
-        float r = (float) (front.radius * 0.93);
+        float r = (float) (front.radius * MOUTH);
         Vec3 centre = front.centre.subtract(origin);
         poses.pushPose();
         poses.translate(centre.x, centre.y, centre.z);
         poses.mulPose(new Quaternionf().rotationTo(0, 1, 0, (float) front.side.z, 0, (float) -front.side.x));
-        SinkholeRenderer.drawLip(r, poses.last(), buffer, light);
+        SinkholeRenderer.drawLip(r, false, poses.last(), buffer, light);
         SinkholeRenderer.drawThroat(r, r * 1.9F, -r * 1.9F, time, poses, buffer, light);
         poses.popPose();
     }

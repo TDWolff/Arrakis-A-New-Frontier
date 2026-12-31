@@ -100,7 +100,7 @@ final class WormDust {
     /** A charge throws up far more: a low bank rolling ahead of the mouth, and a ring billowing off the whole rim. */
     void aroundMouth(Vec3 position, Vec3 ahead, float opening) {
         Vec3 side = new Vec3(-ahead.z, 0, ahead.x);
-        double middle = position.y + width * 0.12;
+        double middle = position.y + width * 0.25;
         int puffs = Mth.ceil(MOUTH_PUFFS * amount * opening);
         for (int i = 0; i < puffs; i++) {
             double size = 0.12 + random.nextDouble() * 0.15;

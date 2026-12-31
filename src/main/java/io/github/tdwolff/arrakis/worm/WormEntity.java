@@ -37,6 +37,8 @@ public class WormEntity extends Entity {
     /** Ticks for the head to rear up and the mouth to open, and to shut again. */
     private static final int OPEN_TICKS = 12;
     private static final int SHUT_TICKS = 15;
+    /** How much of the way to its prey a charging worm spends rising out of the sand. */
+    private static final double RISE_SHARE = 0.7;
     /** A charge covers this many widths, enough to run down a sprinting player. Then the worm gives up and dives. */
     private static final double CHARGE_LENGTH = 3.5;
     /** After a catch it carries on this far before going under. */
@@ -81,6 +83,8 @@ public class WormEntity extends Entity {
     private float lastStrength;
     private float opening;
     private float lastOpening;
+    private float risen;
+    private float lastRisen;
     /** Client only: where the worm came up, and how far it has moved since, in widths. */
     private Vec3 surfacedAt;
     private double surfaced;
@@ -120,6 +124,11 @@ public class WormEntity extends Entity {
     /** How far the head is reared up with its mouth open, from 0 to 1. */
     public float opening(float partialTick) {
         return Mth.lerp(partialTick, lastOpening, opening);
+    }
+
+    /** How far it has risen out of the sand to charge, from 0 to 1. This takes longer than opening the mouth. */
+    public float risen(float partialTick) {
+        return Mth.lerp(partialTick, lastRisen, risen);
     }
 
     /** Settles how this worm will strike. Left alone, it charges most of the time and rarely comes from below. */
@@ -363,7 +372,7 @@ public class WormEntity extends Entity {
             Vec3 way = entity.position().subtract(position());
             double forward = way.dot(ahead);
             if (forward > -0.5 * width && forward < 0.35 * width && Math.abs(way.dot(side)) < MOUTH * width
-                    && way.y > -0.35 * width && way.y < 0.6 * width) {
+                    && way.y > -0.35 * width && way.y < 0.75 * width) {
                 SinkholeEntity.swallow(level, entity);
                 if (entity instanceof Player) {
                     charged = Math.max(charged, CHARGE_LENGTH - FOLLOW_THROUGH);
@@ -402,6 +411,10 @@ public class WormEntity extends Entity {
         double width = age().width;
         lastOpening = opening;
         opening = Mth.clamp(opening + (isCharging() && !isDiving() ? 1F / OPEN_TICKS : -1F / SHUT_TICKS), 0, 1);
+        lastRisen = risen;
+        // Bigger worms take longer to reach their prey, and longer to rise.
+        float riseTicks = (float) (STRIKE * width / age().chargeSpeed * RISE_SHARE);
+        risen = Mth.clamp(risen + (isCharging() && !isDiving() ? 1 / riseTicks : -1F / SHUT_TICKS), 0, 1);
         if (isDiving()) {
             lastSurfaced = surfaced;
             divingFor++;

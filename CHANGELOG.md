@@ -10,6 +10,9 @@ Each version's section is also published as the description of its GitHub releas
 - **Noise line.** Everyone can now see the noise they make on the sand: a dark orange line above your bars that jumps with every step, further the more has built up. When a worm hears you it turns red and goes wild until the worm loses you. It hides when there is nothing to show.
 - The mod has a logo, with our own grandfather worm on it.
 
+### Changed
+- **Charging worms** no longer swell at the mouth. It stays as wide as the body, and the worm rises further out of the sand as it closes in, until only the bottom quarter of its mouth is under. The mouth also catches things slightly higher up, to match.
+
 ## [0.0.5-alpha] - 2026-12-30
 
 Decide who you are. The first time you join, you build a character whose homeworld and background change how you survive the desert. This is a test build, so expect rough edges, and back up any world you care about.
