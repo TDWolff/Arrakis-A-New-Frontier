@@ -5,6 +5,8 @@ import io.github.tdwolff.arrakis.ArrakisConfig;
 import io.github.tdwolff.arrakis.character.Character;
 import io.github.tdwolff.arrakis.character.Characters;
 import io.github.tdwolff.arrakis.registry.ArrakisAttachments;
+import io.github.tdwolff.arrakis.storm.Sandstorms;
+import io.github.tdwolff.arrakis.storm.StormHarm;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -77,7 +79,8 @@ public final class Thirst {
         Level level = player.level();
         boolean onSand = level.getBlockState(player.getOnPos()).is(BlockTags.SAND);
         if (player.tickCount % SUN_CHECK_TICKS == 0) {
-            data.sunlight = sunlight(level, player.getEyePosition(), level.getTimeOfDay(1));
+            // Hardly any sun gets through a storm.
+            data.sunlight = Sandstorms.isFierce(level, player.getX(), player.getZ()) ? 0 : sunlight(level, player.getEyePosition(), level.getTimeOfDay(1));
         }
         Character character = Characters.of(player);
         double heatChange = heatChange(player.isSprinting(), data.sunlight, onSand);
@@ -85,7 +88,7 @@ public final class Thirst {
             heatChange *= character.heatGain();
         }
         boolean changed = data.setHeat(data.heat() + heatChange);
-        double rate = rate(player.isSprinting(), data.sunlight, data.heat());
+        double rate = rate(player.isSprinting(), data.sunlight, data.heat()) * (StormHarm.isExposed(player) ? StormHarm.THIRST : 1);
         double lost = rate * (character == null ? 1 : character.waterUse()) * ThirstData.FULL / ArrakisConfig.WATER_TICKS.get();
         double share = StillsuitItem.caught(player);
         // Someone who has run dry has nothing left to catch.

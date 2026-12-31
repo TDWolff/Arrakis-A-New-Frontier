@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sandstorms</title>
+<style>:root{--ink:#2a1812;--pale:#f3dcb4;--rust:#8a3c17}*{box-sizing:border-box;min-width:0}body{margin:0;background:#d9a566;color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif}.w{max-width:1100px;margin:auto;padding:24px 16px}h1,h2{line-height:1.1;margin:0}h2{margin-top:36px}p{margin:8px 0;max-width:68ch}.row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 12px}button{font:inherit;font-weight:700;min-height:44px;padding:6px 16px;border:2px solid var(--ink);background:var(--pale);color:var(--ink);cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--pale)}:focus-visible{outline:3px solid #1f6fd6;outline-offset:2px}#v{display:block;width:100%;height:min(62vh,580px);cursor:grab;touch-action:pan-y;background:#dcc49a}.bar{display:flex;gap:12px;align-items:center;margin-top:12px}.bar input{flex:1;accent-color:var(--ink);min-height:32px}#clock{font-weight:700;min-width:15ch}#say{font-weight:700;min-height:3em;margin-top:6px}table{border-collapse:collapse;width:100%;margin-top:12px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #2a181255;vertical-align:top}.t{overflow-x:auto}li{margin:6px 0;max-width:68ch}</style></head><body><main class="w">
+<h1>Sandstorms</h1><p>How storms work in the game. Press play, or drag the slider. Drag the picture to look around.</p>
+<div class="row" id="views"></div><canvas id="v"></canvas>
+<div class="bar"><button id="play">Play</button><input id="time" type="range" min="0" max="310" step="0.1" value="0" aria-label="Time in the storm"><span id="clock"></span></div><p id="say"></p>
+<h2>How it goes</h2><div class="t"><table><tr><th>When</th><th>What happens</th></tr>
+<tr><td>1½ minutes before</td><td>The wind picks up and a brown wall shows on the horizon. You can see which way it is coming from.</td></tr>
+<tr><td>Last 20 seconds</td><td>The sky goes dark orange and the wall towers over you. It is faster than a sprint, so running away does not work. Running to shelter does.</td></tr>
+<tr><td>3 minutes inside</td><td>Sand flies past and you see about 6 blocks. How bad it is depends on where you are.</td></tr>
+<tr><td>After</td><td>The air clears within a few seconds.</td></tr></table></div>
+<h2>Where you are matters</h2><div class="t"><table><tr><th>Place</th><th>You see</th><th>Water</th><th>Health</th></tr>
+<tr><td>In the open</td><td>6 blocks</td><td>3 times as fast</td><td>Half a heart every 4 seconds. A sealed stillsuit stops it.</td></tr>
+<tr><td>Behind something solid</td><td>14 blocks</td><td>As usual</td><td>Safe</td></tr>
+<tr><td>Indoors or in a cave</td><td>Everything inside</td><td>As usual</td><td>Safe</td></tr></table></div>
+<h2>The twist: worms can't hear you</h2><p>The storm drowns out your steps, so no worm comes while it blows. With a sealed stillsuit and enough water, a storm is the safest time to cross open sand, if you can find your way with 6 blocks of sight.</p>
+<h2>The rest</h2><ul><li>Every 3 days there is a 50/50 chance of one, at any hour. Never in your first 2 days.</li><li>Shelter works like shade does now: any solid block between you and the wind counts, so a wall you put up in a hurry will do.</li><li>Nothing you built gets damaged. Farms dry out unless they are covered or sheltered, and dew collectors gather nothing until it is over.</li><li>Mice dig themselves in.</li></ul></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>
+const T=THREE,$=i=>document.getElementById(i),cv=$('v'),R=new T.WebGLRenderer({canvas:cv,antialias:true}),S=new T.Scene(),C=new T.PerspectiveCamera(65,1,.1,3000);R.setPixelRatio(Math.min(devicePixelRatio,2));
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,smooth=(a,b,v)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v)};let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+// The storm comes from the west (-x) at 8 blocks a second and is 1,440 blocks long.
+const SPEED=8,WARN=90,LAST=180,front=t=>(t-WARN)*SPEED,END=310;
+// ---- land ----
+const N=90,H=(x,z)=>Math.floor(5+2.2*Math.sin(x*.05+z*.02)+1.6*Math.sin(z*.07-x*.025+1)+.8*Math.sin(x*.13+2));
+const FLOOR=3,near=(x,z)=>Math.hypot(Math.max(0,-4-x,x-24),Math.max(0,Math.abs(z)-16));
+const land=(x,z)=>Math.round(mix(FLOOR,H(x,z),smooth(0,14,near(x,z))));
+const ROCKS=[[4,0,9,11,12],[-52,-46,9,7,9],[52,-40,14,10,15],[34,58,10,13,10]];
+function rockTop(x,z){let top=0;for(const[a,b,rx,rz,h]of ROCKS){const d=Math.max(Math.abs(x-a)/rx,Math.abs(z-b)/rz)+.13*Math.sin(x*.9+b)*Math.sin(z*.8+a);if(d<1)top=Math.max(top,FLOOR+h-(d>.82?4:d>.6?1:0))}return top}
+const cave=(x,y,z)=>x>=5&&x<=14&&Math.abs(z)<=2&&y>=FLOOR&&y<FLOOR+3;
+const kind=(x,y,z)=>cave(x,y,z)?0:y<rockTop(x,z)&&rockTop(x,z)>0?2:y<land(x,z)?1:0;
+const F=[[[1,0,0],.68,[[1,1,1],[1,1,0],[1,0,0],[1,0,1]]],[[-1,0,0],.68,[[0,1,0],[0,1,1],[0,0,1],[0,0,0]]],[[0,1,0],1,[[0,1,0],[1,1,0],[1,1,1],[0,1,1]]],[[0,-1,0],.55,[[0,0,1],[1,0,1],[1,0,0],[0,0,0]]],[[0,0,1],.84,[[0,1,1],[1,1,1],[1,0,1],[0,0,1]]],[[0,0,-1],.84,[[1,1,0],[0,1,0],[0,0,0],[1,0,0]]]];
+const geo={1:{p:[],u:[],c:[],i:[]},2:{p:[],u:[],c:[],i:[]}};
+for(let x=-N;x<N;x++)for(let z=-N;z<N;z++){const top=Math.max(land(x,z),rockTop(x,z));for(let y=-1;y<top;y++){const k=kind(x,y,z);if(!k)continue;for(const[d,l,q]of F){if(y+d[1]<-1||kind(x+d[0],y+d[1],z+d[2]))continue;const inside=cave(x+d[0],y+d[1],z+d[2]),g=geo[k],n=g.p.length/3,s=inside?l*mix(.34,.8,smooth(6,14,x)):l,torch=inside?1:0;q.forEach((c,i)=>{g.p.push(x+c[0],y+c[1],z+c[2]);g.u.push(i%3?1:0,i<2?1:0);g.c.push(s*(1+.55*torch*(x<9)),s*(1+.25*torch*(x<9)),s)});g.i.push(n,n+1,n+2,n,n+2,n+3)}}}
+const tex=u=>{const t=new T.TextureLoader().load(u,()=>draw());t.magFilter=T.NearestFilter;t.minFilter=T.NearestMipmapLinearFilter;return t},SANDT=tex('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAABJklEQVR4nF1SQXLEIAxziRLI+MBL+7L+qL/gwCwkYqYHtW5mc2CIEUKy9fH99Tl6N7PizmvO19gA7OBNrYvcgEV6rbwmzMzMsGP0rjMz0zUdea1m1lsTL3hNMZlZgLTBkXlTuOBNvDlf41nSprjrV5t8FjPjzWSPb/H3shTymrzZW8MOHHmRZpbkBjsWmc+yAcX9zTGOPHqXGZgZrym5wvXW8lnkSiDZ0JqeJakM9CIlTE6K+yKThMrZm418lkXqZTFuQJqvEUNQ6YmLdhX33toi0waIUuMUVHeK+wb01qRZnUU4U/U3FEcOY17r8/0UB7zm4j9UPY0RRQiSqqN35Wf0HqIFCnrNKmlSxd1rDcriLnmRPz2+4Y8DOyKhanQkUtNQthf5A5e5LTztF9ZXAAAAAElFTkSuQmCC'),ROCKT=tex('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAABBUlEQVR4nG1SMW7DMAxkAUoGgsR2hgINEnhKprynz+mf+ooseUA+kKFjUwkCKHvocMhZkMPBoOkjeXfm2/fXp1mWZzSNFxFUmsZXiYgoQQyzzMoy0RDTZr3q+lYW8fj9Yw6YiKh3apYv19uy4XzaY5tZBiyPk+ZxwjfMCDEB7Z2GmLxTvALmnSpB2IjnUgDyEJN2fRti4uAyDoePqtL1rV6uN/KpjHopTIfdtmSPBNTPpz1oeKezrZBiljfrlVmGIVzCzfOPq4iW3mMhOucNFdHj8E4f6Wnprw67LShCQx4ncKCP7J81MLzTPE7lmZT5/f4jIko3OfilmzRNy9umjPKeGVDyD6nonvmYcHD0AAAAAElFTkSuQmCC'),landMats=[];
+for(const k of[1,2]){const g=new T.BufferGeometry(),o=geo[k];g.setAttribute('position',new T.Float32BufferAttribute(o.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(o.u,2));g.setAttribute('color',new T.Float32BufferAttribute(o.c,3));g.setIndex(o.i);const m=new T.MeshBasicMaterial({map:k===1?SANDT:ROCKT,vertexColors:true,side:T.DoubleSide});landMats.push(m);S.add(new T.Mesh(g,m))}
+const farMat=new T.MeshBasicMaterial({color:'#d09a5c'}),far=new T.Mesh(new T.RingGeometry(N-4,2600,48),farMat);far.rotation.x=-Math.PI/2;far.position.y=2.4;S.add(far);
+const torch=new T.Mesh(new T.BoxGeometry(.13,.6,.13),new T.MeshBasicMaterial({color:'#ffd27a',fog:false}));torch.position.set(7.5,FLOOR+1.5,-1.8);S.add(torch);
+S.fog=new T.Fog('#e5c898',200,900);
+// ---- the wall: blocky puffs, like the dust worms throw up ----
+function puff(){const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');for(let i=0;i<16;i++)for(let j=0;j<16;j++){const d=Math.hypot(i-7.5,j-7.5)/8+(rnd()-.5)*.28;if(d<1){const v=200+Math.floor(rnd()*4)*18;x.fillStyle=`rgba(${v},${v},${v},${d<.6?1:d<.82?.75:.4})`;x.fillRect(i,j,1,1)}}const t=new T.CanvasTexture(c);t.magFilter=T.NearestFilter;return t}
+const COUNT=1500,TALL=125,wall=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:puff(),transparent:true,depthWrite:false,fog:false}),COUNT),bits=[];wall.frustumCulled=false;wall.renderOrder=2;
+for(let i=0;i<COUNT;i++){const up=Math.pow(rnd(),1.25),deep=rnd();bits.push({x:-deep*130-up*up*55,y:up*TALL,z:(rnd()-.5)*1500,s:mix(38,82,rnd())*mix(.75,1.1,up),a:rnd()*6.28,v:.25+rnd()*.5,l:rnd()})}
+S.add(wall);const backing=new T.Mesh(new T.BoxGeometry(LAST*SPEED-260,TALL*.86,1500),new T.MeshBasicMaterial({color:'#8a5128',fog:false}));S.add(backing);
+// ---- sand flying past ----
+const FLY=900,fly=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({transparent:true,fog:false,color:'#ffffff'}),FLY),grains=[];fly.frustumCulled=false;fly.renderOrder=3;
+for(let i=0;i<FLY;i++){grains.push({x:rnd(),y:rnd(),z:rnd(),v:.8+rnd()*.7,s:.018+rnd()*rnd()*.05});fly.setColorAt(i,new T.Color(['#e9bd80','#d19a59','#b97a3d','#f3d6a4'][i%4]))}S.add(fly);
+// Thicker gusts rolling past inside the storm, so that the air is never one flat colour.
+const GUSTS=70,gust=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:puff(),transparent:true,depthWrite:false,fog:false,opacity:.2}),GUSTS),gusts=[];gust.frustumCulled=false;gust.renderOrder=2;
+for(let i=0;i<GUSTS;i++){gusts.push({x:rnd(),y:rnd(),z:rnd(),s:mix(5,13,rnd()),v:.7+rnd()*.6});gust.setColorAt(i,new T.Color(['#c98645','#7a431d','#dba164','#92552a'][i%4]))}S.add(gust);
+// ---- views ----
+const VIEWS=[{n:'On a rock',at:[1,FLOOR+13.6,2],yaw:-1.57,pitch:.02,open:1},{n:'Caught in the open',at:[-34,0,24],yaw:-1.2,pitch:.08,open:1},{n:'Behind a rock',at:[18.5,0,2],yaw:-.62,pitch:.14,open:0},{n:'In a cave',at:[7.6,FLOOR+1.62,.6],yaw:1.6,pitch:0,open:-1},{n:'From above',at:[150,95,165],yaw:-.95,pitch:-.33,open:2}];
+VIEWS.forEach(v=>{if(!v.at[1])v.at[1]=land(Math.floor(v.at[0]),Math.floor(v.at[2]))+1.62});
+let view=VIEWS[0],yaw=view.yaw,pitch=view.pitch,time=0,playing=false,wind=0;
+const buttons=VIEWS.map(v=>{const b=document.createElement('button');b.textContent=v.n;b.onclick=()=>pick(v);$('views').append(b);return b});
+function pick(v){view=v;yaw=v.yaw;pitch=v.pitch;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',VIEWS[i]===v));draw()}
+const col=(a,b,t)=>new T.Color(a).lerp(new T.Color(b),t),M=new T.Matrix4(),P=new T.Vector3(),Q=new T.Quaternion(),Z=new T.Vector3();
+// Rock between a spot and the wind.
+function sheltered(x,y,z){if(cave(Math.floor(x),Math.floor(y),Math.floor(z)))return true;for(let d=1;d<=14;d+=1)if(kind(Math.floor(x-d),Math.floor(y),Math.floor(z)))return true;return false}
+function draw(){const b=cv.getBoundingClientRect();if(!b.width)return;R.setSize(b.width,b.height,false);C.aspect=b.width/b.height;C.fov=view.open===2?50:70;C.updateProjectionMatrix();C.position.set(...view.at);C.rotation.order='YXZ';C.rotation.set(pitch,-yaw,0);C.updateMatrixWorld();
+ const f=front(time),cx=view.at[0],above=view.open===2,gap=cx-f,inside=above?0:smooth(6,-26,gap)*(1-smooth(-LAST*SPEED+30,-LAST*SPEED-40,gap)),close=clamp(1-Math.max(0,gap)/560)*(gap<-LAST*SPEED?1-smooth(0,160,-gap-LAST*SPEED):1),dark=above?close*.35:Math.max(inside,close*close*.75);
+ const sky=col('#ecd2a2','#a9632c',dark).lerp(new T.Color('#7d4a24'),view.open===0?inside*.3:inside*.12);S.background=sky;S.fog.color=sky;
+ const see=view.open===1?6:view.open===0?14:17;S.fog.near=mix(260,view.open===1?.5:view.open===0?2:7,Math.pow(inside,.35));S.fog.far=above?1500:mix(1100,see*1.25,Math.pow(inside,.22));
+ const lit=mix(1,.62,dark);landMats.forEach(m=>m.color.setScalar(lit));farMat.color.set('#cf9a5e').multiplyScalar(lit);
+ torch.visible=true;
+ // Puffs, furthest first.
+ const seen=above?1:1-smooth(0,.55,inside);wall.visible=seen>.01;wall.material.opacity=.94*seen;backing.visible=seen>.5&&f>-900;backing.position.set(f-135-(LAST*SPEED-260)/2,TALL*.4,0);
+ if(wall.visible){const list=bits.map(p=>{const roll=time*p.v+p.a;return{p,x:f+p.x+Math.cos(roll)*7,y:p.y+Math.sin(roll)*6,z:p.z}});list.forEach(o=>o.d=(o.x-C.position.x)**2+(o.y-C.position.y)**2+(o.z-C.position.z)**2);list.sort((a,b)=>b.d-a.d);
+  list.forEach((o,i)=>{const n=above?1:smooth(12,60,Math.sqrt(o.d));M.compose(P.set(o.x,o.y,o.z),C.quaternion,Z.setScalar(o.p.s*Math.max(.001,n)));wall.setMatrixAt(i,M);const h=o.y/TALL;wall.setColorAt(i,col('#7c4522','#e0a865',clamp(h*.85+o.p.l*.28)).multiplyScalar(mix(1,.82,dark)))});wall.instanceMatrix.needsUpdate=true;wall.instanceColor.needsUpdate=true}
+ // Flying sand, blowing east. A little of it runs ahead of the wall.
+ const blow=above?0:Math.max(inside,smooth(160,0,gap)*.35*(gap>0));fly.visible=blow>.02;fly.material.opacity=.9;
+ if(fly.visible){const W=view.open===0?44:28,tall=view.open===0?20:11;grains.forEach((g,i)=>{const x=C.position.x+((g.x*W+wind*g.v*22)%W)-W/2,y=C.position.y+g.y*tall-4.5+Math.sin(wind*3+g.x*9)*.25,z=C.position.z+g.z*W-W/2,show=i<FLY*blow&&!kind(Math.floor(x),Math.floor(y),Math.floor(z))&&!sheltered(x,y,z)&&Math.hypot(x-C.position.x,y-C.position.y,z-C.position.z)>2.2;M.compose(P.set(x,y,z),Q.identity(),show?Z.set(g.s*9*g.v,g.s,g.s):Z.setScalar(0));fly.setMatrixAt(i,M)});fly.instanceMatrix.needsUpdate=true}
+ gust.visible=blow>.3;if(gust.visible){const W=52;gust.material.opacity=.24*inside;gusts.forEach((g,i)=>{const x=C.position.x+((g.x*W+wind*g.v*15)%W)-W/2,y=C.position.y+g.y*20-5,z=C.position.z+g.z*W-W/2,n=smooth(5,12,Math.hypot(x-C.position.x,z-C.position.z))*smooth(W/2,W/2-7,Math.abs(x-C.position.x));M.compose(P.set(x,y,z),C.quaternion,Z.setScalar(sheltered(x,y,z)?0:g.s*n));gust.setMatrixAt(i,M)});gust.instanceMatrix.needsUpdate=true}
+ R.render(S,C);
+ const left=WARN-time,s=Math.floor(Math.abs(left)),mm=v=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0');
+ $('clock').textContent=left>0?mm(left)+' until it hits':time<WARN+LAST?mm(WARN+LAST-time)+' left':'It has passed';
+ $('say').textContent=above?'The wall is about 125 blocks tall and moves 8 blocks a second. A sprint is 5.6.':left>20?'A brown wall on the horizon. Time to find shelter.':left>0?'Too late to run far. Get behind something.':time>=WARN+LAST?'The air clears.':view.open===1?'In the open: you see 6 blocks, water runs out 3 times as fast, and the sand cuts you. No worm can hear you.':view.open===0?'Behind a rock: the sand flies past on both sides and over your head. You are safe here.':'In a cave: safe and dry. Wait it out.'}
+let last=0;function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;wind+=dt;if(playing){time+=dt*(time<WARN-16?7:time<WARN+4?2.2:time<WARN+LAST-8?9:4);if(time>=END){time=END;play(false)}$('time').value=time}if(playing||fly.visible)draw();requestAnimationFrame(step)}
+function play(on){playing=on;$('play').textContent=on?'Pause':'Play'}
+$('play').onclick=()=>{if(time>=END)time=0;play(!playing)};$('time').oninput=e=>{play(false);time=+e.target.value;draw()};
+let d;cv.onpointerdown=e=>{d=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointerup=cv.onpointercancel=()=>d=null;cv.onpointermove=e=>{if(!d)return;yaw-=(e.clientX-d[0])*.005;pitch=clamp(pitch+(e.clientY-d[1])*.005,-1.4,1.4);d=[e.clientX,e.clientY];draw()};
+addEventListener('resize',draw);
+// Opens at a fixed moment, such as #1,85: view number and seconds.
+const[hv,ht]=location.hash.slice(1).split(',').map(Number);if(ht){time=ht;$('time').value=ht}pick(VIEWS[hv]||VIEWS[0]);requestAnimationFrame(step);
+</script></body></html>

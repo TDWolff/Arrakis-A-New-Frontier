@@ -3,6 +3,7 @@ package io.github.tdwolff.arrakis.farm;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisGear;
 import io.github.tdwolff.arrakis.registry.FarmBlocks;
+import io.github.tdwolff.arrakis.storm.Sandstorms;
 import io.github.tdwolff.arrakis.water.DewCollectorBlockEntity;
 import io.github.tdwolff.arrakis.water.SleptNights;
 import io.github.tdwolff.arrakis.water.Thirst;
@@ -25,6 +26,8 @@ public final class DampSandBlockEntity extends BlockEntity {
     public static final int SOAKED = 4800;
     /** A plant ripens in two whole nights. */
     public static final int RIPE = 2 * (DewCollectorBlockEntity.DAWN - DewCollectorBlockEntity.DUSK);
+    /** How much faster a storm dries it than the sun. Enough for one storm to dry it all the way. */
+    private static final double STORM_DRIES = 1.5;
     /** Growth at which a plant starts to look bigger. */
     private static final int TUFT = 5000;
     private static final int RING = 12000;
@@ -73,7 +76,11 @@ public final class DampSandBlockEntity extends BlockEntity {
                 grow(night + (step - night) * DAY_GROWTH);
                 if (!getBlockState().getValue(DampSandBlock.COVERED) && water > 0) {
                     float sun = level.dimensionType().timeOfDay(from + step / 2);
-                    water = Math.max(0, water - step * Thirst.sunlight(level, Vec3.atCenterOf(worldPosition).add(0, 0.6, 0), sun));
+                    Vec3 surface = Vec3.atCenterOf(worldPosition).add(0, 0.6, 0);
+                    // Whoever comes back later finds out about the sun they missed, but not about storms.
+                    boolean blown = left <= CHECK_TICKS && Sandstorms.isFierce(level, surface.x, surface.z);
+                    water = Math.max(0, water - step * (!blown ? Thirst.sunlight(level, surface, sun)
+                            : Sandstorms.isSheltered(level, Sandstorms.in(level), surface) ? 0 : STORM_DRIES));
                 }
             }
             if (slept > sleptBefore) {

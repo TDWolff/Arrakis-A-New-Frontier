@@ -71,6 +71,11 @@ public class StillsuitItem extends ArmorItem {
         return (helmet.core + chest.core) / 2 + (leggings == null ? 0 : leggings.leggings) + (boots == null ? 0 : boots.boots);
     }
 
+    /** Whether all four pieces are the real thing, so that not even flying sand gets in. */
+    public static boolean isSealedStillsuit(Player player) {
+        return caught(player) == Kind.STILLSUIT.sealed;
+    }
+
     private static Kind kindIn(Player player, EquipmentSlot slot) {
         return player.getItemBySlot(slot).getItem() instanceof StillsuitItem suit ? suit.kind : null;
     }

@@ -3,6 +3,7 @@ package io.github.tdwolff.arrakis.worm;
 import io.github.tdwolff.arrakis.ArrakisConfig;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
+import io.github.tdwolff.arrakis.storm.Sandstorms;
 import io.github.tdwolff.arrakis.wreck.SafeZones;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -99,8 +100,9 @@ public class ThumperBlockEntity extends BlockEntity {
         if (!pounding && noise == 0) {
             return;
         }
-        // It pounds beside a wreck too, but nothing hears it.
-        boolean unheard = SafeZones.covers(level, worldPosition.getX() + 0.5, worldPosition.getZ() + 0.5);
+        // It pounds beside a wreck and in a storm too, but nothing hears it.
+        boolean unheard = SafeZones.covers(level, worldPosition.getX() + 0.5, worldPosition.getZ() + 0.5)
+                || Sandstorms.isFierce(level, worldPosition.getX() + 0.5, worldPosition.getZ() + 0.5);
         double made = pounding && !unheard ? ArrakisConfig.THUMPER_NOISE.get() : 0;
         noise = Mth.clamp(noise + (made - ArrakisConfig.FADE_ON_SAND.get()) / TICKS_PER_SECOND, 0, WormNoise.MAX);
         setChanged();

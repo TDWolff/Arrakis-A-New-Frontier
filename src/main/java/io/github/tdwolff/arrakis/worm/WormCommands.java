@@ -6,6 +6,8 @@ import io.github.tdwolff.arrakis.registry.ArrakisAttachments;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import io.github.tdwolff.arrakis.storm.Sandstorm;
+import io.github.tdwolff.arrakis.storm.Sandstorms;
 import io.github.tdwolff.arrakis.water.Thirst;
 import io.github.tdwolff.arrakis.water.ThirstData;
 import net.minecraft.commands.CommandSourceStack;
@@ -20,6 +22,9 @@ import java.util.List;
 
 /** Operator commands for testing and tuning. */
 public final class WormCommands {
+    /** Ticks until a storm arrives that nobody wants to wait for. */
+    private static final int SOON = 200;
+
     private WormCommands() {}
 
     public static void onRegister(RegisterCommandsEvent event) {
@@ -39,6 +44,13 @@ public final class WormCommands {
                         .then(Commands.argument("players", EntityArgument.players())
                                 .executes(context -> reset(context.getSource(), EntityArgument.getPlayers(context, "players"))))))
                 .then(worm)
+                .then(operator("storm").executes(context -> storm(context.getSource(), Sandstorm.WARNING))
+                        .then(Commands.literal("now").executes(context -> storm(context.getSource(), SOON)))
+                        .then(Commands.literal("stop").executes(context -> {
+                            boolean stopped = Sandstorms.of(context.getSource().getLevel()).stop(context.getSource().getLevel());
+                            context.getSource().sendSuccess(() -> Component.translatable(stopped ? "commands.arrakis.storm.stopped" : "commands.arrakis.storm.none"), true);
+                            return stopped ? 1 : 0;
+                        })))
                 .then(operator("water").then(Commands.argument("amount", IntegerArgumentType.integer(0, ThirstData.FULL)).executes(context -> {
                     int amount = IntegerArgumentType.getInteger(context, "amount");
                     Thirst.setWater(context.getSource().getPlayerOrException(), amount);
@@ -83,6 +95,17 @@ public final class WormCommands {
                 ? Component.translatable("commands.arrakis.character.reset", players.iterator().next().getDisplayName())
                 : Component.translatable("commands.arrakis.character.reset.many", players.size()), true);
         return players.size();
+    }
+
+    private static int storm(CommandSourceStack source, int arrival) throws CommandSyntaxException {
+        var player = source.getPlayerOrException();
+        if (!player.level().dimensionTypeRegistration().is(Sandstorms.STORMY) || !player.level().getGameRules().getBoolean(Sandstorms.rule)) {
+            source.sendFailure(Component.translatable("commands.arrakis.storm.never"));
+            return 0;
+        }
+        Sandstorms.of(player.serverLevel()).start(player.serverLevel(), player, arrival);
+        source.sendSuccess(() -> Component.translatable("commands.arrakis.storm.coming", arrival / 20), true);
+        return 1;
     }
 
     /** Sends a worm to where the operator is standing, even in creative mode. */

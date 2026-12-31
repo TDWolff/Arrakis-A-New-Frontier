@@ -9,8 +9,10 @@ import io.github.tdwolff.arrakis.registry.ArrakisGear;
 import io.github.tdwolff.arrakis.water.WaterJugItem;
 import io.github.tdwolff.arrakis.water.SipPayload;
 import io.github.tdwolff.arrakis.worm.WormEntity;
+import net.minecraft.client.Camera;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -31,6 +33,7 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.joml.Matrix4f;
 
 @Mod(value = Arrakis.MOD_ID, dist = Dist.CLIENT)
 public final class ArrakisClient {
@@ -50,6 +53,7 @@ public final class ArrakisClient {
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> {
             CharacterClient.tick(Minecraft.getInstance(), FOCUS);
             Seismograph.tick(Minecraft.getInstance());
+            StormView.tick(Minecraft.getInstance());
             while (SIP.consumeClick()) {
                 if (Minecraft.getInstance().player != null) {
                     PacketDistributor.sendToServer(new SipPayload());
@@ -85,6 +89,7 @@ public final class ArrakisClient {
             event.registerAbove(VanillaGuiLayers.AIR_LEVEL, Arrakis.id("seismograph"), Seismograph::render);
             // Under the hotbar and the bars, so they stay readable.
             event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, Arrakis.id("heat"), HeatGlow::render);
+            event.registerBelow(Arrakis.id("heat"), Arrakis.id("storm"), StormView::tint);
             event.registerAbove(Arrakis.id("heat"), Arrakis.id("mental_map"), MentalMap::render);
         });
         modBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(() -> ItemProperties.register(
@@ -93,6 +98,9 @@ public final class ArrakisClient {
         modBus.addListener(RegisterParticleProvidersEvent.class,
                 event -> event.registerSpriteSet(ArrakisEntities.SAND_HAZE.get(), sprites ->
                         (options, level, x, y, z, dx, dy, dz) -> new SandHaze(options, level, x, y, z, dx, dy, dz, sprites)));
+        NeoForge.EVENT_BUS.addListener(StormView::fogDistance);
+        NeoForge.EVENT_BUS.addListener(StormView::fogColour);
+        NeoForge.EVENT_BUS.addListener(StormDust::render);
         NeoForge.EVENT_BUS.addListener(ThatchBedSleeper::before);
         NeoForge.EVENT_BUS.addListener(ThatchBedSleeper::after);
         NeoForge.EVENT_BUS.addListener(EntityJoinLevelEvent.class, event -> {
@@ -106,6 +114,13 @@ public final class ArrakisClient {
     private static final class ArrakisSky extends DimensionSpecialEffects {
         private ArrakisSky() {
             super(Float.NaN, true, SkyType.NORMAL, false, false);
+        }
+
+        /** Inside a storm there is nothing but dust to see up there. */
+        @Override
+        public boolean renderSky(ClientLevel level, int ticks, float partialTick, Matrix4f modelView, Camera camera, Matrix4f projection,
+                                 boolean isFoggy, Runnable setupFog) {
+            return StormView.hidesSky();
         }
 
         @Override

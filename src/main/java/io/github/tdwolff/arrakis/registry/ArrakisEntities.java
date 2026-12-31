@@ -50,6 +50,12 @@ public final class ArrakisEntities {
     public static final DeferredHolder<SoundEvent, SoundEvent> THUMPER_THUMP = SOUNDS.register("thumper.thump",
             id -> SoundEvent.createVariableRangeEvent(id));
 
+    /** Heard from far off, and the hiss of the sand once it is all around. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> STORM_ROAR = SOUNDS.register("storm.roar",
+            id -> SoundEvent.createVariableRangeEvent(id));
+    public static final DeferredHolder<SoundEvent, SoundEvent> STORM_SAND = SOUNDS.register("storm.sand",
+            id -> SoundEvent.createVariableRangeEvent(id));
+
     public static final DeferredHolder<ParticleType<?>, SandHazeOptions.Type> SAND_HAZE =
             PARTICLES.register("sand_haze", SandHazeOptions.Type::new);
 

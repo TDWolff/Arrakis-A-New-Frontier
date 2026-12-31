@@ -7,6 +7,7 @@ Each version's section is also published as the description of its GitHub releas
 ## [Unreleased]
 
 ### Added
+- **Sandstorms.** Every 3 days there is a 50/50 chance that a wall of dust rolls in over the horizon. You have a minute and a half to find shelter, and it takes 3 minutes to pass. In the open you see about 6 blocks, water runs out 3 times as fast and the sand cuts you, unless you wear a full stillsuit. Anything solid between you and the wind keeps you safe. Worms can't hear a thing while it blows. The `arrakisSandstorms` game rule turns storms off, and the server config sets how often they come.
 - A focusing Mentat now recalls the nearest small, medium and large wreck, as far as 1,600 blocks away.
 
 ## [0.0.8-alpha] - 2026-12-31

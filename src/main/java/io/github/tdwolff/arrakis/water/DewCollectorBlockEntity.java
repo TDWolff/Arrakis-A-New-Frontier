@@ -2,6 +2,7 @@ package io.github.tdwolff.arrakis.water;
 
 import io.github.tdwolff.arrakis.farm.DampSandBlock;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
+import io.github.tdwolff.arrakis.storm.Sandstorms;
 import io.github.tdwolff.arrakis.worm.WormHearing;
 import io.github.tdwolff.arrakis.worm.WormTerrain;
 import net.minecraft.core.BlockPos;
@@ -88,11 +89,12 @@ public class DewCollectorBlockEntity extends BlockEntity {
         setChanged();
     }
 
-    /** Whether it stands on rock under open sky. */
+    /** Whether it stands on rock under open sky, out of any storm. */
     public boolean canGather() {
         // Looks for blocks overhead rather than sky light, which lags behind when a roof goes up.
         return level != null && level.getBlockState(worldPosition.below()).is(WormHearing.WORM_PROOF)
-                && WormTerrain.height(level, worldPosition.getX(), worldPosition.getZ()) <= worldPosition.getY() + 1;
+                && WormTerrain.height(level, worldPosition.getX(), worldPosition.getZ()) <= worldPosition.getY() + 1
+                && !Sandstorms.isFierce(level, worldPosition.getX() + 0.5, worldPosition.getZ() + 0.5);
     }
 
     public int drinks() {

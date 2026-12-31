@@ -3,6 +3,8 @@ package io.github.tdwolff.arrakis.nature;
 import io.github.tdwolff.arrakis.character.Background;
 import io.github.tdwolff.arrakis.character.Character;
 import io.github.tdwolff.arrakis.character.Characters;
+import io.github.tdwolff.arrakis.storm.Sandstorm;
+import io.github.tdwolff.arrakis.storm.Sandstorms;
 import io.github.tdwolff.arrakis.water.Thirst;
 import io.github.tdwolff.arrakis.worm.WormHearing;
 import net.minecraft.core.BlockPos;
@@ -67,7 +69,8 @@ public class DesertMouse extends PathfinderMob {
     /** On sand or rock, at night or in the shade. */
     public static boolean canSpawn(EntityType<DesertMouse> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         BlockState ground = level.getBlockState(pos.below());
-        return (ground.is(BlockTags.SAND) || ground.is(WormHearing.WORM_PROOF)) && isShaded(level.getLevel(), Vec3.atBottomCenterOf(pos));
+        return (ground.is(BlockTags.SAND) || ground.is(WormHearing.WORM_PROOF)) && isShaded(level.getLevel(), Vec3.atBottomCenterOf(pos))
+                && !Sandstorms.isFierce(level.getLevel(), pos.getX(), pos.getZ());
     }
 
     private static boolean isShaded(Level level, Vec3 feet) {
@@ -108,7 +111,9 @@ public class DesertMouse extends PathfinderMob {
         super.customServerAiStep();
         if (tickCount % CHECK_TICKS == 0) {
             sunnyChecks = isShaded(level(), position()) ? 0 : sunnyChecks + 1;
-            if (sunnyChecks > BURROW_AFTER && onGround() && !isPersistenceRequired() && !hasCustomName()) {
+            Sandstorm storm = Sandstorms.in(level());
+            boolean blown = storm != null && Sandstorms.isFierce(level(), getX(), getZ()) && !Sandstorms.isSheltered(level(), storm, getEyePosition());
+            if ((blown || sunnyChecks > BURROW_AFTER) && onGround() && !isPersistenceRequired() && !hasCustomName()) {
                 burrow((ServerLevel) level());
             }
         }

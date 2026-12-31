@@ -12,6 +12,9 @@ import io.github.tdwolff.arrakis.registry.ArrakisEntities;
 import io.github.tdwolff.arrakis.registry.ArrakisGear;
 import io.github.tdwolff.arrakis.registry.FarmBlocks;
 import io.github.tdwolff.arrakis.registry.WreckBlocks;
+import io.github.tdwolff.arrakis.storm.Sandstorms;
+import io.github.tdwolff.arrakis.storm.StormHarm;
+import io.github.tdwolff.arrakis.storm.StormPayload;
 import io.github.tdwolff.arrakis.water.SipPayload;
 import io.github.tdwolff.arrakis.water.SleptNights;
 import io.github.tdwolff.arrakis.water.Thirst;
@@ -62,7 +65,8 @@ public final class Arrakis {
                 .playToServer(SipPayload.TYPE, SipPayload.CODEC, SipPayload::handle)
                 .playToServer(ChooseCharacterPayload.TYPE, ChooseCharacterPayload.CODEC, ChooseCharacterPayload::handle)
                 .playToServer(RecallPayload.TYPE, RecallPayload.CODEC, RecallPayload::handle)
-                .playToClient(RecalledPayload.TYPE, RecalledPayload.CODEC, (payload, context) -> MentalMapSink.accept(payload.places())));
+                .playToClient(RecalledPayload.TYPE, RecalledPayload.CODEC, (payload, context) -> MentalMapSink.accept(payload.places()))
+                .playToClient(StormPayload.TYPE, StormPayload.CODEC, StormPayload::handle));
         NeoForge.EVENT_BUS.addListener(Characters::onLogin);
         NeoForge.EVENT_BUS.addListener(Characters::onRespawn);
         NeoForge.EVENT_BUS.addListener(Characters::onChangeDimension);
@@ -70,7 +74,15 @@ public final class Arrakis {
         NeoForge.EVENT_BUS.addListener(Characters::onDamage);
         NeoForge.EVENT_BUS.addListener(ArrakisSpawn::onCreateSpawn);
         NeoForge.EVENT_BUS.addListener(OwnWildlife::onPhantoms);
-        modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(Thirst::registerRule));
+        modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> {
+            Thirst.registerRule();
+            Sandstorms.registerRule();
+        }));
+        NeoForge.EVENT_BUS.addListener(Sandstorms::onLogin);
+        NeoForge.EVENT_BUS.addListener(Sandstorms::onRespawn);
+        NeoForge.EVENT_BUS.addListener(Sandstorms::onChangeDimension);
+        NeoForge.EVENT_BUS.addListener(Sandstorms::onLevelTick);
+        NeoForge.EVENT_BUS.addListener(StormHarm::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(WormHearing::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Thirst::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Thirst::onHeal);

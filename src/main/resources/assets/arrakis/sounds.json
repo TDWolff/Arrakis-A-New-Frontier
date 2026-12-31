@@ -19,5 +19,17 @@
     "sounds": [
       "arrakis:thumper/thump"
     ]
+  },
+  "storm.roar": {
+    "subtitle": "subtitles.arrakis.storm.roar",
+    "sounds": [
+      "arrakis:storm/roar"
+    ]
+  },
+  "storm.sand": {
+    "subtitle": "subtitles.arrakis.storm.sand",
+    "sounds": [
+      "arrakis:storm/sand"
+    ]
   }
 }

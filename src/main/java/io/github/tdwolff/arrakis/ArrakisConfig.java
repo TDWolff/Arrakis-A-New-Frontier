@@ -17,6 +17,9 @@ public final class ArrakisConfig {
     public static final ModConfigSpec.IntValue DEEP_DESERT_DISTANCE;
     public static final ModConfigSpec.DoubleValue FROM_BELOW_CHANCE;
 
+    public static final ModConfigSpec.DoubleValue STORM_DAYS;
+    public static final ModConfigSpec.DoubleValue STORM_CHANCE;
+
     public static final ModConfigSpec.IntValue WATER_TICKS;
     public static final ModConfigSpec.IntValue HEAT_TICKS;
     public static final ModConfigSpec.IntValue COOL_TICKS;
@@ -38,6 +41,11 @@ public final class ArrakisConfig {
                 .defineInRange("deepDesertDistance", 2000, 0, 30_000_000);
         FROM_BELOW_CHANCE = builder.comment("How often a worm opens a sinkhole beneath its prey instead of charging it, from 0 to 1")
                 .defineInRange("fromBelowChance", 0.15, 0, 1);
+        builder.pop();
+        builder.push("sandstorms");
+        STORM_DAYS = builder.comment("Days between one chance of a sandstorm and the next, give or take half a day")
+                .defineInRange("daysBetweenChances", 3.0, 0.1, 10_000);
+        STORM_CHANCE = builder.comment("How likely a storm is each time, from 0 to 1").defineInRange("stormChance", 0.5, 0, 1);
         builder.pop();
         builder.push("water");
         WATER_TICKS = builder.comment("Ticks a full bar of water lasts when taking it easy in the open. Sprinting and heat use it faster.")
