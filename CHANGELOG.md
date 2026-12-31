@@ -12,6 +12,9 @@ Each version's section is also published as the description of its GitHub releas
 - **Growing scrub bushes.** A stick pushed into damp sand turns into a bush.
 - Dew collectors keep the sand on all four sides of them damp every night.
 
+### Changed
+- The noise line is shorter: as long as your hearts, in the middle of the screen.
+
 ### Fixed
 - Phantoms, pillager patrols and wandering traders no longer turn up on Arrakis.
 

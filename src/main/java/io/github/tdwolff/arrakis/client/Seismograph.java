@@ -12,11 +12,12 @@ import net.minecraft.util.RandomSource;
 import java.util.Arrays;
 
 /**
- * A line across the screen that jumps with every step on the sand, further the more noise has built up. Once a worm has
+ * A short line in the middle of the screen, above the bars, that jumps with every step on the sand, further the more noise has built up. Once a worm has
  * heard the player it turns red and goes wild, until the worm loses them. It is only there when there is noise to show.
  */
 final class Seismograph {
-    private static final int WIDTH = 182;
+    /** As long as the row of hearts. */
+    private static final int WIDTH = 81;
     private static final int PIXELS_PER_TICK = 2;
     /** Room it takes above the bars. */
     private static final int HEIGHT = 24;
