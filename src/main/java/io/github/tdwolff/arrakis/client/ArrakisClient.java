@@ -10,6 +10,7 @@ import io.github.tdwolff.arrakis.worm.WormEntity;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -54,11 +55,19 @@ public final class ArrakisClient {
         });
         modBus.addListener(EntityRenderersEvent.RegisterLayerDefinitions.class,
                 event -> event.registerLayerDefinition(DesertMouseModel.LAYER, DesertMouseModel::create));
+        modBus.addListener(EntityRenderersEvent.AddLayers.class, event -> {
+            for (var model : event.getSkins()) {
+                if (event.getSkin(model) instanceof PlayerRenderer renderer) {
+                    renderer.addLayer(new SpiceEyes(renderer));
+                }
+            }
+        });
         modBus.addListener(ModelEvent.RegisterAdditional.class, event -> event.register(ThumperRenderer.TOP));
         modBus.addListener(RegisterGuiLayersEvent.class, event -> {
             event.registerAbove(VanillaGuiLayers.FOOD_LEVEL, Arrakis.id("thirst"), ThirstBar::render);
             // Under the hotbar and the bars, so they stay readable.
             event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, Arrakis.id("heat"), HeatGlow::render);
+            event.registerAbove(Arrakis.id("heat"), Arrakis.id("mental_map"), MentalMap::render);
         });
         modBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(() -> ItemProperties.register(
                 ArrakisBlocks.WATER_JUG.get(), Arrakis.id("drinks"),

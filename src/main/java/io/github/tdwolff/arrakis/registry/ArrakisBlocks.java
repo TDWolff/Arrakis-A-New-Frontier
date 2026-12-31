@@ -19,12 +19,18 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ColorRGBA;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tiers;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -75,6 +81,9 @@ public final class ArrakisBlocks {
             new Item.Properties().food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.2F).build()));
     public static final DeferredItem<Item> COOKED_MOUSE = ITEMS.registerSimpleItem("cooked_mouse",
             new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.5F).build()));
+    /** Daggers: quicker than a sword, but they hit less hard and reach half a block less. */
+    public static final DeferredItem<SwordItem> FREMEN_CRYSKNIFE = crysknife("fremen_crysknife");
+    public static final DeferredItem<SwordItem> OFFWORLD_CRYSKNIFE = crysknife("offworld_crysknife");
     public static final DeferredItem<DeferredSpawnEggItem> DESERT_MOUSE_SPAWN_EGG = ITEMS.registerItem("desert_mouse_spawn_egg",
             properties -> new DeferredSpawnEggItem(ArrakisEntities.DESERT_MOUSE, 0xC79A62, 0x4A3322, properties));
 
@@ -120,6 +129,14 @@ public final class ArrakisBlocks {
     }
 
     private ArrakisBlocks() {}
+
+    private static DeferredItem<SwordItem> crysknife(String name) {
+        return ITEMS.registerItem(name, properties -> new SwordItem(Tiers.IRON, properties.attributes(ItemAttributeModifiers.builder()
+                .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, 3, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, -1.8, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.ENTITY_INTERACTION_RANGE, new AttributeModifier(Arrakis.id("dagger_reach"), -0.5, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .build())));
+    }
 
     private static void suit(StillsuitItem.Kind kind, Holder<SoundEvent> sound, Supplier<Ingredient> repair, int enchantability,
                              int helmet, int chest, int leggings, int boots) {

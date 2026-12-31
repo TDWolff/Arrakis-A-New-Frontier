@@ -48,6 +48,8 @@ public final class WormPhotographer {
     private static final boolean SWALLOW = MODE.equals("swallow");
     /** Photographs an adult charging a cow from the side, then charges a survival player and reports what is left. */
     private static final boolean CHARGE = MODE.equals("charge");
+    /** Photographs the character builder and the mental map. */
+    private static final boolean CHARACTER = MODE.equals("character");
     private static final int[] DIVE_SHOTS = {25, 80, 130, 175};
     /** Speed only means something once the new world has finished generating around the player. */
     private static final int SETTLE = SPEED ? 800 : 200;
@@ -77,7 +79,7 @@ public final class WormPhotographer {
         }
         ticks++;
         var server = minecraft.getSingleplayerServer();
-        minecraft.options.hideGui = true;
+        minecraft.options.hideGui = !CHARACTER;
         if (ticks == 20) {
             server.execute(() -> {
                 ServerLevel level = server.overworld();
@@ -90,6 +92,10 @@ public final class WormPhotographer {
             return;
         }
         int step = ticks - SETTLE;
+        if (CHARACTER) {
+            CharacterPhotographer.tick(minecraft, scene, step);
+            return;
+        }
         if (!SINKHOLE && !SWALLOW && !CHARGE && step / PER_AGE >= (DIVE ? 1 : WormAge.values().length)) {
             minecraft.stop();
             return;
