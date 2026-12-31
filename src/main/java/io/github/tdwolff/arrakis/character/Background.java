@@ -6,7 +6,7 @@ import net.minecraft.resources.ResourceLocation;
 /** What a character trained as. Permanent. */
 public enum Background implements Choice {
     SWORDMASTER("swordmaster", "++"),
-    MENTAT("mentat", "+~"),
+    MENTAT("mentat", "++"),
     BENE_GESSERIT("bene_gesserit", "++"),
     TROOPER("trooper", "+-"),
     PLANETOLOGIST("planetologist", "++");

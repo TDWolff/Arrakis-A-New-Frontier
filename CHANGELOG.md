@@ -6,6 +6,9 @@ Each version's section is also published as the description of its GitHub releas
 
 ## [Unreleased]
 
+### Fixed
+- The character screen now says that a Mentat's mental map knows about wrecks.
+
 ## [0.1.0-beta] - 2026-12-31
 
 **Survive the Sand.** The first chapter of Arrakis can now be played from start to finish. It is the same game as 0.0.9-alpha, now considered ready for more players. It is still a beta, so expect rough edges, and back up any world you care about.

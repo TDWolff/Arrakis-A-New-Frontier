@@ -86,7 +86,7 @@
   "character.arrakis.background.mentat": "Mentat",
   "character.arrakis.background.mentat.text": "A human computer. You notice what others miss.",
   "character.arrakis.background.mentat.perk1": "A mental map: stand still and hold the focus key (V) to recall which way things lie, and roughly how far",
-  "character.arrakis.background.mentat.perk2": "It will know wrecks and hidden places too, once they exist",
+  "character.arrakis.background.mentat.perk2": "It knows the nearest wrecks too, up to 1,600 blocks away",
   "character.arrakis.background.bene_gesserit": "Bene Gesserit",
   "character.arrakis.background.bene_gesserit.text": "Trained to move without being noticed.",
   "character.arrakis.background.bene_gesserit.perk1": "Your footsteps are 25% quieter",
