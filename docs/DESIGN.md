@@ -86,6 +86,7 @@ All five stages are built and pass their game tests; their values still need tun
 - Whether worms destroy every block on sand or only what they pass through
 - The grandfather's attack from below, saved for when machinery is added. It should open the sand with no run-up: no travelling worm beforehand, unlike the younger ages. Its sizes are still in `SinkholeShape`.
 - How early each tool tier arrives
+- The next look of the wrecks, sketched in `docs/concepts/blocks.html` and not built: a crashed ornithopter (small), a wide flat flyer (medium), and a vast dark hull of flat planes that broke in two (large). The large one has compartments where rogue NPCs will live later: two floors of rooms round a tall hold in the stern, one floor and a bridge in the bow, and never more than three floors.
 - What our ornithopter looks like. The small wreck in `docs/concepts/blocks.html` is a crashed one and a first idea: a teardrop body with a faceted cockpit over most of the nose, round shoulder joints, four long thin blade wings with an orange band near the tip, and a thin tail with two small blades. It does not tie us to anything.
 - Sandworm lengths, breach heights and sinkhole sizes for each age. Proposals are in `docs/concepts/worm-ages.html`.
 - Sound and music
