@@ -2,8 +2,10 @@ package io.github.tdwolff.arrakis.gear;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -11,11 +13,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Bundles of desert fibre tied together. It works like any other bed, but is an ordinary block model. */
+/** A thin mat of desert fibre bundles tied together. It works like any other bed, but is an ordinary block model. */
 public final class ThatchBedBlock extends BedBlock {
     public static final MapCodec<BedBlock> CODEC = simpleCodec(ThatchBedBlock::new);
 
-    private static final VoxelShape SHAPE = box(0, 0, 0, 16, 8, 16);
+    /** In pixels. Barely more than a mat. */
+    public static final int HEIGHT = 3;
+
+    private static final VoxelShape SHAPE = box(0, 0, 0, 16, HEIGHT, 16);
 
     public ThatchBedBlock(Properties properties) {
         // The colour only matters to the renderer of Minecraft's own beds.
@@ -30,6 +35,18 @@ public final class ThatchBedBlock extends BedBlock {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
+    }
+
+    /** Too thin to break a fall. */
+    @Override
+    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float distance) {
+        entity.causeFallDamage(distance, 1, level.damageSources().fall());
+    }
+
+    /** And nobody bounces on it. */
+    @Override
+    public void updateEntityAfterFallOn(BlockGetter level, Entity entity) {
+        entity.setDeltaMovement(entity.getDeltaMovement().multiply(1, 0, 1));
     }
 
     @Override

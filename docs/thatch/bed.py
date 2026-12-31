@@ -44,16 +44,16 @@ def icon():
     rows='''................
 ................
 ................
+................
+................
 .oooo...........
 oPPPpooooooooo..
 oPRPpSsRSsSRsSo.
 oPPPpsSRsSsRSso.
 oPRPpSSRSsSRsSo.
-oPPPpsSRsSsRSso.
-oPRPpSsRSSsRsSo.
-oqqqqddrdddrddo.
 oqqqqdDrdDdrdDo.
 .oooooooooooooo.
+................
 ................
 ................
 ................'''.split('\n')
@@ -75,15 +75,15 @@ def el(f,t,tex,skip=(),rot=None):
     return e
 STRAW={'north':'end','south':'end','west':'side','east':'side','up':'top','down':'side'}
 ACROSS={'north':'side','south':'side','west':'end','east':'end','up':'side','down':'side'}
-def tuft(x,z,a): return el([x,5,z],[x+.8,11.5,z+.8],'top',('down',),{'origin':[x,5,z],'axis':'z','angle':a})
+def tuft(x,z,a): return el([x,1.5,z],[x+.7,4.6,z+.7],'top',('down',),{'origin':[x,1.5,z],'axis':'z','angle':a})
 # The head lies to the north. Three fat bundles side by side, tied across, with a rolled pillow.
 def half(head):
     s='south' if head else 'north';E=[]
-    for i,(x0,x1,h) in enumerate(((.4,5.6,7),(5.2,10.8,8),(10.4,15.6,7))):
+    for i,(x0,x1,h) in enumerate(((.4,5.6,2.7),(5.2,10.8,3),(10.4,15.6,2.7))):
         z0,z1=(.6 if head else 0),(16 if head else 15.4);E.append(el([x0,0,z0],[x1,h,z1],STRAW,(s,)))
     for z in((8,) if head else(3,11)):
-        E+= [el([.1,0,z],[5.8,7.35,z+1.2],'rope',('down',)),el([5,0,z],[11,8.35,z+1.2],'rope',('down',)),el([10.2,0,z],[15.9,7.35,z+1.2],'rope',('down',))]
-    if head: E+=[el([1.2,7,1.4],[14.8,10,5.6],ACROSS,('down',)),el([4,6.9,1.1],[5.2,10.35,5.9],'rope',('down',)),el([10.8,6.9,1.1],[12,10.35,5.9],'rope',('down',)),tuft(1.6,.8,22.5),tuft(13.6,1,-22.5)]
+        E+= [el([.1,0,z],[5.8,3.05,z+1.2],'rope',('down',)),el([5,0,z],[11,3.35,z+1.2],'rope',('down',)),el([10.2,0,z],[15.9,3.05,z+1.2],'rope',('down',))]
+    if head: E+=[el([1.2,2.7,1.4],[14.8,4.6,5],ACROSS,('down',)),el([4,2.6,1.1],[5.2,4.95,5.3],'rope',('down',)),el([10.8,2.6,1.1],[12,4.95,5.3],'rope',('down',)),tuft(1.6,.8,22.5),tuft(13.6,1,-22.5)]
     else: E+=[tuft(1.4,14.2,22.5),tuft(8,14.6,22.5),tuft(14,14,-22.5)]
     return E
 T={'top':'thatch_top','side':'thatch_side','end':'thatch_end','rope':'thatch_rope'};M={'head':half(True),'foot':half(False)}
@@ -96,7 +96,7 @@ tex={k:uri(IM[v]) for k,v in T.items()};tex['rock']=uri(Image.open(A+'textures/b
 page='''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Thatch bed</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#d9a566;color:#2a1812;font:17px/1.5 Barlow,system-ui,sans-serif}.w{max-width:900px;margin:auto;padding:24px 16px}h1,h2{line-height:1.1;margin:0 0 8px}h2{margin-top:32px}p{max-width:62ch;margin:6px 0}canvas{display:block;width:100%;height:min(56vh,460px);background:#dcc49a;cursor:grab;touch-action:pan-y}.c{display:flex;align-items:center;gap:16px}.g{display:grid;grid-template-columns:repeat(2,56px);gap:3px;background:#c6c6c6;padding:6px}.s{width:56px;height:56px;background:#8b8b8b;box-shadow:inset 2px 2px #373737,inset -2px -2px #fff}.s img{width:56px;height:56px;padding:4px;image-rendering:pixelated}</style></head><body><main class="w">
-<h1>Thatch bed</h1><p>Three bundles of desert fibre tied together, with a rolled pillow. It works like any bed: you can sleep through the night, and you come back here when you die. Drag to turn it.</p><canvas id="v"></canvas>
+<h1>Thatch bed</h1><p>A thin mat of desert fibre bundles tied together, with a small rolled pillow. It works like any bed: you can sleep through the night, and you come back here when you die. Drag to turn it.</p><canvas id="v"></canvas>
 <h2>Recipe</h2><div class="c"><div class="g">'''+f'<div class="s"><img alt="desert fibre" src="{fibre}"></div>'*6+f'''</div><b style="font-size:28px">→</b><div class="s"><img alt="thatch bed" src="{uri(icon())}"></div></div><p>6 desert fibre, in the shape of a door.</p></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>
 const X={json.dumps(tex)},M={json.dumps(M)};'''+'''
