@@ -262,46 +262,66 @@ public final class WreckTests {
         helper.succeed();
     }
 
-    /** Counts wrecks in made-up worlds, and checks that the large ones lie where they should. */
+    /** Finds every wreck in part of a few made-up worlds. Counts them, checks where they lie, and measures how far apart they are. */
     @GameTest(template = "empty")
-    public static void wrecksAreAsCommonAsPlanned(GameTestHelper helper) {
+    public static void wrecksAreAsCommonAndAsFarApartAsPlanned(GameTestHelper helper) {
+        record Found(WreckTier tier, BlockPos at) {}
+        // In chunks from the middle of the world. Takes in the start of the deep desert.
+        int edge = 240;
         var registries = helper.getLevel().registryAccess();
         var generator = registries.registryOrThrow(Registries.WORLD_PRESET)
                 .getOrThrow(ResourceKey.<WorldPreset>create(Registries.WORLD_PRESET, Arrakis.id("arrakis"))).createWorldDimensions().overworld();
         var settings = ((net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator) generator).generatorSettings().value();
-        for (WreckTier tier : WreckTier.values()) {
-            var set = registries.registryOrThrow(Registries.STRUCTURE_SET).get(ResourceKey.<StructureSet>create(Registries.STRUCTURE_SET, Arrakis.id(tier.getSerializedName() + "_wrecks")));
-            var structure = (WreckStructure) set.structures().getFirst().structure().value();
-            var placement = (RandomSpreadStructurePlacement) set.placement();
-            int squares = 0;
-            int found = 0;
-            int half = tier == WreckTier.LARGE ? 3 : 4;
-            long started = System.nanoTime();
-            for (long seed : new long[] {1, 42, 20261230}) {
-                var random = RandomState.create(settings, registries.lookupOrThrow(Registries.NOISE), seed);
+        int[] counts = new int[WreckTier.values().length];
+        double[][] nearest = new double[counts.length][counts.length];
+        for (double[] row : nearest) {
+            java.util.Arrays.fill(row, Double.MAX_VALUE);
+        }
+        long[] seeds = {1, 42, 20261230};
+        long started = System.nanoTime();
+        for (long seed : seeds) {
+            var random = RandomState.create(settings, registries.lookupOrThrow(Registries.NOISE), seed);
+            List<Found> wrecks = new java.util.ArrayList<>();
+            for (WreckTier tier : WreckTier.values()) {
+                var set = registries.registryOrThrow(Registries.STRUCTURE_SET).get(ResourceKey.<StructureSet>create(Registries.STRUCTURE_SET, Arrakis.id(tier.getSerializedName() + "_wrecks")));
+                var structure = (WreckStructure) set.structures().getFirst().structure().value();
+                var placement = (RandomSpreadStructurePlacement) set.placement();
+                int half = edge / placement.spacing() + 1;
                 for (int i = -half; i < half; i++) {
                     for (int j = -half; j < half; j++) {
                         ChunkPos chunk = placement.getPotentialStructureChunk(seed, i * placement.spacing(), j * placement.spacing());
-                        squares++;
-                        var point = structure.findValidGenerationPoint(new Structure.GenerationContext(registries, generator, generator.getBiomeSource(), random,
-                                helper.getLevel().getStructureManager(), seed, chunk, helper.getLevel(), structure.biomes()::contains));
-                        if (point.isEmpty()) {
+                        if (Math.abs(chunk.x) > edge || Math.abs(chunk.z) > edge) {
                             continue;
                         }
-                        found++;
-                        BlockPos at = point.get().position();
-                        double islands = random.router().continents().compute(new DensityFunction.SinglePointContext(at.getX(), 0, at.getZ()));
-                        helper.assertTrue(islands < 0.2, "a wreck lies on rock");
-                        helper.assertTrue(tier != WreckTier.LARGE || Math.hypot(at.getX(), at.getZ()) > 1900, "a large wreck lies outside the deep desert");
+                        structure.findValidGenerationPoint(new Structure.GenerationContext(registries, generator, generator.getBiomeSource(), random,
+                                helper.getLevel().getStructureManager(), seed, chunk, helper.getLevel(), structure.biomes()::contains))
+                                .ifPresent(point -> wrecks.add(new Found(tier, point.position())));
                     }
                 }
             }
+            for (Found wreck : wrecks) {
+                counts[wreck.tier.ordinal()]++;
+                BlockPos at = wreck.at;
+                double islands = random.router().continents().compute(new DensityFunction.SinglePointContext(at.getX(), 0, at.getZ()));
+                helper.assertTrue(islands < 0.2, "a wreck lies on rock");
+                helper.assertTrue(wreck.tier != WreckTier.LARGE || Math.hypot(at.getX(), at.getZ()) > 1900, "a large wreck lies outside the deep desert");
+                for (Found other : wrecks) {
+                    if (other != wreck) {
+                        double gap = (Math.hypot(at.getX() - other.at.getX(), at.getZ() - other.at.getZ()) - wreck.tier.reach - other.tier.reach) / 16;
+                        int wanted = Math.max(wreck.tier.space, other.tier.space);
+                        helper.assertTrue(gap >= wanted, "seed " + seed + ": " + wreck.tier + " and " + other.tier + " are only " + gap + " chunks apart");
+                        nearest[wreck.tier.ordinal()][other.tier.ordinal()] = Math.min(nearest[wreck.tier.ordinal()][other.tier.ordinal()], gap);
+                    }
+                }
+            }
+        }
+        Arrakis.LOGGER.info("WRECKS nearest, in chunks: {}, {} ms", java.util.Arrays.deepToString(nearest), (System.nanoTime() - started) / 1_000_000);
+        for (WreckTier tier : WreckTier.values()) {
             // A view of 36 chunks is a square of 73.
-            double inView = found / (double) squares * 73 * 73 / (placement.spacing() * placement.spacing());
-            Arrakis.LOGGER.info("WRECKS {}: {} of {} squares, {} in view of 36 chunks, {} ms each", tier, found, squares, Math.round(inView * 100) / 100.0,
-                    (System.nanoTime() - started) / 1_000_000 / squares);
-            double least = tier == WreckTier.SMALL ? 1.5 : tier == WreckTier.MEDIUM ? 0.75 : 0.2;
-            double most = tier == WreckTier.SMALL ? 2.6 : tier == WreckTier.MEDIUM ? 1.35 : 0.75;
+            double inView = counts[tier.ordinal()] / (double) seeds.length * 73 * 73 / Math.pow(edge * 2 + 1, 2);
+            Arrakis.LOGGER.info("WRECKS {}: {} in view of 36 chunks", tier, Math.round(inView * 100) / 100.0);
+            double least = tier == WreckTier.SMALL ? 1.6 : tier == WreckTier.MEDIUM ? 0.75 : 0.2;
+            double most = tier == WreckTier.SMALL ? 2.5 : tier == WreckTier.MEDIUM ? 1.35 : 0.75;
             helper.assertTrue(inView >= least && inView <= most, tier + " wrecks: " + inView + " in view");
         }
         helper.succeed();

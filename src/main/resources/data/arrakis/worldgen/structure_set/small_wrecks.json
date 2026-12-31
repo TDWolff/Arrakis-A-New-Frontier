@@ -7,12 +7,8 @@
   ],
   "placement": {
     "type": "minecraft:random_spread",
-    "spacing": 50,
+    "spacing": 47,
     "separation": 22,
-    "salt": 71120331,
-    "exclusion_zone": {
-      "other_set": "arrakis:medium_wrecks",
-      "chunk_count": 10
-    }
+    "salt": 71120331
   }
 }
