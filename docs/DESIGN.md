@@ -81,7 +81,7 @@ All five stages are built and pass their game tests; their values still need tun
 - What advanced materials the stillsuit and thumper are made of, and where they come from
 - How early each tool tier arrives
 - Sandworm lengths, breach heights and sinkhole sizes for each age. Proposals are in `docs/concepts/worm-ages.html`.
-- The character screen, proposed in `docs/concepts/character.html`, with new perks that work with today's thirst, heat, worms and plants. They would replace those on the concept sheet. Allegiance is stored but does nothing until there are factions. Still to settle: the perk numbers, and whether the screen can be skipped.
+- The character screen, proposed in `docs/concepts/character.html`, with new perks that work with today's thirst, heat, worms and plants. They would replace those on the concept sheet. Allegiance is stored but does nothing until there are factions. Swordmasters start with a crysknife, a dagger a little shorter than a sword: the Fremen Crysknife for Fremen and anyone born on Arrakis, the Offworld Crysknife for everyone else. Still to settle: the perk numbers, and whether the screen can be skipped.
 - Sound and music
 - How to spare players Minecraft's "experimental settings" warning, which any custom world type triggers
 
