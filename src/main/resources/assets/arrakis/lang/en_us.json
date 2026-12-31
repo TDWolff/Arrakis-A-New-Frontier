@@ -162,5 +162,11 @@
   "item.arrakis.salvaged_spade": "Salvaged Spade",
   "item.arrakis.salvaged_knife": "Salvaged Knife",
   "item.arrakis.sand_tuber": "Sand Tuber",
-  "item.arrakis.roast_tuber": "Roast Tuber"
+  "item.arrakis.roast_tuber": "Roast Tuber",
+  "block.arrakis.scorched_hull_plating": "Scorched Hull Plating",
+  "block.arrakis.armour_plating": "Armour Plating",
+  "block.arrakis.deck_plating": "Deck Plating",
+  "block.arrakis.ship_wall": "Ship Wall",
+  "block.arrakis.wing_blade": "Wing Blade",
+  "block.arrakis.painted_wing_blade": "Painted Wing Blade"
 }

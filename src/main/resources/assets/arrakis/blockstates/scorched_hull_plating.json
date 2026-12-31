@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "arrakis:block/scorched_hull_plating_0",
+        "weight": 8
+      },
+      {
+        "model": "arrakis:block/scorched_hull_plating_1",
+        "weight": 7
+      },
+      {
+        "model": "arrakis:block/scorched_hull_plating_2",
+        "weight": 5
+      }
+    ]
+  }
+}

@@ -1,7 +1,11 @@
 {
   "variants": {
-    "": {
+    "axis=z": {
       "model": "arrakis:block/ship_engine"
+    },
+    "axis=x": {
+      "model": "arrakis:block/ship_engine",
+      "y": 90
     }
   }
 }

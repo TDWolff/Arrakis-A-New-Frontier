@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wrecks and ship blocks</title>
+<style>
+:root{--sand:#d9a566;--ink:#2a1812;--pale:#f3dcb4;--eye:#1f6fd6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:var(--sand);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif}
+.w{max-width:1100px;margin:auto;padding:24px 16px}
+h1,h2,h3{line-height:1.1;margin:0}h2{margin-top:36px}h3{font-size:19px;margin-top:10px}p{margin:6px 0;max-width:68ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px 24px;margin-top:16px}
+.view{background:#dcc49a;touch-action:pan-y;cursor:grab;width:100%;display:block}
+#all{height:min(66vh,620px)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 12px}
+button{font:inherit;font-weight:700;min-height:44px;padding:6px 16px;border:2px solid var(--ink);background:var(--pale);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--pale)}
+:focus-visible{outline:3px solid var(--eye);outline-offset:2px}.grid .view{height:270px}
+</style></head><body><main class="w">
+<h1>Wrecks and ship blocks</h1>
+<p>The three wrecks, block by block. Drag to turn, and scroll over a ship to zoom. The game builds its wrecks from exactly these.</p>
+<div class="row" id="tabs"></div>
+<div class="row" id="cuts"></div>
+<canvas class="view" id="all"></canvas>
+<p id="about" aria-live="polite"></p>
+<h2>The blocks</h2>
+<div class="grid" id="grid"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const TEX=/*TEXTURES*/,MODELS=/*MODELS*/,SHIPS=/*SHIPS*/;
+const $=id=>document.getElementById(id);
+if(!window.THREE)$('all').outerHTML='<p>The 3D view needs an internet connection to load.</p>';
+else{const T=THREE,tex={},mats={},geo={};
+for(const k in TEX){const t=new T.TextureLoader().load(TEX[k]);t.magFilter=T.NearestFilter;t.minFilter=T.NearestMipmapLinearFilter;tex[k]=t}
+const SH={up:1,down:.55,north:.84,south:.84,east:.68,west:.68};
+const mat=(k,f,g)=>mats[k+f+(g||'')]??=new T.MeshBasicMaterial({map:tex[k],color:new T.Color(SH[f],SH[f],SH[f]),transparent:!!g,alphaTest:g?0:.5,side:T.DoubleSide,depthWrite:!g});
+// Reads the same model format as the game.
+const CORNERS={north:[[1,1,0],[0,1,0],[0,0,0],[1,0,0]],south:[[0,1,1],[1,1,1],[1,0,1],[0,0,1]],west:[[0,1,0],[0,1,1],[0,0,1],[0,0,0]],east:[[1,1,1],[1,1,0],[1,0,0],[1,0,1]],up:[[0,1,0],[1,1,0],[1,1,1],[0,1,1]],down:[[0,0,1],[1,0,1],[1,0,0],[0,0,0]]};
+function add(parent,name,x,y,z,turn=0,skip=''){const m=MODELS[name],g=new T.Group();m.e.forEach((e,i)=>{const holder=new T.Group();for(const f in e.faces){if(skip.includes(f))continue;const key=name+i+f;if(!geo[key]){const F=e.faces[f],b=new T.BufferGeometry(),P=CORNERS[f].map(c=>c.map((v,k)=>(v?e.to:e.from)[k]/16-.5)),[u0,v0,u1,v1]=F.uv.map(v=>v/16);let uv=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];const r=(F.rotation||0)/90;uv=uv.map((_,k)=>uv[(k+4-r)%4]);b.setAttribute('position',new T.Float32BufferAttribute(P.flat(),3));b.setAttribute('uv',new T.Float32BufferAttribute(uv.map(([a,c])=>[a,1-c]).flat(),2));b.setIndex([0,3,2,0,2,1]);geo[key]=b}holder.add(new T.Mesh(geo[key],mat(m.t[e.faces[f].texture.slice(1)],f,m.glass)))}
+ if(e.rotation){const o=e.rotation.origin.map(v=>v/16-.5),h=new T.Group();h.position.set(...o);h.rotation[e.rotation.axis]=e.rotation.angle*Math.PI/180;holder.position.set(-o[0],-o[1],-o[2]);h.add(holder);g.add(h)}else g.add(holder)});g.position.set(x,y,z);g.rotation.y=turn;parent.add(g);return g}
+const wall=(p,n)=>n.forEach((k,i)=>add(p,k,i%4-1.5,1-(i>>2),0));
+const LIST=[
+['Hull plating','Bleached by the sun, with grime running down from the seams and dust at the foot. Five versions mixed at random.',p=>wall(p,['hull_plating_0','hull_plating_1','hull_plating_4','hull_plating_2','hull_plating_1','hull_plating_3','hull_plating_0','hull_plating_0'])],
+['Scorched hull plating','Burnt black where the ship broke or caught fire, with bare metal showing through. Three versions.',p=>wall(p,['scorched_hull_plating_0','scorched_hull_plating_1','scorched_hull_plating_2','scorched_hull_plating_0','scorched_hull_plating_2','scorched_hull_plating_0','scorched_hull_plating_1','scorched_hull_plating_0'])],
+['Rusted hull plating','Rust eats in from the seams and runs down the plate. Four versions, some nearly eaten through.',p=>wall(p,['rusted_hull_plating_0','rusted_hull_plating_3','rusted_hull_plating_2','rusted_hull_plating_1','rusted_hull_plating_2','rusted_hull_plating_1','rusted_hull_plating_0','rusted_hull_plating_3'])],
+['Painted hull plating','Faded orange, chipped back to bare metal. Two versions.',p=>wall(p,['painted_hull_plating_0','painted_hull_plating_1','painted_hull_plating_1','painted_hull_plating_0','painted_hull_plating_0','painted_hull_plating_1','painted_hull_plating_0','painted_hull_plating_1'])],
+['Armour plating','Dark slabs streaked by sand, for the large wreck. The sheets run on from block to block, so big walls look like one piece. Four versions.',p=>wall(p,['armour_plating_0','armour_plating_1','armour_plating_0','armour_plating_3','armour_plating_0','armour_plating_0','armour_plating_2','armour_plating_0'])],
+['Deck and wall panels','Tread plate for the floors, and pale panels for the rooms, some with a vent.',p=>{for(let x=-1;x<2;x++)for(let z=0;z<3;z++)add(p,'deck_plating',x,-1,z-1);for(let x=-1;x<2;x++)for(let y=0;y<2;y++)add(p,x===1&&y===1?'ship_wall_1':'ship_wall_0',x,y,2)}],
+['Hull frame','A real open girder with cross braces. You can see right through it.',p=>{add(p,'hull_frame',-.5,0,0);add(p,'hull_frame',.5,0,0);add(p,'hull_frame',-.5,1,0)}],
+['Ship engine','A hollow nozzle with cooling rings outside, browned by heat. It points along the ship.',p=>{add(p,'ship_engine',-.5,0,0);add(p,'ship_engine',.5,0,0,Math.PI/2)}],
+['Ship viewport','Dark blue glass you can see through, in a steel frame. About one pane in five is cracked. An orange block stands behind it.',p=>{add(p,'painted_hull_plating_0',0,0,1.6);add(p,'ship_viewport_0',-.5,0,0,0,'east up');add(p,'ship_viewport_1',.5,0,0,0,'west up');add(p,'ship_viewport_0',-.5,1,0,0,'east down');add(p,'ship_viewport_0',.5,1,0,0,'west down')}],
+['Loose plating','The one that gives hull scrap. The sheet is torn and its corners are gone, so the frame shows behind it.',p=>{add(p,'loose_plating',-.5,0,0);add(p,'loose_plating',.5,0,0);add(p,'hull_plating_0',-.5,1,0)}],
+['Wing blade','A thin ribbed blade for ornithopter wings, with an orange band near the tip. It sits at four heights so a drooping wing slopes smoothly, and it can stand upright too.',p=>{for(let i=0;i<5;i++)add(p,(i===3?'wing_blade_tip_':'wing_blade_')+(3-Math.min(3,i)),i-2,0,0);add(p,'wing_blade_5',1.2,0,1.3);add(p,'wing_blade_tip_4',1.2,1,1.3)}],
+['Ship locker, shut','A set-in door with a handle, a vent and a warning stripe.',p=>add(p,'ship_locker',0,0,0)],
+['Ship locker, open','The door swings out and the shelf is empty, so you can tell it has been looted.',p=>add(p,'ship_locker_open',0,0,0)]];
+// The canvases share one renderer, because browsers only allow a few.
+const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}),views=[];R.setClearColor('#dcc49a');
+function view(canvas,build,dist,mid,yaw,pitch=.32){const s=new T.Scene(),root=new T.Group();s.add(root);build(root);const v={canvas,s,dist,mid,yaw,pitch,cam:new T.PerspectiveCamera(30,1,.1,100),ctx:canvas.getContext('2d')};let d;canvas.onpointerdown=e=>{d=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};canvas.onpointerup=canvas.onpointercancel=()=>d=null;canvas.onpointermove=e=>{if(!d)return;v.yaw-=(e.clientX-d[0])*.01;v.pitch=Math.max(-.6,Math.min(1.3,v.pitch+(e.clientY-d[1])*.008));d=[e.clientX,e.clientY];draw(v)};views.push(v)}
+function draw(v){const b=v.canvas.getBoundingClientRect(),q=Math.min(devicePixelRatio,2),w=Math.round(b.width*q),h=Math.round(b.height*q);if(!w)return;v.canvas.width=w;v.canvas.height=h;R.setSize(w,h,false);v.cam.aspect=w/h;v.cam.updateProjectionMatrix();const d=v.dist*Math.max(1,1.15/v.cam.aspect),y=v.yaw+Math.PI;v.cam.position.set(Math.sin(y)*Math.cos(v.pitch)*d,v.mid+Math.sin(v.pitch)*d,Math.cos(y)*Math.cos(v.pitch)*d);v.cam.lookAt(0,v.mid,0);R.render(v.s,v.cam);v.ctx.drawImage(R.domElement,0,0)}
+// ---- whole ships, meshed like the game does it: hidden faces left out, corners shaded ----
+const KEYS=['hull','rusted','painted','scorched','frame','engine','viewport','loose','locker','blade','tip','armour','deck','wall'],rnd=(x,y,z)=>{let h=Math.imul(x*374761393+y*668265263+z*2147483647|0,1274126177);h^=h>>>13;h=Math.imul(h,1103515245);return((h^h>>>16)>>>0)/4294967296};
+const pickOf={hull:[['hull_plating_0',.5],['hull_plating_1',.75],['hull_plating_4',.87],['hull_plating_3',.94],['hull_plating_2',1]],rusted:[['rusted_hull_plating_0',.25],['rusted_hull_plating_1',.5],['rusted_hull_plating_2',.75],['rusted_hull_plating_3',1]],painted:[['painted_hull_plating_0',.6],['painted_hull_plating_1',1]],scorched:[['scorched_hull_plating_0',.4],['scorched_hull_plating_1',.75],['scorched_hull_plating_2',1]],armour:[['armour_plating_0',.62],['armour_plating_1',.76],['armour_plating_2',.9],['armour_plating_3',1]],wall:[['ship_wall_0',.82],['ship_wall_1',1]],viewport:[['ship_viewport_0',.8],['ship_viewport_1',1]]};
+const modelOf=(k,x,y,z,turn)=>{if(k==='blade'||k==='tip')return'wing_blade'+(k==='tip'?'_tip':'')+'_'+turn;const r=rnd(x,y,z);return pickOf[k]?pickOf[k].find(p=>r<=p[1])[0]:{frame:'hull_frame',engine:'ship_engine',loose:'loose_plating',locker:'ship_locker',deck:'deck_plating'}[k]};
+const DIR={north:[0,0,-1],south:[0,0,1],west:[-1,0,0],east:[1,0,0],up:[0,1,0],down:[0,-1,0]};
+function shipMesh(root,s,keep=()=>true){const[W,D]=s.size,B=new Map(),id=(x,y,z)=>(x+99)*40000+(y+12)*200+z+99,sand=(x,z)=>Math.abs(x)>W||Math.abs(z)>D?0:s.sand[(x+W)*(2*D+1)+z+D];
+ for(const b of s.blocks)if(keep(b[0],b[1],b[2]))B.set(id(b[0],b[1],b[2]),b);const FULL=[1,1,1,1,0,0,0,0,1,0,0,1,1,1];const opaque=(x,y,z)=>{const b=B.get(id(x,y,z));return b?!!FULL[b[3]]:y<sand(x,z)};
+ const out={};const push=(key,glass,P,uv,shade)=>{const o=out[key]??={p:[],u:[],c:[],i:[],glass};const n=o.p.length/3;for(let k=0;k<4;k++){o.p.push(...P[k]);o.u.push(uv[k][0],1-uv[k][1]);o.c.push(shade[k],shade[k],shade[k])}const flip=shade[0]+shade[2]<shade[1]+shade[3];o.i.push(...(flip?[n,n+3,n+1,n+3,n+2,n+1]:[n,n+3,n+2,n,n+2,n+1]))};
+ const corner=(x,y,z,f,c)=>{const d=DIR[f],q=[x+d[0],y+d[1],z+d[2]],ax=[0,1,2].filter(k=>!d[k]),s1=[0,0,0],s2=[0,0,0];s1[ax[0]]=c[ax[0]]?1:-1;s2[ax[1]]=c[ax[1]]?1:-1;const a=opaque(q[0]+s1[0],q[1]+s1[1],q[2]+s1[2]),b=opaque(q[0]+s2[0],q[1]+s2[1],q[2]+s2[2]),e=opaque(q[0]+s1[0]+s2[0],q[1]+s1[1]+s2[1],q[2]+s1[2]+s2[2]);return a&&b?.46:[1,.8,.62,.5][a+b+e]};
+ const lit=(x,y,z)=>{let v=0;for(let k=1;k<9;k++)if(opaque(x,y+k,z)){v=1;break}return v?.72:1};
+ for(let[x,y,z,k,turn]of B.values()){const name=modelOf(KEYS[k],x,y,z,turn),m=MODELS[name];if(k===9||k===10)turn=0;const a=-turn*Math.PI/2,co=Math.round(Math.cos(a)),si=Math.round(Math.sin(a));m.e.forEach(e=>{for(const f in e.faces){const full=FULL[k]&&k!==8,d=DIR[f],n=B.get(id(x+d[0],y+d[1],z+d[2]));if((full||k===6)&&opaque(x+d[0],y+d[1],z+d[2]))continue;if(k===6&&n&&n[3]===6)continue;const F=e.faces[f],[u0,v0,u1,v1]=F.uv.map(v=>v/16);let uv=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];const r=(F.rotation||0)/90;uv=uv.map((_,q)=>uv[(q+4-r)%4]);const L=lit(x+d[0],y+d[1]-1,z+d[2]);
+   const P=CORNERS[f].map(c=>{let p=c.map((v,q)=>(v?e.to:e.from)[q]/16-.5);if(e.rotation){const o=e.rotation.origin.map(v=>v/16-.5),w=e.rotation.angle*Math.PI/180,C=Math.cos(w),N=Math.sin(w),[i,j]={x:[1,2],y:[2,0],z:[0,1]}[e.rotation.axis],A=p[i]-o[i],Q=p[j]-o[j];p[i]=o[i]+A*C-Q*N;p[j]=o[j]+A*N+Q*C}if(turn)p=[p[0]*co+p[2]*si,p[1],-p[0]*si+p[2]*co];return[p[0]+x,p[1]+y+.5,p[2]+z]});
+   push(m.t[F.texture.slice(1)],m.glass,P,uv,CORNERS[f].map(c=>SH[f]*L*(full?corner(x,y,z,f,c):.86)))}})}
+ const inAir=new Set(s.air.map(p=>p[0]*1000+p[2]));
+ for(let x=-W;x<=W;x++)for(let z=-D;z<=D;z++){const h=sand(x,z);if(!opaque(x,h,z)){const c=CORNERS.up;push('sand',0,c.map(q=>[x+q[0]-.5,h,z+q[2]-.5]),[[0,0],[1,0],[1,1],[0,1]],c.map(q=>corner(x,h-1,z,'up',q)*lit(x,h-1,z)))}
+  for(const f of['north','south','west','east']){const d=DIR[f];for(let y=(Math.abs(x+d[0])>W||Math.abs(z+d[2])>D)?-2:sand(x+d[0],z+d[2]);y<h;y++){if(opaque(x+d[0],y,z+d[2]))continue;push('sand',0,CORNERS[f].map(q=>[x+q[0]-.5,y+q[1],z+q[2]-.5]),[[0,0],[1,0],[1,1],[0,1]],CORNERS[f].map(q=>SH[f]*corner(x,y,z,f,q)))}}}
+ for(const key in out){const o=out[key],g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(o.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(o.u,2));g.setAttribute('color',new T.Float32BufferAttribute(o.c,3));g.setIndex(o.i);root.add(new T.Mesh(g,new T.MeshBasicMaterial({map:tex[key],vertexColors:true,transparent:!!o.glass,alphaTest:o.glass?0:.5,side:T.DoubleSide,depthWrite:!o.glass})))}}
+const ABOUT={small:['Small wreck','A crashed ornithopter. It went in nose first and slid. One wing droops into the sand, one is still raised, one is folded back along the tail, and the end of the fourth stands upright where it fell.'],medium:['Medium wreck','A wide, flat cargo flyer, tilted with one edge under the sand and the other in the air. Two big lift fans sit in its back, a hatch lies open along the spine, and its cargo slid out behind it.'],large:['Large wreck','A vast hull made of nothing but flat dark planes. It broke its back when it hit, and the bow sank by exactly one floor. The stern has two floors of rooms round a tall cargo hold, and the bow has one, with the bridge in its nose. Walk in through the break or the loading door. Use the buttons to look inside.']};
+const FIT={small:[52,1,2.4],medium:[52,1,4.05],large:[118,3,2.2]},big={};
+window.look=(k,yaw,dist,pitch,part)=>{show(k,part);const v=views[0];v.yaw+=yaw;if(dist)v.dist=dist;if(pitch!=null)v.pitch=pitch;draw(v)};
+const CUTS={large:[['Outside',()=>true],['Ground floor',(x,y,z)=>y<4],['Second floor',(x,y,z)=>y<(z>10?4:10)],['Cut down the middle',(x,y,z)=>x<=(z>10?3:0)]],medium:[['Outside',()=>true],['Inside',(x,y,z)=>y<3]]};
+let shown,cut=0;function cuts(){$('cuts').replaceChildren(...(CUTS[shown]||[]).map(([n],i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',i===cut);b.onclick=()=>{cut=i;const v=views[0],keep=[v.dist,v.mid,v.yaw,v.pitch];show(shown,i);[v.dist,v.mid,v.yaw,v.pitch]=keep;if(i>0&&v.pitch<.6&&i<3)v.pitch=.95;draw(v)};return b}))}
+function show(k,part=0){shown=k;cut=part;cuts();const key=k+part;[...$('tabs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));$('about').textContent=ABOUT[k][1];const v=views[0];if(!big[key]){big[key]=new T.Scene();shipMesh(big[key],SHIPS[k],part?CUTS[k][part][1]:undefined)}v.s=big[key];[v.dist,v.mid,v.yaw]=FIT[k];v.pitch=.3;v.cam.far=600;draw(v)}
+view($('all'),()=>{},30,2,2.3,.3);$('all').addEventListener('wheel',e=>{e.preventDefault();views[0].dist=Math.max(10,Math.min(220,views[0].dist*(1+e.deltaY*.001)));draw(views[0])},{passive:false});
+for(const k in ABOUT){const b=document.createElement('button');b.textContent=ABOUT[k][0];b.dataset.k=k;b.onclick=()=>show(k);$('tabs').append(b)}
+for(const[n,t,b]of LIST){const e=document.createElement('div'),c=document.createElement('canvas');c.className='view';e.append(c);e.insertAdjacentHTML('beforeend',`<h3>${n}</h3><p>${t}</p>`);$('grid').append(e);const one=n.startsWith('Ship locker'),wide=n.includes('hull plating')||n==='Hull plating';view(c,b,wide?8:n.endsWith('open')?4.8:one?3.7:5.4,wide?.5:one?0:.5,one?.45:.5)}
+const all=()=>views.forEach(draw);addEventListener('resize',all);Promise.all(Object.values(TEX).map(u=>{const i=new Image();i.src=u;return i.decode()})).then(()=>setTimeout(()=>{show('small');all()},60))}
+</script></body></html>

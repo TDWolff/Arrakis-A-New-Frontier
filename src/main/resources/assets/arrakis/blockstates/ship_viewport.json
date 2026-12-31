@@ -6,7 +6,8 @@
         "weight": 4
       },
       {
-        "model": "arrakis:block/ship_viewport_1"
+        "model": "arrakis:block/ship_viewport_1",
+        "weight": 1
       }
     ]
   }

@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "arrakis:block/armour_plating_0",
+        "weight": 62
+      },
+      {
+        "model": "arrakis:block/armour_plating_1",
+        "weight": 14
+      },
+      {
+        "model": "arrakis:block/armour_plating_2",
+        "weight": 14
+      },
+      {
+        "model": "arrakis:block/armour_plating_3",
+        "weight": 10
+      }
+    ]
+  }
+}

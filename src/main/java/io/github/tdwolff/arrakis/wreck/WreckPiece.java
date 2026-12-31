@@ -21,7 +21,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 /** One whole wreck. It is saved with the world, so its safe zone outlasts the wreck itself. */
 public final class WreckPiece extends StructurePiece {
     private static final int DEPTH = 12;
-    private static final int HEIGHT = 30;
+    private static final int HEIGHT = 20;
 
     /** The first block above the sand, in the middle of the wreck. */
     private final BlockPos middle;
@@ -89,13 +89,6 @@ public final class WreckPiece extends StructurePiece {
                 column(level, x, z);
             }
         }
-        for (int[] place : shape.debris()) {
-            int x = middle.getX() + place[0];
-            int z = middle.getZ() + place[1];
-            if (x >= box.minX() && x <= box.maxX() && z >= box.minZ() && z <= box.maxZ()) {
-                level.setBlock(new BlockPos(x, surface(level, x, z), z), WreckBlocks.LOOSE_PLATING.get().defaultBlockState(), Block.UPDATE_CLIENTS);
-            }
-        }
     }
 
     private static int surface(WorldGenLevel level, int x, int z) {
@@ -107,6 +100,7 @@ public final class WreckPiece extends StructurePiece {
         int dz = z - middle.getZ();
         int ground = surface(level, x, z) - middle.getY();
         int sand = Mth.floor(shape.sand(dx, dz) + 0.5);
+        int trench = shape.trench(dx, dz);
         var pos = new BlockPos.MutableBlockPos(x, 0, z);
         BlockState drifted = ArrakisBlocks.DUNE_SAND.get().defaultBlockState();
         // Once there is a gap below, more sand would only fall.
@@ -117,6 +111,12 @@ public final class WreckPiece extends StructurePiece {
             if (state != null) {
                 level.setBlock(pos, state, Block.UPDATE_CLIENTS);
                 held = !state.isAir();
+            } else if (trench > 0 && y >= -trench) {
+                // Ploughed out as it slid.
+                if (y < ground) {
+                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+                held = false;
             } else if (y >= ground && y < sand && held) {
                 level.setBlock(pos, drifted, Block.UPDATE_CLIENTS);
             } else if (y >= ground) {

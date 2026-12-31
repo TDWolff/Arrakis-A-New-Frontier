@@ -72,7 +72,7 @@ public final class WreckStructure extends Structure {
         int lowest = Integer.MAX_VALUE;
         int highest = Integer.MIN_VALUE;
         int total = 0;
-        int step = tier.reach * 2 / 5;
+        int step = tier.body / 2;
         for (int dx = -2; dx <= 2; dx++) {
             for (int dz = -2; dz <= 2; dz++) {
                 int height = context.chunkGenerator().getBaseHeight(x + dx * step, z + dz * step, Heightmap.Types.WORLD_SURFACE_WG,

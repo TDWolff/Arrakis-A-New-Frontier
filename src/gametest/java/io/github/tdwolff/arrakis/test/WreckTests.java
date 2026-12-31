@@ -73,7 +73,7 @@ public final class WreckTests {
                 building += System.nanoTime() - started;
                 helper.assertTrue(blocks.equals(new WreckShape(tier, seed, seed).blocks()), name + " is different the second time");
                 int lockers = 0;
-                int loose = shape.debris().size();
+                int loose = 0;
                 Set<BlockPos> solid = new HashSet<>();
                 for (var entry : blocks.long2ObjectEntrySet()) {
                     BlockPos pos = BlockPos.of(entry.getLongKey());
@@ -86,7 +86,7 @@ public final class WreckTests {
                     loose += state.is(WreckBlocks.LOOSE_PLATING.get()) ? 1 : 0;
                     helper.assertTrue(Math.hypot(pos.getX(), pos.getZ()) <= tier.reach + 0.5, name + " sticks out at " + pos.toShortString());
                     helper.assertTrue(shape.distance(pos.getX(), pos.getZ()) < 2.5, name + " has a block outside its outline at " + pos.toShortString());
-                    helper.assertTrue(pos.getY() > -12 && pos.getY() < 30, name + " is cut off at " + pos.toShortString());
+                    helper.assertTrue(pos.getY() > -12 && pos.getY() < 20, name + " is cut off at " + pos.toShortString());
                 }
                 helper.assertTrue(lockers >= lockerRange[0] && lockers <= lockerRange[1], name + " has " + lockers + " lockers");
                 helper.assertTrue(loose >= scrapRange[0] && loose <= scrapRange[1], name + " has " + loose + " scrap");
@@ -114,6 +114,78 @@ public final class WreckTests {
             }
         }
         return solid.size() - held.size();
+    }
+
+    /** Builds each wreck far from the other tests, compares it with its design, and walks in to every locker. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void wrecksCanBeWalkedInto(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (WreckTier tier : WreckTier.values()) {
+            for (int turns = 0; turns < (tier == WreckTier.LARGE ? 1 : 4); turns++) {
+                String name = tier + " turned " + turns;
+                BlockPos corner = helper.absolutePos(BlockPos.ZERO).offset(3000 + turns * 200, 0, 3000 + tier.ordinal() * 400);
+                BlockPos middle = new BlockPos(corner.getX(), level.getMinBuildHeight() + 20, corner.getZ());
+                WreckPiece piece = new WreckPiece(tier, middle, 11 + turns, turns);
+                var box = piece.getBoundingBox();
+                BlockState sand = ArrakisBlocks.DUNE_SAND.get().defaultBlockState();
+                for (int x = box.minX(); x <= box.maxX(); x++) {
+                    for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                        for (int y = 14; y < 20; y++) {
+                            level.setBlock(new BlockPos(x, level.getMinBuildHeight() + y, z), sand, net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
+                        }
+                    }
+                }
+                long started = System.nanoTime();
+                piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.random, box, new ChunkPos(middle), middle);
+                Arrakis.LOGGER.info("WRECK BUILT {}: {} ms", name, (System.nanoTime() - started) / 1_000_000);
+                List<BlockPos> lockers = new java.util.ArrayList<>();
+                for (var entry : piece.shape().blocks().long2ObjectEntrySet()) {
+                    BlockPos pos = BlockPos.of(entry.getLongKey());
+                    if (pos.getY() >= -12) {
+                        BlockState there = level.getBlockState(middle.offset(pos));
+                        helper.assertTrue(there == entry.getValue(), name + " has " + there + " at " + pos.toShortString() + ", not " + entry.getValue());
+                    }
+                    if (entry.getValue().is(WreckBlocks.LOCKER.get())) {
+                        lockers.add(middle.offset(pos));
+                    }
+                }
+                Set<BlockPos> reached = walk(level, new BlockPos(box.minX() + 1, middle.getY(), box.minZ() + 1), box);
+                for (BlockPos locker : lockers) {
+                    BlockPos front = locker.relative(level.getBlockState(locker).getValue(LockerBlock.FACING));
+                    helper.assertTrue(reached.contains(front) || reached.contains(front.below()), name + ": nobody can get to the locker at " + locker.subtract(middle).toShortString());
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Everywhere someone can get to on foot, stepping up one block at a time and dropping at most three. */
+    private static Set<BlockPos> walk(ServerLevel level, BlockPos start, net.minecraft.world.level.levelgen.structure.BoundingBox box) {
+        BlockPos from = start;
+        while (!isClear(level, from)) {
+            from = from.above();
+        }
+        var queue = new java.util.ArrayDeque<BlockPos>(List.of(from));
+        Set<BlockPos> reached = new HashSet<>(queue);
+        while (!queue.isEmpty()) {
+            BlockPos at = queue.remove();
+            for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                for (int up = 1; up >= -3; up--) {
+                    BlockPos next = at.relative(side).above(up);
+                    boolean stands = box.isInside(next) && isClear(level, next) && isClear(level, next.above()) && !isClear(level, next.below());
+                    boolean fits = up <= 0 ? isClear(level, at.relative(side)) && isClear(level, at.relative(side).above()) : isClear(level, at.above(2));
+                    if (stands && fits && reached.add(next)) {
+                        queue.add(next);
+                        break;
+                    }
+                }
+            }
+        }
+        return reached;
+    }
+
+    private static boolean isClear(ServerLevel level, BlockPos pos) {
+        return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
     }
 
     @GameTest(template = "field", skyAccess = true)
@@ -281,10 +353,10 @@ public final class WreckTests {
         }
     }
 
-    /** Records a wreck in the world's chunks, as if it had been there from the start, without building it. */
+    /** Records a wreck in the world's chunks, as if it had been there from the start, without building it. Its wings lie across the field. */
     private static WreckPiece wreck(GameTestHelper helper, BlockPos middle) {
         ServerLevel level = helper.getLevel();
-        WreckPiece piece = new WreckPiece(WreckTier.SMALL, helper.absolutePos(middle), 7, 0);
+        WreckPiece piece = new WreckPiece(WreckTier.SMALL, helper.absolutePos(middle), 7, 1);
         Structure structure = structure(level);
         ChunkPos home = new ChunkPos(piece.middle());
         level.getChunk(home.x, home.z).setStartForStructure(structure, new StructureStart(structure, home, 0, new PiecesContainer(List.of(piece))));

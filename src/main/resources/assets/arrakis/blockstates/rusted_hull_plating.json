@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "arrakis:block/rusted_hull_plating"
-    }
+    "": [
+      {
+        "model": "arrakis:block/rusted_hull_plating_0",
+        "weight": 1
+      },
+      {
+        "model": "arrakis:block/rusted_hull_plating_1",
+        "weight": 1
+      },
+      {
+        "model": "arrakis:block/rusted_hull_plating_2",
+        "weight": 1
+      },
+      {
+        "model": "arrakis:block/rusted_hull_plating_3",
+        "weight": 1
+      }
+    ]
   }
 }

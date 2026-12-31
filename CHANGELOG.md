@@ -7,7 +7,7 @@ Each version's section is also published as the description of its GitHub releas
 ## [Unreleased]
 
 ### Added
-- **Crashed ships.** Three sizes lie half buried in the sand: small escape pods, cargo lighters, and huge haulers that only turn up in the Deep Desert, far from any rock. Only new land has them.
+- **Crashed ships.** Three kinds lie half buried in the sand: ornithopters that went in nose first, wide flat cargo flyers, and huge dark hulls that broke in two. Those last ones only turn up in the Deep Desert, far from any rock, and have two floors of rooms inside to explore. Only new land has them.
 - **Safe ground around every wreck.** Within 7 blocks of the hull nothing you do can be heard, and worms never come. It lasts even after you strip the ship. Thumpers call nothing from there.
 - **Salvage.** Loose plating gives hull scrap, which melts down into salvaged metal, and ship lockers hold sealing resin.
 - **Our own tools.** A pick, a spade and a knife, in stone and in salvaged metal.

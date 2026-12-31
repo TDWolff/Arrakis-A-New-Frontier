@@ -11,6 +11,12 @@
     "arrakis:ship_engine",
     "arrakis:ship_viewport",
     "arrakis:loose_plating",
-    "arrakis:ship_locker"
+    "arrakis:ship_locker",
+    "arrakis:scorched_hull_plating",
+    "arrakis:armour_plating",
+    "arrakis:deck_plating",
+    "arrakis:ship_wall",
+    "arrakis:wing_blade",
+    "arrakis:painted_wing_blade"
   ]
 }

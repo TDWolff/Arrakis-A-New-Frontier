@@ -5,6 +5,12 @@
     "arrakis:painted_hull_plating",
     "arrakis:hull_frame",
     "arrakis:ship_engine",
-    "arrakis:ship_viewport"
+    "arrakis:ship_viewport",
+    "arrakis:scorched_hull_plating",
+    "arrakis:armour_plating",
+    "arrakis:deck_plating",
+    "arrakis:ship_wall",
+    "arrakis:wing_blade",
+    "arrakis:painted_wing_blade"
   ]
 }

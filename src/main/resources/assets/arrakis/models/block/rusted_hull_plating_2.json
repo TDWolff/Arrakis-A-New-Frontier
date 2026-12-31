@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "arrakis:block/rusted_hull_plating_2"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "arrakis:block/ship_wall_0",
+        "weight": 82
+      },
+      {
+        "model": "arrakis:block/ship_wall_1",
+        "weight": 18
+      }
+    ]
+  }
+}
