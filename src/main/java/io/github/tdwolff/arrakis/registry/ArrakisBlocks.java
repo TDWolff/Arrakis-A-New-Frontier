@@ -19,6 +19,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ColorRGBA;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.CreativeModeTab;
@@ -69,6 +70,11 @@ public final class ArrakisBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).instabreak().sound(SoundType.STONE).noCollission()
                     .noOcclusion().pushReaction(PushReaction.DESTROY));
     public static final DeferredItem<Item> DESERT_FIBRE = ITEMS.registerSimpleItem("desert_fibre");
+    /** Two points of nutrition fill one drumstick, so these give half of one and one and a half. */
+    public static final DeferredItem<Item> RAW_MOUSE = ITEMS.registerSimpleItem("raw_mouse",
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.2F).build()));
+    public static final DeferredItem<Item> COOKED_MOUSE = ITEMS.registerSimpleItem("cooked_mouse",
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.5F).build()));
     public static final DeferredItem<DeferredSpawnEggItem> DESERT_MOUSE_SPAWN_EGG = ITEMS.registerItem("desert_mouse_spawn_egg",
             properties -> new DeferredSpawnEggItem(ArrakisEntities.DESERT_MOUSE, 0xC79A62, 0x4A3322, properties));
 

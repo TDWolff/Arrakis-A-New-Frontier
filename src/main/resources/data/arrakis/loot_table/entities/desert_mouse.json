@@ -34,7 +34,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:rabbit",
+          "name": "arrakis:raw_mouse",
           "functions": [
             {
               "function": "minecraft:set_count",

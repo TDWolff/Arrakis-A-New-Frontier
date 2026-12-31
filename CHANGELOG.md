@@ -8,7 +8,7 @@ Each version's section is also published as the description of its GitHub releas
 
 ### Added
 - **You can now survive without creative mode.** Everything you need for water can be found and crafted. Bushes, stones and mice only appear in new land, so start a new world or explore further out.
-- **Desert mice.** Small, big-eared and quick. They come out at night and in the shade and bound away when you get close, unless you sneak up on them. They drop leather and a little raw meat.
+- **Desert mice.** Small, big-eared and quick. They come out at night and in the shade and bound away when you get close, unless you sneak up on them. They drop leather and sometimes raw mouse, which is much better cooked: one and a half drumsticks instead of half.
 - **Scrub bushes.** They grow on sand beside rocks and give desert fibre and sticks.
 - **Loose stones.** Pick them up by hand around the rocks to make your first stone tools.
 - **First recipes.** Craft the water jug, a crafting table without any wood, the dew collector and the whole patchwork suit from leather, fibre and sticks.

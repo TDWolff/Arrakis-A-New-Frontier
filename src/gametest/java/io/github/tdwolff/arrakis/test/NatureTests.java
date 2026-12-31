@@ -12,6 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -80,6 +81,20 @@ public final class NatureTests {
         var recipe = helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel());
         helper.assertTrue(recipe.isPresent() && recipe.get().value().assemble(input, helper.getLevel().registryAccess()).is(result.asItem()),
                 "the recipe for " + result.asItem() + " does not work");
+    }
+
+    @GameTest(template = "empty")
+    public static void mouseIsBetterCooked(GameTestHelper helper) {
+        ItemStack raw = new ItemStack(ArrakisBlocks.RAW_MOUSE.get());
+        ItemStack cooked = new ItemStack(ArrakisBlocks.COOKED_MOUSE.get());
+        helper.assertTrue(raw.getFoodProperties(null).nutrition() == 1, "raw mouse is not half a drumstick");
+        helper.assertTrue(cooked.getFoodProperties(null).nutrition() == 3, "cooked mouse is not one and a half drumsticks");
+        var level = helper.getLevel();
+        for (var type : List.of(RecipeType.SMELTING, RecipeType.SMOKING, RecipeType.CAMPFIRE_COOKING)) {
+            var recipe = level.getRecipeManager().getRecipeFor(type, new SingleRecipeInput(raw), level);
+            helper.assertTrue(recipe.isPresent() && recipe.get().value().getResultItem(level.registryAccess()).is(cooked.getItem()), "it cannot be cooked by " + type);
+        }
+        helper.succeed();
     }
 
     @GameTest(template = "empty")
