@@ -2,6 +2,8 @@ package io.github.tdwolff.arrakis.worm;
 
 import io.github.tdwolff.arrakis.Arrakis;
 import io.github.tdwolff.arrakis.ArrakisConfig;
+import io.github.tdwolff.arrakis.character.Character;
+import io.github.tdwolff.arrakis.character.Characters;
 import io.github.tdwolff.arrakis.registry.ArrakisAttachments;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -58,7 +60,7 @@ public final class WormHearing {
         noise.lastPosition = position;
 
         Entity walker = player.getRootVehicle();
-        if (player.isCreative() || player.isSpectator() || player.isFallFlying()) {
+        if (player.isCreative() || player.isSpectator() || player.isFallFlying() || Characters.isAsking(player)) {
             noise.onSand = false;
         } else if (walker.onGround()) {
             // In mid-jump the last footing still counts, so hopping is no quieter than running.
@@ -75,6 +77,11 @@ public final class WormHearing {
     }
 
     private static double loudness(Player player) {
+        Character character = Characters.of(player);
+        return stepNoise(player) * (character == null ? 1 : character.noise());
+    }
+
+    private static double stepNoise(Player player) {
         if (player.isPassenger() || player.isSprinting()) {
             return ArrakisConfig.SPRINT_NOISE.get();
         }

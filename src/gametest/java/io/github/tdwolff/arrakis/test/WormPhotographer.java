@@ -1,6 +1,8 @@
 package io.github.tdwolff.arrakis.test;
 
 import io.github.tdwolff.arrakis.Arrakis;
+import io.github.tdwolff.arrakis.character.Character;
+import io.github.tdwolff.arrakis.character.Characters;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
 import io.github.tdwolff.arrakis.worm.SinkholeEntity;
 import io.github.tdwolff.arrakis.worm.SinkholeShape;
@@ -85,6 +87,9 @@ public final class WormPhotographer {
                 ServerLevel level = server.overworld();
                 level.setDayTime(3000);
                 scene = findDunes(level);
+                if (!CHARACTER) {
+                    Characters.choose(server.getPlayerList().getPlayers().getFirst(), Character.DEFAULT);
+                }
                 server.getPlayerList().getPlayers().getFirst().teleportTo(scene.x, 140, scene.z);
             });
         }

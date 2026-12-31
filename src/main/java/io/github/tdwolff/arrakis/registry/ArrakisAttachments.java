@@ -1,6 +1,7 @@
 package io.github.tdwolff.arrakis.registry;
 
 import io.github.tdwolff.arrakis.Arrakis;
+import io.github.tdwolff.arrakis.character.CharacterData;
 import io.github.tdwolff.arrakis.water.ThirstData;
 import io.github.tdwolff.arrakis.worm.WormNoise;
 import net.neoforged.bus.api.IEventBus;
@@ -21,6 +22,11 @@ public final class ArrakisAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<ThirstData>> THIRST = ATTACHMENTS.register(
             "thirst", () -> AttachmentType.builder(() -> new ThirstData()).serialize(ThirstData.CODEC)
                     .sync((holder, viewer) -> holder == viewer, ThirstData.STREAM_CODEC).build());
+
+    /** Who a player is. Kept after death, and shown to everyone because of the eyes. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<CharacterData>> CHARACTER = ATTACHMENTS.register(
+            "character", () -> AttachmentType.builder(() -> CharacterData.NONE).serialize(CharacterData.CODEC).copyOnDeath()
+                    .sync((holder, viewer) -> true, CharacterData.STREAM_CODEC).build());
 
     private ArrakisAttachments() {}
 

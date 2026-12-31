@@ -2,6 +2,7 @@ package io.github.tdwolff.arrakis.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.tdwolff.arrakis.Arrakis;
+import io.github.tdwolff.arrakis.character.MentalMapSink;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
 import io.github.tdwolff.arrakis.water.WaterJugItem;
@@ -35,10 +36,18 @@ public final class ArrakisClient {
     private static final KeyMapping SIP = new KeyMapping("key.arrakis.sip", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM,
             InputConstants.KEY_G, "key.categories.arrakis");
 
+    private static final KeyMapping FOCUS = new KeyMapping("key.arrakis.focus", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM,
+            InputConstants.KEY_V, "key.categories.arrakis");
+
     public ArrakisClient(IEventBus modBus) {
         StillsuitModels.register(modBus);
-        modBus.addListener(RegisterKeyMappingsEvent.class, event -> event.register(SIP));
+        modBus.addListener(RegisterKeyMappingsEvent.class, event -> {
+            event.register(SIP);
+            event.register(FOCUS);
+        });
+        MentalMapSink.set(MentalMap::recall);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> {
+            CharacterClient.tick(Minecraft.getInstance(), FOCUS);
             while (SIP.consumeClick()) {
                 if (Minecraft.getInstance().player != null) {
                     PacketDistributor.sendToServer(new SipPayload());

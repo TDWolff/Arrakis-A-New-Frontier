@@ -2,6 +2,9 @@ package io.github.tdwolff.arrakis.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.tdwolff.arrakis.Arrakis;
+import io.github.tdwolff.arrakis.character.Character;
+import io.github.tdwolff.arrakis.character.Characters;
+import io.github.tdwolff.arrakis.character.Look;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.LightTexture;
@@ -22,7 +25,9 @@ final class SpiceEyes extends RenderLayer<AbstractClientPlayer, PlayerModel<Abst
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, float stride, float strideLength,
                        float partialTick, float age, float headYaw, float headPitch) {
-        if (player instanceof PreviewPlayer preview && preview.isSpiceTouched()) {
+        boolean blue = player instanceof PreviewPlayer preview ? preview.isSpiceTouched()
+                : Characters.of(player) instanceof Character character && character.look() == Look.SPICE_TOUCHED;
+        if (blue && !player.isInvisible()) {
             getParentModel().head.render(pose, buffers.getBuffer(GLOW), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         }
     }

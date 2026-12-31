@@ -1,6 +1,11 @@
 package io.github.tdwolff.arrakis;
 
 import com.mojang.logging.LogUtils;
+import io.github.tdwolff.arrakis.character.Characters;
+import io.github.tdwolff.arrakis.character.ChooseCharacterPayload;
+import io.github.tdwolff.arrakis.character.MentalMapSink;
+import io.github.tdwolff.arrakis.character.RecallPayload;
+import io.github.tdwolff.arrakis.character.RecalledPayload;
 import io.github.tdwolff.arrakis.registry.ArrakisAttachments;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
@@ -23,6 +28,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.slf4j.Logger;
 
@@ -43,7 +49,16 @@ public final class Arrakis {
         }));
         modBus.addListener(RegisterEvent.class, event -> event.register(
                 Registries.MATERIAL_CONDITION, id("in_formation"), InFormation.CODEC::codec));
-        modBus.addListener(SipPayload::onRegister);
+        modBus.addListener(RegisterPayloadHandlersEvent.class, event -> event.registrar("1")
+                .playToServer(SipPayload.TYPE, SipPayload.CODEC, SipPayload::handle)
+                .playToServer(ChooseCharacterPayload.TYPE, ChooseCharacterPayload.CODEC, ChooseCharacterPayload::handle)
+                .playToServer(RecallPayload.TYPE, RecallPayload.CODEC, RecallPayload::handle)
+                .playToClient(RecalledPayload.TYPE, RecalledPayload.CODEC, (payload, context) -> MentalMapSink.accept(payload.places())));
+        NeoForge.EVENT_BUS.addListener(Characters::onLogin);
+        NeoForge.EVENT_BUS.addListener(Characters::onRespawn);
+        NeoForge.EVENT_BUS.addListener(Characters::onChangeDimension);
+        NeoForge.EVENT_BUS.addListener(Characters::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(Characters::onDamage);
         NeoForge.EVENT_BUS.addListener(ArrakisSpawn::onCreateSpawn);
         modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(Thirst::registerRule));
         NeoForge.EVENT_BUS.addListener(WormHearing::onPlayerTick);

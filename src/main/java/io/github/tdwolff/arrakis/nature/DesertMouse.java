@@ -1,5 +1,8 @@
 package io.github.tdwolff.arrakis.nature;
 
+import io.github.tdwolff.arrakis.character.Background;
+import io.github.tdwolff.arrakis.character.Character;
+import io.github.tdwolff.arrakis.character.Characters;
 import io.github.tdwolff.arrakis.water.Thirst;
 import io.github.tdwolff.arrakis.worm.WormHearing;
 import net.minecraft.core.BlockPos;
@@ -45,6 +48,8 @@ public class DesertMouse extends PathfinderMob {
     private static final float WARY = 8;
     /** Someone sneaking gets this close before it notices. */
     private static final double SNEAK_UP = 2.5;
+    /** A Bene Gesserit gets this close without sneaking. */
+    private static final double SOFT_STEP = 4.5;
     private static final int CHECK_TICKS = 20;
     /** Checks in the sun before a mouse with nowhere to hide digs itself in. */
     private static final int BURROW_AFTER = 20;
@@ -80,7 +85,13 @@ public class DesertMouse extends PathfinderMob {
     }
 
     private boolean isWaryOf(LivingEntity entity) {
-        return EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity) && (!entity.isCrouching() || distanceToSqr(entity) < SNEAK_UP * SNEAK_UP);
+        if (!EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity)) {
+            return false;
+        }
+        boolean softStep = entity instanceof Player player && Characters.of(player) instanceof Character character
+                && character.background() == Background.BENE_GESSERIT;
+        double noticed = entity.isCrouching() ? SNEAK_UP : softStep ? SOFT_STEP : WARY;
+        return distanceToSqr(entity) < noticed * noticed;
     }
 
     /** Mice placed on purpose stay. */

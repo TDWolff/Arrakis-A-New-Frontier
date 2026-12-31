@@ -1,6 +1,9 @@
 package io.github.tdwolff.arrakis.water;
 
 import com.mojang.serialization.MapCodec;
+import io.github.tdwolff.arrakis.character.Background;
+import io.github.tdwolff.arrakis.character.Character;
+import io.github.tdwolff.arrakis.character.Characters;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -8,6 +11,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -88,6 +92,16 @@ public class DewCollectorBlock extends BaseEntityBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return level.isClientSide ? null : createTickerHelper(type, ArrakisBlocks.DEW_COLLECTOR_ENTITY.get(), DewCollectorBlockEntity::tick);
+    }
+
+    /** Remembered for its owner's mental map, and filled faster by a Planetologist's care. */
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (!level.isClientSide && placer instanceof Player player && level.getBlockEntity(pos) instanceof DewCollectorBlockEntity collector) {
+            Characters.rememberCollector(player, pos);
+            collector.setWellPlaced(Characters.of(player) instanceof Character character && character.background() == Background.PLANETOLOGIST);
+        }
     }
 
     /** A jug takes as much as it has room for. */

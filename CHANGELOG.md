@@ -6,6 +6,14 @@ Each version's section is also published as the description of its GitHub releas
 
 ## [Unreleased]
 
+### Added
+- **Character builder.** The first time you join an Arrakis world, you choose who you are: a homeworld, a background, an allegiance and a look. Homeworld and background give you perks and starting items, and stay with you even when you die. Allegiance is remembered but does nothing yet. In worlds you already have, you are asked the next time you join.
+- **Five backgrounds:** Swordmaster, Mentat, Bene Gesserit, Trooper and Planetologist, each with their own perks.
+- **Mental map.** Mentats can stand still and hold `V` to see which way rocks, home, their dew collector and the Deep Desert lie, and roughly how far.
+- **Crysknives.** Two quick daggers, one Fremen and one offworld. Swordmasters start with the one that fits where they come from.
+- **Spice eyes.** Glowing blue eyes on your own skin. Change your look at any time with `/arrakis look`.
+- `/arrakis character reset` lets operators give a player a fresh start with a new character. Items, experience and advancements stay.
+
 ## [0.0.4-alpha] - 2026-12-30
 
 You can now live off the desert. Hunt mice, gather scrub and stones, and craft your first water jug, dew collector and patchwork suit. This is a test build, so expect rough edges, and back up any world you care about.

@@ -30,7 +30,11 @@ public class DewCollectorBlockEntity extends BlockEntity {
     private static final int TICKS_PER_DRINK = FULL / CAPACITY;
     private static final int CHECK_TICKS = 20;
 
+    private static final double WELL_PLACED = 1.25;
+
     private int dew;
+    /** Whether a Planetologist put it up. */
+    private boolean wellPlaced;
     /** World age and hours slept when it last looked, or -1 if it has only just been put up. */
     private long checkedAt = -1;
     private long sleptBefore;
@@ -55,11 +59,16 @@ public class DewCollectorBlockEntity extends BlockEntity {
     public void gather(long now, long dayTime, long slept) {
         if (checkedAt >= 0 && now >= checkedAt && canGather()) {
             long passed = now - checkedAt;
-            dew = (int) Math.min(FULL, dew + nightTicks(dayTime - passed, dayTime) + Math.max(0, slept - sleptBefore));
+            dew = (int) Math.min(FULL, dew + Math.round((nightTicks(dayTime - passed, dayTime) + Math.max(0, slept - sleptBefore)) * (wellPlaced ? WELL_PLACED : 1)));
         }
         checkedAt = now;
         sleptBefore = slept;
         update();
+    }
+
+    void setWellPlaced(boolean wellPlaced) {
+        this.wellPlaced = wellPlaced;
+        setChanged();
     }
 
     /** Whether it stands on rock under open sky. */
@@ -102,6 +111,7 @@ public class DewCollectorBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt("Dew", dew);
+        tag.putBoolean("WellPlaced", wellPlaced);
         tag.putLong("CheckedAge", checkedAt);
         tag.putLong("SleptBefore", sleptBefore);
     }
@@ -110,6 +120,7 @@ public class DewCollectorBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         dew = tag.getInt("Dew");
+        wellPlaced = tag.getBoolean("WellPlaced");
         checkedAt = tag.contains("CheckedAge") ? tag.getLong("CheckedAge") : -1;
         sleptBefore = tag.getLong("SleptBefore");
     }

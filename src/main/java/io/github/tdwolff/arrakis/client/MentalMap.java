@@ -1,5 +1,6 @@
 package io.github.tdwolff.arrakis.client;
 
+import io.github.tdwolff.arrakis.character.MentalPlace;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -12,54 +13,49 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** What a Mentat sees while focusing: which way the places they know lie, and a rough distance in words. */
-public final class MentalMap {
-    /** Rough distances. The nearer a place, the bigger its mark. */
-    public enum Distance {
-        CLOSE("close", 100, 9), NOT_FAR("not_far", 300, 7), LONG_WALK("long_walk", 800, 6), FAR("far", 2000, 5), VERY_FAR("very_far", Double.MAX_VALUE, 4);
-
-        private final String id;
-        private final double upTo;
-        private final int mark;
-
-        Distance(String id, double upTo, int mark) {
-            this.id = id;
-            this.upTo = upTo;
-            this.mark = mark;
-        }
-
-        public static Distance of(double blocks) {
-            for (Distance distance : values()) {
-                if (blocks < distance.upTo) {
-                    return distance;
-                }
-            }
-            return VERY_FAR;
-        }
-    }
-
-    /** @param bearing the direction it lies in, as a yaw in degrees */
-    public record Place(String name, float bearing, Distance distance, int colour) {}
-
+final class MentalMap {
     private static final int PALE = 0xF3DCB4;
     private static final int COMPASS_TOP = 22;
     private static final int GLOW_WIDTH = 15;
     private static final int GLOW_HEIGHT = 46;
     private static final int LABEL_HEIGHT = 24;
 
+    /** Focusing deepens over this many ticks and is lost much faster. */
+    private static final float DEEPEN = 1 / 30F;
+    private static final float LOSE = 1 / 8F;
+
     /** How deep the player is in thought, from 0 to 1, and what they recall. */
     private static float focus;
-    private static List<Place> places = List.of();
+    private static float lastFocus;
+    private static List<MentalPlace> places = List.of();
 
     private MentalMap() {}
 
-    public static void show(float focus, List<Place> places) {
-        MentalMap.focus = focus;
-        MentalMap.places = places;
+    /** Moves the focus on by a tick. Returns true when the player has just begun, and needs to know what is around. */
+    static boolean tick(boolean focusing) {
+        lastFocus = focus;
+        boolean begun = focusing && focus == 0;
+        focus = Mth.clamp(focus + (focusing ? DEEPEN : -LOSE), 0, 1);
+        if (begun) {
+            places = List.of();
+        }
+        return begun;
+    }
+
+    static void recall(List<MentalPlace> recalled) {
+        places = recalled;
+    }
+
+    static void forget() {
+        focus = 0;
+        lastFocus = 0;
+        places = List.of();
     }
 
     static void render(GuiGraphics graphics, DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (focus <= 0 || minecraft.player == null) {
+        float focus = Mth.lerp(delta.getGameTimeDeltaPartialTick(true), lastFocus, MentalMap.focus);
+        if (focus <= 0 || minecraft.options.hideGui || minecraft.player == null) {
             return;
         }
         int width = graphics.guiWidth();
@@ -90,26 +86,26 @@ public final class MentalMap {
         for (int i = 0; i < places.size(); i++) {
             // They come to mind one after another.
             float shown = Mth.clamp(focus * 2.2F - i * 0.24F, 0, 1);
-            Place place = places.get(i);
-            int x = screenX(place.bearing, yaw, across, width);
+            MentalPlace place = places.get(i);
+            int x = screenX(place.bearing(), yaw, across, width);
             if (shown > 0.05F && x > -60 && x < width + 60) {
                 draw(graphics, minecraft.font, place, x, horizon, shown, labels);
             }
         }
     }
 
-    private static void draw(GuiGraphics graphics, Font font, Place place, int x, int horizon, float shown, List<ScreenRectangle> labels) {
+    private static void draw(GuiGraphics graphics, Font font, MentalPlace place, int x, int horizon, float shown, List<ScreenRectangle> labels) {
         // A soft pillar of light: a direction, not a spot.
         for (int dx = -GLOW_WIDTH; dx <= GLOW_WIDTH; dx++) {
             float strength = 1 - Math.abs(dx) / (GLOW_WIDTH + 1F);
-            graphics.fillGradient(x + dx, horizon - GLOW_HEIGHT, x + dx + 1, horizon, alpha(place.colour, 0), alpha(place.colour, shown * strength * strength * 0.75F));
+            graphics.fillGradient(x + dx, horizon - GLOW_HEIGHT, x + dx + 1, horizon, alpha(place.kind().colour, 0), alpha(place.kind().colour, shown * strength * strength * 0.75F));
         }
-        int mark = place.distance.mark;
+        int mark = place.distance().mark;
         int markTop = horizon - 10 - mark / 2;
         graphics.fill(x - mark / 2 - 1, markTop - 1, x - mark / 2 + mark + 1, markTop + mark + 1, alpha(0x1A1210, shown));
-        graphics.fill(x - mark / 2, markTop, x - mark / 2 + mark, markTop + mark, alpha(place.colour, shown));
-        Component name = Component.translatable("mental_map.arrakis." + place.name);
-        Component far = Component.translatable("mental_map.arrakis." + place.distance.id);
+        graphics.fill(x - mark / 2, markTop, x - mark / 2 + mark, markTop + mark, alpha(place.kind().colour, shown));
+        Component name = Component.translatable("mental_map.arrakis." + place.kind().id);
+        Component far = Component.translatable("mental_map.arrakis." + place.distance().id);
         // Places that lie close together have their names one below the other.
         int half = Math.max(font.width(name), font.width(far)) / 2 + 3;
         var label = new ScreenRectangle(x - half, horizon + 5, half * 2, LABEL_HEIGHT);
@@ -118,7 +114,7 @@ public final class MentalMap {
         }
         labels.add(label);
         graphics.drawString(font, name, x - font.width(name) / 2, label.top(), alpha(0xFFFFFF, shown));
-        graphics.drawString(font, far, x - font.width(far) / 2, label.top() + 10, alpha(place.colour, shown));
+        graphics.drawString(font, far, x - font.width(far) / 2, label.top() + 10, alpha(place.kind().colour, shown));
     }
 
     private static boolean overlapsAny(ScreenRectangle label, List<ScreenRectangle> labels) {

@@ -2,6 +2,8 @@ package io.github.tdwolff.arrakis.water;
 
 import io.github.tdwolff.arrakis.Arrakis;
 import io.github.tdwolff.arrakis.ArrakisConfig;
+import io.github.tdwolff.arrakis.character.Character;
+import io.github.tdwolff.arrakis.character.Characters;
 import io.github.tdwolff.arrakis.registry.ArrakisAttachments;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -54,7 +56,8 @@ public final class Thirst {
         }
         ThirstData data = player.getData(ArrakisAttachments.THIRST);
         boolean active = level.getGameRules().getBoolean(rule) && level.dimensionTypeRegistration().is(DRY)
-                && level.getDifficulty() != Difficulty.PEACEFUL && !player.isCreative() && !player.isSpectator() && player.isAlive();
+                && level.getDifficulty() != Difficulty.PEACEFUL && !player.isCreative() && !player.isSpectator() && player.isAlive()
+                && !Characters.isAsking(player);
         boolean changed = active != data.active;
         data.active = active;
         if (!active) {
@@ -76,9 +79,14 @@ public final class Thirst {
         if (player.tickCount % SUN_CHECK_TICKS == 0) {
             data.sunlight = sunlight(level, player.getEyePosition(), level.getTimeOfDay(1));
         }
-        boolean changed = data.setHeat(data.heat() + heatChange(player.isSprinting(), data.sunlight, onSand));
+        Character character = Characters.of(player);
+        double heatChange = heatChange(player.isSprinting(), data.sunlight, onSand);
+        if (character != null && heatChange > 0) {
+            heatChange *= character.heatGain();
+        }
+        boolean changed = data.setHeat(data.heat() + heatChange);
         double rate = rate(player.isSprinting(), data.sunlight, data.heat());
-        double lost = rate * ThirstData.FULL / ArrakisConfig.WATER_TICKS.get();
+        double lost = rate * (character == null ? 1 : character.waterUse()) * ThirstData.FULL / ArrakisConfig.WATER_TICKS.get();
         double share = StillsuitItem.caught(player);
         // Someone who has run dry has nothing left to catch.
         if (share > 0 && data.water() > 0) {

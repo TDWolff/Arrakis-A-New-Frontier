@@ -1,14 +1,17 @@
 package io.github.tdwolff.arrakis.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.github.tdwolff.arrakis.character.Allegiance;
 import io.github.tdwolff.arrakis.character.Background;
 import io.github.tdwolff.arrakis.character.Character;
 import io.github.tdwolff.arrakis.character.Choice;
 import io.github.tdwolff.arrakis.character.Homeworld;
 import io.github.tdwolff.arrakis.character.Look;
+import io.github.tdwolff.arrakis.registry.ArrakisAttachments;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.CommonComponents;
@@ -60,15 +63,36 @@ public final class CharacterScreen extends Screen {
     private int boxTop;
     private int boxBottom;
 
-    public CharacterScreen(Character start, Consumer<Character> done) {
+    public CharacterScreen(Character start, int step, Consumer<Character> done) {
         super(Component.translatable("character.arrakis.title"));
         character = start;
+        this.step = step;
         this.done = done;
     }
 
     @Override
     public boolean shouldCloseOnEsc() {
         return false;
+    }
+
+    /** Escape still reaches the pause menu, so that anyone can leave. The builder comes back afterwards. */
+    @Override
+    public boolean keyPressed(int key, int scanCode, int modifiers) {
+        if (key == InputConstants.KEY_ESCAPE) {
+            minecraft.setScreen(new PauseScreen(true));
+            return true;
+        }
+        return super.keyPressed(key, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    /** Starting items come once, so someone choosing again gets none. */
+    private boolean hadKit() {
+        return minecraft.player.getData(ArrakisAttachments.CHARACTER).kitGiven();
     }
 
     private Choice[] choices() {
@@ -94,11 +118,13 @@ public final class CharacterScreen extends Screen {
                 choice instanceof Background background ? background : character.background(),
                 choice instanceof Allegiance allegiance ? allegiance : character.allegiance(),
                 choice instanceof Look look ? look : character.look());
-        figure.show(character);
+        figure.show(character, !hadKit());
+        CharacterClient.keepDraft(character, step);
     }
 
     public void goTo(int step) {
         this.step = step;
+        CharacterClient.keepDraft(character, step);
         rebuildWidgets();
     }
 
@@ -106,7 +132,7 @@ public final class CharacterScreen extends Screen {
     protected void init() {
         if (figure == null) {
             figure = new PreviewPlayer(minecraft.level, minecraft.player);
-            figure.show(character);
+            figure.show(character, !hadKit());
         }
         int fullWidth = Math.min(width - 16, 440);
         int fullHeight = Math.min(height - 12, 250);
@@ -193,11 +219,11 @@ public final class CharacterScreen extends Screen {
     }
 
     private void drawFigure(GuiGraphics graphics, int x, int mouseX, int mouseY) {
-        List<ItemStack> kit = character.kit();
+        List<ItemStack> kit = hadKit() ? List.of() : character.kit();
         int kitTop = boxBottom - PAD - KIT_SLOT;
         graphics.drawString(font, Component.translatable("character.arrakis.kit"), x + PAD, kitTop - 11, PALE, false);
         if (kit.isEmpty()) {
-            graphics.drawString(font, Component.translatable("character.arrakis.kit.none"), x + PAD, kitTop + 4, FADED, false);
+            graphics.drawString(font, Component.translatable(hadKit() ? "character.arrakis.kit.had" : "character.arrakis.kit.none"), x + PAD, kitTop + 4, FADED, false);
         }
         for (int i = 0; i < kit.size(); i++) {
             int slotX = x + PAD - 1 + i * KIT_SLOT;
