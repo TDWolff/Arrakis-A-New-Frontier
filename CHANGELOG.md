@@ -6,6 +6,10 @@ Each version's section is also published as the description of its GitHub releas
 
 ## [Unreleased]
 
+## [0.0.5-alpha] - 2026-12-30
+
+Decide who you are. The first time you join, you build a character whose homeworld and background change how you survive the desert. This is a test build, so expect rough edges, and back up any world you care about.
+
 ### Added
 - **Character builder.** The first time you join an Arrakis world, you choose who you are: a homeworld, a background, an allegiance and a look. Homeworld and background give you perks and starting items, and stay with you even when you die. Allegiance is remembered but does nothing yet. In worlds you already have, you are asked the next time you join.
 - **Five backgrounds:** Swordmaster, Mentat, Bene Gesserit, Trooper and Planetologist, each with their own perks.
