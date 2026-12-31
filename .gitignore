@@ -41,3 +41,7 @@ repo/
 
 ### Private notes ###
 docs/RELEASING.md
+
+# Blender scenes
+*.blend
+*.blend[0-9]*
