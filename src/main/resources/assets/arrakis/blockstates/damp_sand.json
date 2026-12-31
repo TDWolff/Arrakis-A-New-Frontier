@@ -1,0 +1,96 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "wetness": "0"
+      },
+      "apply": [
+        {
+          "model": "arrakis:block/dune_sand",
+          "y": 0
+        },
+        {
+          "model": "arrakis:block/dune_sand",
+          "y": 90
+        },
+        {
+          "model": "arrakis:block/dune_sand",
+          "y": 180
+        },
+        {
+          "model": "arrakis:block/dune_sand",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "wetness": "1"
+      },
+      "apply": [
+        {
+          "model": "arrakis:block/drying_sand",
+          "y": 0
+        },
+        {
+          "model": "arrakis:block/drying_sand",
+          "y": 90
+        },
+        {
+          "model": "arrakis:block/drying_sand",
+          "y": 180
+        },
+        {
+          "model": "arrakis:block/drying_sand",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "wetness": "2"
+      },
+      "apply": [
+        {
+          "model": "arrakis:block/damp_sand",
+          "y": 0
+        },
+        {
+          "model": "arrakis:block/damp_sand",
+          "y": 90
+        },
+        {
+          "model": "arrakis:block/damp_sand",
+          "y": 180
+        },
+        {
+          "model": "arrakis:block/damp_sand",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "covered": "true"
+      },
+      "apply": [
+        {
+          "model": "arrakis:block/thatch_cover",
+          "y": 0
+        },
+        {
+          "model": "arrakis:block/thatch_cover",
+          "y": 90
+        },
+        {
+          "model": "arrakis:block/thatch_cover",
+          "y": 180
+        },
+        {
+          "model": "arrakis:block/thatch_cover",
+          "y": 270
+        }
+      ]
+    }
+  ]
+}

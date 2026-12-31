@@ -3,6 +3,7 @@ package io.github.tdwolff.arrakis.worm;
 import io.github.tdwolff.arrakis.Arrakis;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
+import io.github.tdwolff.arrakis.registry.FarmBlocks;
 import io.github.tdwolff.arrakis.wreck.SafeZones;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -33,6 +34,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -207,7 +209,7 @@ public class SinkholeEntity extends Entity {
     /** Whether nothing built stands here. Plants, stones and bait are taken even where worms may not break builds. */
     static boolean isBare(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        return state.isAir() || (state.is(ArrakisBlocks.THUMPER) || state.is(ArrakisBlocks.SCRUB_BUSH) || state.is(ArrakisBlocks.LOOSE_STONE)) && level.getBlockState(pos.above()).isAir();
+        return state.isAir() || (state.is(ArrakisBlocks.THUMPER) || state.getBlock() instanceof BushBlock || state.is(ArrakisBlocks.LOOSE_STONE)) && level.getBlockState(pos.above()).isAir();
     }
 
     public WormAge age() {
@@ -297,9 +299,14 @@ public class SinkholeEntity extends Entity {
             column.limit = column.taken.size();
             return false;
         }
-        column.taken.add(state);
+        column.taken.add(scattered(state));
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), QUIETLY);
         return true;
+    }
+
+    /** Sand comes back dry after a worm has been through it. */
+    static BlockState scattered(BlockState state) {
+        return state.is(FarmBlocks.DAMP_SAND) ? ArrakisBlocks.DUNE_SAND.get().defaultBlockState() : state;
     }
 
     /** Breaks whatever stands on the sand at one spot. */

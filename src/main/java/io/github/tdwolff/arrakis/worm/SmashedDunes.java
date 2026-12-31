@@ -140,7 +140,7 @@ public final class SmashedDunes extends SavedData {
             if (!state.is(WormHearing.CARRIES_VIBRATIONS)) {
                 break;
             }
-            taken.addFirst(state);
+            taken.addFirst(SinkholeEntity.scattered(state));
             loose.add(pos.immutable());
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), SinkholeEntity.QUIETLY);
         }

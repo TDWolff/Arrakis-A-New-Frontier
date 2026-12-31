@@ -8,6 +8,9 @@ Each version's section is also published as the description of its GitHub releas
 
 ### Added
 - **Thatch bed**, made from 6 desert fibre in the shape of a door. Sleep through the night, and come back there when you die.
+- **Growing sand tubers.** Sneak and pour a drink from your jug on dune sand to make damp sand, then plant a tuber in it. It ripens in two nights and gives 3 or 4. The sun dries the sand out, so plant in the shade or lay 1 desert fibre over it. Dried out plants don't die, they wait for more water.
+- **Growing scrub bushes.** A stick pushed into damp sand turns into a bush.
+- Dew collectors keep the sand on all four sides of them damp every night.
 
 ### Fixed
 - Phantoms, pillager patrols and wandering traders no longer turn up on Arrakis.

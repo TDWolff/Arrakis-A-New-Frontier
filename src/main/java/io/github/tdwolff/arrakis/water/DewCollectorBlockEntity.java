@@ -1,9 +1,11 @@
 package io.github.tdwolff.arrakis.water;
 
+import io.github.tdwolff.arrakis.farm.DampSandBlock;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.worm.WormHearing;
 import io.github.tdwolff.arrakis.worm.WormTerrain;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -59,11 +61,26 @@ public class DewCollectorBlockEntity extends BlockEntity {
     public void gather(long now, long dayTime, long slept) {
         if (checkedAt >= 0 && now >= checkedAt && canGather()) {
             long passed = now - checkedAt;
-            dew = (int) Math.min(FULL, dew + Math.round((nightTicks(dayTime - passed, dayTime) + Math.max(0, slept - sleptBefore)) * (wellPlaced ? WELL_PLACED : 1)));
+            long night = nightTicks(dayTime - passed, dayTime) + Math.max(0, slept - sleptBefore);
+            dew = (int) Math.min(FULL, dew + Math.round(night * (wellPlaced ? WELL_PLACED : 1)));
+            if (night > 0) {
+                waterSand();
+            }
         }
         checkedAt = now;
         sleptBefore = slept;
         update();
+    }
+
+    /** Whatever drips off the sail keeps the sand on all four sides damp, level with the basin or with the rock under it. */
+    private void waterSand() {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos beside = worldPosition.relative(side);
+            if (level.hasChunkAt(beside)) {
+                DampSandBlock.water(level, beside);
+                DampSandBlock.water(level, beside.below());
+            }
+        }
     }
 
     void setWellPlaced(boolean wellPlaced) {

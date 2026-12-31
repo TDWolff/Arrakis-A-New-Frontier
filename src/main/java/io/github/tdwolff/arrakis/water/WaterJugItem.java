@@ -1,10 +1,18 @@
 package io.github.tdwolff.arrakis.water;
 
+import io.github.tdwolff.arrakis.farm.DampCropBlock;
+import io.github.tdwolff.arrakis.farm.DampSandBlock;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -13,6 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 
@@ -36,6 +45,28 @@ public class WaterJugItem extends Item {
     public static ItemStack withDrinks(ItemStack stack, int drinks) {
         stack.set(ArrakisBlocks.DRINKS, drinks);
         return stack;
+    }
+
+    /** Pours a drink on dune sand to grow something in. Only while sneaking, so that nobody wastes one when they meant to drink. */
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        Player player = context.getPlayer();
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        if (level.getBlockState(pos).getBlock() instanceof DampCropBlock) {
+            pos = pos.below();
+        }
+        ItemStack stack = context.getItemInHand();
+        if (player == null || !player.isSecondaryUseActive() || !player.mayBuild() || drinks(stack) == 0 || !DampSandBlock.isThirsty(level.getBlockState(pos))) {
+            return InteractionResult.PASS;
+        }
+        if (level instanceof ServerLevel server) {
+            DampSandBlock.water(level, pos);
+            withDrinks(stack, drinks(stack) - 1);
+            server.sendParticles(ParticleTypes.SPLASH, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 12, 0.3, 0, 0.3, 0);
+            level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1, 0.9F);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
@@ -72,5 +103,6 @@ public class WaterJugItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable("item.arrakis.water_jug.drinks", drinks(stack), CAPACITY).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("item.arrakis.water_jug.pour").withStyle(ChatFormatting.DARK_GRAY));
     }
 }
