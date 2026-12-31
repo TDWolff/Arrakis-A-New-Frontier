@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Noise display, rough sketch</title>
+<style>
+:root{--sand:#d9a566;--ink:#2a1812;--pale:#f3dcb4;--eye:#1f6fd6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:var(--sand);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif}
+.w{max-width:1100px;margin:auto;padding:24px 16px}
+h1,h2{line-height:1.1;margin:0}h2{margin-top:32px}p{margin:8px 0;max-width:68ch}
+#hud{display:block;width:100%;image-rendering:pixelated;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center;font-weight:700}
+button{font:inherit;font-weight:700;min-height:44px;padding:6px 16px;border:2px solid var(--ink);background:var(--pale);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--pale)}
+:focus-visible{outline:3px solid var(--eye);outline-offset:2px}
+#say{font-weight:700;min-height:3em}
+</style></head><body><main class="w">
+<h1>Noise display</h1>
+<p>Rough sketch for critique. Nothing here is in the game yet. Everyone sees how much noise they have built up on the sand. When it is full, a worm hears you.</p>
+<h2>Which look?</h2>
+<div class="row" id="looks"></div>
+<p id="about"></p>
+<canvas id="hud" width="256" height="112" role="img" aria-label="The bottom of the screen with hearts, armour, water, hunger and the noise display"></canvas>
+<h2>Try it</h2>
+<p>These are the game's own numbers, at three times the speed.</p>
+<div class="row" id="moves"></div>
+<p id="say" aria-live="polite"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LOOKS={ripples:['Ripples','Ten small waves above your armour, on the left. They fill like hearts do, turn from sand to orange to red, and shake once a worm has heard you.'],line:['Seismograph','A thin line above everything else. It jumps with every step you take, and its colour shows how much has built up.']};
+const MOVES={stand:['Stand still',0,'sand'],sneak:['Sneak',.065,'sand'],walk:['Walk',3.45,'sand'],sprint:['Sprint',9,'sand'],rock:['Step onto rock',0,'rock']};
+let look='ripples',move='stand',noise=0,heard=false,last=0,t=0;const trace=Array(182).fill(0);
+const make=(box,set,get,on)=>{for(const k in set){const b=document.createElement('button');b.textContent=set[k][0];b.dataset.k=k;b.onclick=()=>{on(k);sync()};box.append(b)}box.get=get};
+make($('looks'),LOOKS,()=>look,k=>look=k);make($('moves'),MOVES,()=>move,k=>move=k);
+function sync(){for(const r of['looks','moves'])[...$(r).children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===$(r).get()));$('about').textContent=LOOKS[look][1]}sync();
+const sprite=(g,rows,p,x,y)=>rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(p[c]){g.fillStyle=p[c];g.fillRect(x+i,y+j,1,1)}}));
+const HEART=['.........','.oo...oo.','oaro.orro','orrrorrro','orrrrrrro','.orrrrro.','..orrro..','...oro...','....o....'],HP={o:'#2a0d10',a:'#f6c1b4',r:'#c23a34'};
+const FOOD=['.....oo..','....obbo.','...obabbo','...obbbbo','...obbbo.','..oboo...','.owo.....','owwo.....','.oo......'],FD={o:'#2b170b',a:'#d9975a',b:'#a5602f',w:'#efe2c8'};
+const DROP=['....o....','...oao...','...oao...','..oabbo..','.oabbbbo.','.oabbbco.','.obbbbco.','..obbco..','...ooo...'],WD={o:'#10333b',a:'#c9f6f0',b:'#39b9c4',c:'#1f8391'};
+const ARMOUR=['.........','oo.....oo','ogoooooGo','oggggGGGo','.oggGGGo.','.oggGGGo.','.oggGGGo.','..oooooo.','.........'],AD={o:'#22252b',g:'#c4c8ce',G:'#8d9198'};
+// A wave rolling through sand: a crest, and a smaller one behind it.
+const WAVE=['.........','....ooo..','...oabbo.','..oabobbo','..oab.obo','ooabbo.o.','oabbbboo.','obbbbbbbo','ooooooooo'];
+const tone=n=>n>=1?{o:'#3a0f0a',a:'#ffb08a',b:'#e2452a'}:n>.6?{o:'#3d1f0c',a:'#ffd08a',b:'#e08a35'}:{o:'#3d2c17',a:'#f8e2b4',b:'#d9b273'},DULL={o:'#2b241d',a:'#4a4036',b:'#3a322a'};
+function draw(g){g.fillStyle='#ebc98f';g.fillRect(0,0,256,112);for(let l=0;l<3;l++){g.fillStyle=['#d9b07a','#cd9c60','#c08c50'][l];for(let x=0;x<256;x+=4)g.fillRect(x,Math.round((26+l*18+Math.sin(x*.03*(1+l*.4)+l*2+t*(MOVES[move][1]?.8:0))*5)/2)*2,4,112)}
+ if(move==='rock'){g.fillStyle='#8a5540';g.fillRect(0,64,256,48);g.fillStyle='#7a4937';for(let x=0;x<256;x+=16)for(let y=64;y<112;y+=16)if((x+y)/16%2)g.fillRect(x,y,16,16)}
+ const x0=37,y=92,right=x0+182;for(let i=0;i<9;i++){g.fillStyle='#3a322c';g.fillRect(x0+i*20,y,22,20);g.fillStyle='#8b8b8b';g.fillRect(x0+1+i*20,y+1,20,19);g.fillStyle='#5f5750';g.fillRect(x0+3+i*20,y+3,16,17)}
+ g.fillStyle='#2b2b2b';g.fillRect(x0,y-7,182,5);g.fillStyle='#8fae3c';g.fillRect(x0+1,y-6,70,3);
+ for(let i=0;i<10;i++){sprite(g,HEART,HP,x0+i*8,y-17);sprite(g,FOOD,FD,right-9-i*8,y-17);sprite(g,DROP,WD,right-9-i*8,y-27);if(i<5)sprite(g,ARMOUR,AD,x0+i*8,y-27)}
+ const n=noise/100;if(noise<1&&!heard)return;
+ if(look==='ripples'){const c=heard?tone(1):tone(n);for(let i=0;i<10;i++){const f=noise-i*10,X=x0+i*8,Y=y-37+(heard&&!still&&Math.random()<.3?-1:0);sprite(g,WAVE,DULL,X,Y);if(f>=10||heard)sprite(g,WAVE,c,X,Y);else if(f>=5){g.save();g.beginPath();g.rect(X,Y,5,9);g.clip();sprite(g,WAVE,c,X,Y);g.restore()}}}
+ else{const c=(heard?tone(1):tone(n)).b,m=y-41;g.fillStyle='#0006';g.fillRect(x0,m-7,182,15);g.fillStyle='#0008';g.fillRect(x0,m,182,1);for(let x=0;x<182;x++){const v=Math.round(trace[x]);g.fillStyle=c;g.fillRect(x0+x,m-Math.max(0,v),1,Math.abs(v)+1+(v<0?0:0))}}}
+(function loop(now){const dt=Math.min(.1,(now-last)/1000)*3;last=now;t+=dt/3;const[,loud,ground]=MOVES[move];noise=Math.max(0,Math.min(100,noise+(loud-(ground==='rock'?8:1.5))*dt));if(noise>=100)heard=true;if(noise<=30)heard=false;
+ const beat=loud?Math.sin(t*(loud>5?15:9))**8*(Math.sin(t*40)>0?1:-1):0;trace.shift();trace.push(still?loud/9*6:beat*Math.min(7,1+loud*.7)+(heard?(Math.random()-.5)*5:0));
+ const m=heard?(ground==='rock'?'A worm has heard you, but you are on rock. It loses you once this fades to a third.':'A worm has heard you. Get to rock, or go quiet until it loses you.'):noise<1?'Silent. The display hides itself.':loud>1.5?`Getting louder: ${Math.round(noise)} of 100. At this pace a worm hears you in ${Math.ceil((100-noise)/(loud-1.5))} seconds.`:`Fading: ${Math.round(noise)} of 100.`;if($('say').textContent!==m)$('say').textContent=m;
+ draw($('hud').getContext('2d'));requestAnimationFrame(loop)})(0);
+</script></body></html>

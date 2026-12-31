@@ -83,7 +83,7 @@ All five stages are built and pass their game tests; their values still need tun
 - What advanced materials the stillsuit and thumper are made of, and where they come from
 - How early each tool tier arrives
 - Sandworm lengths, breach heights and sinkhole sizes for each age. Proposals are in `docs/concepts/worm-ages.html`.
-- Right after the character builder: every player can see how much noise they are making. For now only `/arrakis noise` shows it.
+- The noise display for every player, sketched in `docs/concepts/noise.html` with two looks: ten ripples above the armour, or a seismograph line. It hides itself when there is no noise. Until it is built, only `/arrakis noise` shows it.
 - Sound and music
 - How to spare players Minecraft's "experimental settings" warning, which any custom world type triggers
 
