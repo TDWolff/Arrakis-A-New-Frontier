@@ -14,6 +14,9 @@ concurrency: release
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      # Only set when this run published something.
+      version: ${{ steps.publish.outputs.version }}
     env:
       # The Modrinth upload is skipped until this secret is set in the repository settings.
       MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
@@ -58,6 +61,7 @@ jobs:
       - run: ./gradlew build runGameTestServer
         if: steps.version.outputs.publish
       - name: Publish
+        id: publish
         if: steps.version.outputs.publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -74,8 +78,33 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "Arrakis: A New Frontier $VERSION" \
             --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - name: Publish to Modrinth
         if: steps.version.outputs.publish && env.MODRINTH_TOKEN != ''
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: scripts/publish_modrinth.sh "$VERSION" build/libs/*.jar "$RUNNER_TEMP/notes.md"
+
+  # A job of its own, so that "Re-run failed jobs" can try again after the release itself is out.
+  # Skipped until the CURSEFORGE_PROJECT_ID variable is set in the repository settings.
+  curseforge:
+    needs: release
+    if: ${{ !cancelled() && needs.release.outputs.version != '' && vars.CURSEFORGE_PROJECT_ID != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch the released jar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "v$VERSION" --pattern '*.jar' --dir "$RUNNER_TEMP/jar"
+      - name: Publish to CurseForge
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+        run: |
+          python3 scripts/release_notes.py "$VERSION" > "$RUNNER_TEMP/notes.md"
+          scripts/publish_curseforge.sh "$VERSION" "$RUNNER_TEMP"/jar/*.jar "$RUNNER_TEMP/notes.md"
