@@ -10,6 +10,8 @@ Arrakis: A New Frontier turns Minecraft into a survival game on the desert plane
 
 > **This is a beta.** The first chapter, "Survive the Sand", can be played from start to finish. Expect rough edges, and back up any world you care about. The [changelog](CHANGELOG.md) lists everything in each version.
 
+**New here? The [Arrakis Wiki](https://aanf.torinwolff.com/wiki/)** gets you through the first night, and has every recipe.
+
 ![Mesas rising out of open dunes](docs/screenshots/mesas.jpg)
 *In-game, from an early development build.*
 
