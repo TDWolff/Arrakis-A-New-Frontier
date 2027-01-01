@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sketches for 0.1.1</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#d9a566;color:#2a1812;font:17px/1.5 Barlow,system-ui,sans-serif}main{max-width:960px;margin:auto;padding:24px 16px 64px}h1,h2{line-height:1.1;margin:0 0 8px}h2{margin-top:48px;font-size:28px}p{max-width:64ch;margin:6px 0}canvas{display:block;width:100%}.v{height:min(56vh,440px);background:#dcc49a;cursor:grab;touch-action:pan-y}.b{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}button{font:inherit;font-weight:600;border:2px solid #2a1812;background:none;color:inherit;padding:6px 14px;cursor:pointer}button[aria-pressed=true]{background:#2a1812;color:#f0d3a2}button:focus-visible{outline:3px solid #fff;outline-offset:2px}.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}.bars figure{margin:0}figcaption{font-weight:600}#say{min-height:3em;font-weight:600}</style></head><body><main>
+<h1>Sketches for 0.1.1</h1><p>Nothing here is in the game yet. Tell me what to change.</p>
+<h2>Drum sand</h2><p>Packed sand that booms when you step on it. It lies flush with the dunes, so the colour and the faint ripples are the only warning. Drag to turn it.</p><div class="b" id="red"><button data-v="a">Hint of red</button><button data-v="b" aria-pressed="true">Brick red</button><button data-v="c">Deep red</button></div><canvas class="v" id="sand"></canvas>
+<h2>Stilltent</h2><p>One block wide and two long, for one person. The dark knot at the front pulls shut behind you. The blue window on the side shows the water it has saved.</p><div class="b" id="shape"><button data-v="arch" aria-pressed="true">Ribbed tunnel</button><button data-v="ridge">Steep ridge</button><button id="in" aria-pressed="false">Look inside</button></div><canvas class="v" id="tent"></canvas>
+<h2>Noise line</h2><p>The same line, on sand by day and on rock at night. It turns red once a worm has heard you.</p><div class="b" id="heard"><button data-v="0" aria-pressed="true">Walking</button><button data-v="1">A worm heard you</button></div><div class="bars" id="bars"></div>
+<h2>Will a worm come?</h2><p>Seen from above, four times as fast as the game. You are the dot. The dashed ring is 40 blocks away. Try walking past 50 noise, then try it with a worm passing by.</p><div class="b" id="move"><button data-v="0" aria-pressed="true">Stand</button><button data-v="1">Sneak</button><button data-v="2">Walk</button><button data-v="3">Sprint</button><button id="pass">Send a passing worm</button></div><canvas id="map" style="height:360px;background:#d2a062"></canvas><p id="say" aria-live="polite">Quiet.</p>
+</main><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>
+const D={{DATA}},$=i=>document.getElementById(i),T=THREE;
+function pick(id,f){const g=$(id);g.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;g.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));f(b.dataset.v)}}
+// ---- 3D ----
+const views=[],tx={};for(const k in D.tex){tx[k]=new T.TextureLoader().load(D.tex[k],()=>views.forEach(v=>v.draw()));tx[k].magFilter=T.NearestFilter;tx[k].minFilter=T.NearestFilter}
+const mt={},mat=(k,s)=>mt[k+s]??=new T.MeshBasicMaterial({map:tx[k],color:new T.Color(s,s,s),side:T.DoubleSide});
+const K=[[1,[[0,1,0],[1,1,0],[1,1,1],[0,1,1]],0,2],[.55,[[0,0,1],[1,0,1],[1,0,0],[0,0,0]],0,2],[.84,[[1,1,0],[0,1,0],[0,0,0],[1,0,0]],0,1],[.84,[[0,1,1],[1,1,1],[1,0,1],[0,0,1]],0,1],[.68,[[0,1,0],[0,1,1],[0,0,1],[0,0,0]],2,1],[.68,[[1,1,1],[1,1,0],[1,0,0],[1,0,1]],2,1]];
+function box(e){const h=new T.Group();for(const[s,P,u,w]of K){const g=new T.BufferGeometry(),q=P.map(p=>p.map((v,i)=>(v?e.t:e.f)[i])),U=q.flatMap(p=>[p[u]/16,p[w]/16]);g.setAttribute('position',new T.Float32BufferAttribute(q.flat().map(v=>v/16),3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex([0,3,2,0,2,1]);h.add(new T.Mesh(g,mat(e.x,s)))}
+ if(!e.r)return h;const o=e.r.o.map(v=>v/16),r=new T.Group();h.position.set(-o[0],-o[1],-o[2]);r.position.set(...o);r.rotation.z=e.r.a*Math.PI/180;r.add(h);return r}
+for(const k in tx){tx[k].wrapS=tx[k].wrapT=T.RepeatWrapping}
+function view(id,far,yaw,tilt,at){const c=$(id),R=new T.WebGLRenderer({canvas:c,antialias:true}),S=new T.Scene(),C=new T.PerspectiveCamera(32,1,.1,200);R.setClearColor('#dcc49a');R.setPixelRatio(Math.min(devicePixelRatio,2));let d;
+ const v={S,draw(){const b=c.getBoundingClientRect();R.setSize(b.width,b.height,false);C.aspect=b.width/b.height;C.updateProjectionMatrix();const r=far*Math.max(1,1.3/C.aspect);C.position.set(at[0]+Math.sin(yaw)*Math.cos(tilt)*r,at[1]+Math.sin(tilt)*r,at[2]+Math.cos(yaw)*Math.cos(tilt)*r);C.lookAt(...at);R.render(S,C)}};
+ c.onpointerdown=e=>{d=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};c.onpointerup=()=>d=null;c.onpointermove=e=>{if(!d)return;yaw-=(e.clientX-d[0])*.01;tilt=Math.max(.06,Math.min(1.45,tilt+(e.clientY-d[1])*.008));d=[e.clientX,e.clientY];v.draw()};addEventListener('resize',()=>v.draw());views.push(v);return v}
+const cube=(x,y,z,t)=>box({f:[x*16,y*16,z*16],t:[x*16+16,y*16+16,z*16+16],x:t});
+const sand=view('sand',17,.6,.34,[0,0,0]);let patch=[];
+// A lopsided blob, with a step of dune behind it.
+for(let x=-9;x<9;x++)for(let z=-9;z<9;z++){const up=x+z*.4<-6?1:0,red=!up&&Math.hypot(x-.5,(z-1)*1.15)+Math.sin(x*1.7+z)*.8<3.9,b=cube(x,up-1,z,red?'drum_b':'sand');if(red)patch.push(b);sand.S.add(b)}
+pick('red',k=>{patch.forEach(b=>b.children.forEach((m,i)=>m.material=mat('drum_'+k,K[i][0])));sand.draw()});
+const tent=view('tent',4.9,-.75,.36,[.5,.4,0]);for(let x=-3;x<4;x++)for(let z=-4;z<4;z++)tent.S.add(cube(x,-1,z,'sand'));
+let form='arch',inside=false,now;function pitch(){if(now)tent.S.remove(now);now=new T.Group();D[form].filter(e=>!inside||!e.n).concat(inside?D.sitter:[]).forEach(e=>now.add(box(e)));tent.S.add(now);tent.draw()}
+pick('shape',k=>{form=k;pitch()});$('in').onclick=e=>{e.stopPropagation();inside=!inside;$('in').setAttribute('aria-pressed',inside);pitch()};pitch();sand.draw();
+// ---- noise line ----
+const LINES=[['Now','#b4500f','#d81e12'],['Warm amber','#f08a24','#ff3a24'],['Bright gold','#ffc04a','#ff4a2e']],SW=[1,-.65,.3,-.12];let heard=0;pick('heard',v=>heard=+v);
+const strips=[];for(const[n,a,b]of LINES){const f=document.createElement('figure');f.innerHTML=`<figcaption>${n}</figcaption>`;for(const bg of['day','night']){const c=document.createElement('canvas');c.width=140;c.height=44;c.style.imageRendering='pixelated';c.style.marginTop='6px';const im=new Image;im.src=D[bg];f.append(c);strips.push({c,im,a,b})}$('bars').append(f)}
+const trace=Array(83).fill(0);let tick=0;
+function stepLine(){tick++;const k=tick%9;let v=k<4?SW[k]*6.5:0;if(heard)v=(tick%2?1:-1)*(.2+.8*Math.random())*11*(Math.random()<.33?1:.65);trace.push(v,v);trace.splice(0,2);for(const{c,im,a,b}of strips){const g=c.getContext('2d');g.imageSmoothingEnabled=true;if(im.complete)g.drawImage(im,0,0,140,44);line(g,29,24,heard?b:a)}}
+function line(g,x0,y0,col){for(const[o,cl]of[[1,'rgba(42,16,6,.45)'],[0,col]]){g.fillStyle=cl;let p=Math.round(trace[0]);for(let x=0;x<81;x++){const h=Math.round(trace[x]);g.fillRect(x0+x+o,y0+o-Math.max(p,h),1,Math.abs(p-h)+1);p=h}}}
+setInterval(stepLine,50);
+// ---- worm game ----
+const MODE=[[0,0],[1.3,.05],[4.32,.8],[5.61,1.6]];let mode=0,level=0,rolled=0,px=0,worm,roam,caught=0;pick('move',v=>mode=+v);const say=t=>$('say').textContent=t;
+$('pass').onclick=()=>{const s=Math.random()<.5?1:-1;roam={x:-150,y:s*(45+Math.random()*20),dive:0};say('A worm is passing. It looks just like one that is hunting you.')};
+function roll(mark,chance){if(rolled>=mark||worm||level<mark)return;rolled=mark;const near=roam&&!roam.gone,p=Math.min(1,chance*(near?1.5:1));if(near&&!roam.dive){roam.dive=1e-3}
+ if(Math.random()<p){const a=Math.random()*6.283;worm={x:Math.cos(a)*90,y:Math.sin(a)*90,a};say(`At ${mark} noise there was a ${Math.round(p*100)}% chance. A worm is coming.`)}else say(`At ${mark} noise there was a ${Math.round(p*100)}% chance. Nothing came this time.`)}
+let last=performance.now();function game(t){const dt=Math.min(.05,(t-last)/1000)*4;last=t;const[sp,n]=MODE[mode];px+=sp*dt;level=Math.max(0,Math.min(100,level+(sp*n-1.5)*dt));if(level<30&&!worm)rolled=0;roll(50,.1);roll(75,.5);roll(100,1);
+ if(roam){roam.x+=(13-sp)*dt;if(roam.dive){roam.dive+=dt/5;if(roam.dive>=1)roam.gone=1}if(roam.gone||roam.x>160)roam=null}
+ if(worm){const d=Math.hypot(worm.x,worm.y);worm.x-=sp*dt;if(level<30&&!caught){worm=null;say('It lost you, and dived.')}else if(d>4){worm.a=Math.atan2(-worm.y,-worm.x);worm.x+=Math.cos(worm.a)*8.8*dt;worm.y+=Math.sin(worm.a)*8.8*dt}else{worm=null;level=0;rolled=0;say('It got you. Stand still sooner next time.')}}
+ const c=$('map'),b=c.getBoundingClientRect(),r=devicePixelRatio;if(c.width!==Math.round(b.width*r)){c.width=b.width*r;c.height=b.height*r}const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,b.width,b.height);const s=b.height/200,X=x=>b.width/2+x*s,Y=y=>b.height/2+y*s;
+ g.strokeStyle='#bd8a50';g.lineWidth=2;for(let i=-8;i<10;i++){const x=i*40-(px%40);g.beginPath();for(let y=-100;y<=100;y+=10)g.lineTo(X(x+Math.sin(y*.05+i)*6),Y(y));g.stroke()}
+ g.setLineDash([6,6]);g.strokeStyle='#2a1812';g.lineWidth=1;g.beginPath();g.arc(X(0),Y(0),40*s,0,7);g.stroke();g.setLineDash([]);
+ const draw=(x,y,a,o)=>{g.save();g.translate(X(x),Y(y));g.rotate(a);g.globalAlpha=o;for(let i=9;i>=0;i--){g.fillStyle=i%2?'#4a4458':'#5d566e';g.beginPath();g.ellipse(-i*6*s*(1-.5*(1-o)),0,4.5*s,3.5*s*(1-i*.05),0,0,7);g.fill()}g.fillStyle='#f0cf95';for(let i=0;i<7;i++){g.globalAlpha=o*.55;g.beginPath();g.arc((3+Math.random()*3)*s,(Math.random()*12-6)*s,(1+Math.random()*2)*s,0,7);g.fill()}g.restore()};
+ if(roam)draw(roam.x,roam.y,0,1-roam.dive);if(worm)draw(worm.x,worm.y,worm.a,1);
+ g.fillStyle='#2a1812';g.beginPath();g.arc(X(0),Y(0),5,0,7);g.fill();
+ const w=220,x0=b.width/2-w/2,y0=b.height-26;g.fillStyle='rgba(42,24,18,.35)';g.fillRect(x0,y0,w,12);g.fillStyle=worm?'#ff3a24':'#f08a24';g.fillRect(x0,y0,w*level/100,12);g.fillStyle='#2a1812';for(const m of[50,75])g.fillRect(x0+w*m/100-1,y0-4,2,20);g.font='600 15px Barlow,system-ui';g.fillText('Noise '+Math.round(level),x0,y0-9);requestAnimationFrame(game)}requestAnimationFrame(game);
+</script></body></html>
