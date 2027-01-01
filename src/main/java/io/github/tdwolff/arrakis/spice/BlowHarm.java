@@ -20,7 +20,7 @@ public final class BlowHarm {
 
     private BlowHarm() {}
 
-    static void strike(ServerLevel level, SpiceBlow blow) {
+    public static void strike(ServerLevel level, SpiceBlow blow) {
         int ground = WormTerrain.height(level, blow.x(), blow.z());
         var area = new AABB(blow.x() - blow.radius(), ground - DEPTH, blow.z() - blow.radius(),
                 blow.x() + blow.radius() + 1, ground + HEIGHT, blow.z() + blow.radius() + 1);
