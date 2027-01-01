@@ -14,6 +14,7 @@ import io.github.tdwolff.arrakis.registry.FarmBlocks;
 import io.github.tdwolff.arrakis.registry.SpiceBlocks;
 import io.github.tdwolff.arrakis.registry.WreckBlocks;
 import io.github.tdwolff.arrakis.spice.SpiceBlows;
+import io.github.tdwolff.arrakis.spice.SpicePayload;
 import io.github.tdwolff.arrakis.storm.Sandstorms;
 import io.github.tdwolff.arrakis.storm.StormHarm;
 import io.github.tdwolff.arrakis.storm.StormPayload;
@@ -69,7 +70,8 @@ public final class Arrakis {
                 .playToServer(ChooseCharacterPayload.TYPE, ChooseCharacterPayload.CODEC, ChooseCharacterPayload::handle)
                 .playToServer(RecallPayload.TYPE, RecallPayload.CODEC, RecallPayload::handle)
                 .playToClient(RecalledPayload.TYPE, RecalledPayload.CODEC, (payload, context) -> MentalMapSink.accept(payload.places()))
-                .playToClient(StormPayload.TYPE, StormPayload.CODEC, StormPayload::handle));
+                .playToClient(StormPayload.TYPE, StormPayload.CODEC, StormPayload::handle)
+                .playToClient(SpicePayload.TYPE, SpicePayload.CODEC, SpicePayload::handle));
         NeoForge.EVENT_BUS.addListener(Characters::onLogin);
         NeoForge.EVENT_BUS.addListener(Characters::onRespawn);
         NeoForge.EVENT_BUS.addListener(Characters::onChangeDimension);
@@ -86,6 +88,9 @@ public final class Arrakis {
         NeoForge.EVENT_BUS.addListener(Sandstorms::onRespawn);
         NeoForge.EVENT_BUS.addListener(Sandstorms::onChangeDimension);
         NeoForge.EVENT_BUS.addListener(Sandstorms::onLevelTick);
+        NeoForge.EVENT_BUS.addListener(SpiceBlows::onLogin);
+        NeoForge.EVENT_BUS.addListener(SpiceBlows::onRespawn);
+        NeoForge.EVENT_BUS.addListener(SpiceBlows::onChangeDimension);
         NeoForge.EVENT_BUS.addListener(SpiceBlows::onLevelTick);
         NeoForge.EVENT_BUS.addListener(StormHarm::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(WormHearing::onPlayerTick);

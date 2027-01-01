@@ -9,12 +9,17 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.List;
+import java.util.Optional;
 
 /** Decides when and where spice blows. There is one at a time in a world, shared by everyone in it. */
 public final class SpiceBlows extends SavedData {
@@ -32,6 +37,9 @@ public final class SpiceBlows extends SavedData {
     private static final int SMALLEST = 9;
     private static final int LARGEST = 14;
 
+    /** The blow in this player's own world. Servers never use it. */
+    private static SpiceBlow seen;
+
     private SpiceBlow blow;
     /** When the ground next starts to stir, or -1 if that is still to be decided. */
     private long next = -1;
@@ -42,6 +50,14 @@ public final class SpiceBlows extends SavedData {
 
     public static SpiceBlows of(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(FACTORY, NAME);
+    }
+
+    /** The one building up or going off in a world, or null. */
+    public static SpiceBlow in(Level level) {
+        if (!level.dimensionTypeRegistration().is(SPICY)) {
+            return null;
+        }
+        return level instanceof ServerLevel server ? of(server).blow : seen;
     }
 
     public static void onLevelTick(LevelTickEvent.Post event) {
@@ -89,6 +105,7 @@ public final class SpiceBlows extends SavedData {
         long now = level.getGameTime();
         blow = new SpiceBlow(now, now + builds, x, z, level.getRandom().nextIntBetweenInclusive(SMALLEST, LARGEST));
         plan(blow.burst(), level.getRandom());
+        tellAll(level);
     }
 
     /** Returns whether there was one to stop. */
@@ -96,7 +113,36 @@ public final class SpiceBlows extends SavedData {
         boolean any = blow != null;
         blow = null;
         setDirty();
+        tellAll(level);
         return any;
+    }
+
+    private void tellAll(ServerLevel level) {
+        PacketDistributor.sendToPlayersInDimension(level, new SpicePayload(Optional.ofNullable(blow)));
+    }
+
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        tell(event.getEntity());
+    }
+
+    public static void onChangeDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        tell(event.getEntity());
+    }
+
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        tell(event.getEntity());
+    }
+
+    /** Also says so when there is none, or one from another world would stay on screen. */
+    private static void tell(Player player) {
+        if (player instanceof ServerPlayer listener) {
+            PacketDistributor.sendToPlayer(listener, new SpicePayload(Optional.ofNullable(in(listener.level()))));
+        }
+    }
+
+    /** Only for a player's own game. */
+    static void see(SpiceBlow blow) {
+        seen = blow;
     }
 
     public static SpiceBlows load(CompoundTag tag, HolderLookup.Provider registries) {
