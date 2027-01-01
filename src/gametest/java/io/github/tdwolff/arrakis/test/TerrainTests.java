@@ -57,6 +57,29 @@ public final class TerrainTests {
         helper.succeed();
     }
 
+    /** Drum sand lies here and there: enough to come across, never so much that it can't be walked around. */
+    @GameTest(template = "empty")
+    public static void drumSandIsScattered(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        var settings = registries.lookupOrThrow(Registries.NOISE_SETTINGS)
+                .getOrThrow(ResourceKey.create(Registries.NOISE_SETTINGS, Arrakis.id("arrakis"))).value();
+        for (long seed : SEEDS) {
+            var noise = RandomState.create(settings, registries.lookupOrThrow(Registries.NOISE), seed)
+                    .getOrCreateNoise(ResourceKey.create(Registries.NOISE, Arrakis.id("drum_sand")));
+            int drum = 0;
+            int all = 0;
+            for (int x = -REACH; x <= REACH; x += STEP) {
+                for (int z = -REACH; z <= REACH; z += STEP) {
+                    drum += noise.getValue(x, 0, z) >= 0.57 ? 1 : 0;
+                    all++;
+                }
+            }
+            double share = drum / (double) all;
+            helper.assertTrue(share > 0.005 && share < 0.04, "seed " + seed + ": " + share + " of the land is drum sand");
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void rocksNeverFloat(GameTestHelper helper) {
         for (RockFormation.Kind kind : RockFormation.Kind.values()) {

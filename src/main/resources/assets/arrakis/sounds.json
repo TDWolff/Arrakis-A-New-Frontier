@@ -90,5 +90,11 @@
     "sounds": [
       "arrakis:spice/blow_large"
     ]
+  },
+  "drum_sand.step": {
+    "subtitle": "subtitles.arrakis.drum_sand.step",
+    "sounds": [
+      "arrakis:drum_sand/step"
+    ]
   }
 }

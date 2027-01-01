@@ -9,6 +9,8 @@ public final class ArrakisConfig {
     public static final ModConfigSpec.DoubleValue SPRINT_NOISE;
     public static final ModConfigSpec.DoubleValue WALK_NOISE;
     public static final ModConfigSpec.DoubleValue SNEAK_NOISE;
+    public static final ModConfigSpec.DoubleValue DRUM_NOISE;
+    public static final ModConfigSpec.DoubleValue DRUM_SNEAK_NOISE;
     public static final ModConfigSpec.DoubleValue SPICE_NOISE;
     public static final ModConfigSpec.DoubleValue SPICE_DIG_NOISE;
     public static final ModConfigSpec.DoubleValue FADE_ON_SAND;
@@ -40,6 +42,8 @@ public final class ArrakisConfig {
         SPRINT_NOISE = builder.comment("Noise per block sprinted or ridden on sand").defineInRange("sprintNoise", 1.6, 0, 100);
         WALK_NOISE = builder.comment("Noise per block walked on sand").defineInRange("walkNoise", 0.8, 0, 100);
         SNEAK_NOISE = builder.comment("Noise per block sneaked on sand").defineInRange("sneakNoise", 0.05, 0, 100);
+        DRUM_NOISE = builder.comment("How many times louder steps are on drum sand").defineInRange("drumSandNoise", 2.0, 1, 100);
+        DRUM_SNEAK_NOISE = builder.comment("How many times louder sneaking is on drum sand").defineInRange("drumSandSneakNoise", 1.7, 1, 100);
         SPICE_NOISE = builder.comment("How many times louder steps are on spice").defineInRange("spiceNoise", 2.0, 1, 100);
         SPICE_DIG_NOISE = builder.comment("Noise per block of spice dug up").defineInRange("spiceDigNoise", 5.5, 0, 100);
         FADE_ON_SAND = builder.comment("Noise lost per second on sand").defineInRange("fadeOnSand", 1.5, 0, 100);

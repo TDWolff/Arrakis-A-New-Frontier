@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "arrakis:block/drum_sand"
+      },
+      {
+        "model": "arrakis:block/drum_sand",
+        "y": 90
+      },
+      {
+        "model": "arrakis:block/drum_sand",
+        "y": 180
+      },
+      {
+        "model": "arrakis:block/drum_sand",
+        "y": 270
+      }
+    ]
+  }
+}

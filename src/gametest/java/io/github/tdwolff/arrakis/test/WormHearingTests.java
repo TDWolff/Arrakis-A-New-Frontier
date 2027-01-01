@@ -45,6 +45,18 @@ public final class WormHearingTests {
         helper.succeed();
     }
 
+    /** Twice as loud on foot. Sneaking is 1.7 times as loud as it is elsewhere, which is still next to nothing. */
+    @GameTest(template = "empty")
+    public static void drumSandBooms(GameTestHelper helper) {
+        Player player = playerOn(helper, GameType.SURVIVAL, sand(), ArrakisBlocks.DRUM_SAND.get());
+        player.setSprinting(true);
+        int ticks = ticksUntilHeard(helper, player, SPRINT, 2000);
+        helper.assertTrue(ticks > 100 && ticks < 150, "sprinting was heard after " + ticks + " ticks");
+        Player sneaky = playerOn(helper, GameType.SURVIVAL, sand(), ArrakisBlocks.DRUM_SAND.get());
+        sneaky.setShiftKeyDown(true);
+        assertSilent(helper, sneaky, SNEAK);
+    }
+
     @GameTest(template = "empty")
     public static void sneakingIsSilent(GameTestHelper helper) {
         Player player = playerOn(helper, GameType.SURVIVAL, sand());
