@@ -2,6 +2,7 @@ package io.github.tdwolff.arrakis.worm;
 
 import io.github.tdwolff.arrakis.Arrakis;
 import io.github.tdwolff.arrakis.ArrakisConfig;
+import io.github.tdwolff.arrakis.registry.ArrakisAttachments;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -38,7 +39,18 @@ public final class WormSpawner {
         if (worm != null) {
             worm.notice(player);
         } else {
-            WormEntity called = call(level, player.position(), false);
+            WormNoise noise = player.getData(ArrakisAttachments.WORM_NOISE);
+            WormEntity called = null;
+            if (noise.isDrawn()) {
+                if (!level.getEntities(ArrakisEntities.WORM.get(), passing -> passing.distanceToSqr(player) < SHARED * SHARED).isEmpty()) {
+                    // The one that noticed them is still on its way under. It comes back up once it is gone.
+                    return;
+                }
+                called = summon(level, player.position(), noise.drawn(), noise.drawnFrom());
+            }
+            if (called == null) {
+                called = call(level, player.position(), false);
+            }
             if (called != null) {
                 called.hunt(player);
             }
@@ -61,7 +73,8 @@ public final class WormSpawner {
         }
     }
 
-    private static WormEntity nearestWorm(ServerLevel level, Vec3 place) {
+    /** The nearest worm that is out to feed. */
+    static WormEntity nearestWorm(ServerLevel level, Vec3 place) {
         return level.getEntities(ArrakisEntities.WORM.get(), worm -> !worm.isPassing() && worm.distanceToSqr(place) < SHARED * SHARED).stream()
                 .min(Comparator.comparingDouble(worm -> worm.distanceToSqr(place))).orElse(null);
     }
@@ -90,8 +103,13 @@ public final class WormSpawner {
 
     /** Brings up a worm on open sand around a place and heads it there. Returns null if there is no room for one. */
     public static WormEntity summon(ServerLevel level, Vec3 goal, WormAge age) {
+        return summon(level, goal, age, null);
+    }
+
+    /** @param from where it should come from if there is room, or null for anywhere */
+    private static WormEntity summon(ServerLevel level, Vec3 goal, WormAge age, Vec3 from) {
         double distance = age == WormAge.GRANDFATHER ? GRANDFATHER_DISTANCE : DISTANCE;
-        double start = level.random.nextDouble() * Math.PI * 2;
+        double start = from == null ? level.random.nextDouble() * Math.PI * 2 : Math.atan2(from.z - goal.z, from.x - goal.x);
         for (int i = 0; i < DIRECTIONS * CLOSER.length; i++) {
             // Steps by a number that shares no factor with the total, so neighbouring tries point different ways.
             double angle = start + i * 11 * Math.PI * 2 / DIRECTIONS;

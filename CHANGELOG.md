@@ -9,12 +9,12 @@ Each version's section is also published as the description of its GitHub releas
 ### Added
 - **Spice blows.** Every 8 to 10 minutes the sand somewhere near a player rumbles for 5 minutes, and then explodes. Small ones happen on any open sand, medium ones are rare, and large ones only happen in the Deep Desert, where a shockwave races out over the dunes. Look for the plume in the sky and the dust jumping off the sand. Stand on it when it goes and you die, with everything you carried flung across the dunes.
 - **Spice.** A blow leaves a layer of spice sand to dig up. You have a minute or two before worms take an interest. After that your steps on it are twice as loud, and every block you dig adds more noise. Storms bury it, and whatever is left is gone after 2 days. You can't use spice for anything yet.
-- **Worms that pass by.** About once a day a worm races past you out on the sand. It won't attack, but make too much noise near it and it dives, and then something else is likelier to hear you.
+- **Worms that pass by.** About once a day a worm races past you out on the sand. It leaves you alone, unless you make too much noise near it. Then it may turn on you, or dive and come back for you later.
 - The `arrakisSpiceBlows` game rule turns blows off, and the server config sets how often and how far away they come.
 
 ### Changed
 - **You can never be sure that a worm hasn't heard you.** One still always comes at 100 noise, but now there is also a 10% chance at 50 and a 50% chance at 75.
-- **Worms sound like themselves.** A travelling worm now rumbles deep under the sand, with a dry sizzle of grains rushing past it. Listen for its call, two heavy knocks. Older worms sound deeper.
+- **Worms sound like themselves.** A travelling worm now rumbles deep under the sand, with a dry sizzle of grains rushing past it. Listen for its call, two heavy knocks. Older worms sound deeper, and you can hear all of them from much further away.
 - The noise line is a brighter gold, and a brighter red once a worm has heard you.
 
 ### Fixed

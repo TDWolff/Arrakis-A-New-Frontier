@@ -8,6 +8,7 @@ import io.github.tdwolff.arrakis.worm.PassingWorms;
 import io.github.tdwolff.arrakis.worm.SmashedDunes;
 import io.github.tdwolff.arrakis.worm.WormAge;
 import io.github.tdwolff.arrakis.worm.WormEntity;
+import io.github.tdwolff.arrakis.worm.WormHearing;
 import io.github.tdwolff.arrakis.worm.WormSpawner;
 import io.github.tdwolff.arrakis.worm.WormTerrain;
 import net.minecraft.core.BlockPos;
@@ -18,6 +19,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -62,6 +64,27 @@ public final class WormHuntTests {
         scared.passBy(helper.absoluteVec(new Vec3(30, 2, 8)));
         scared.scare();
         helper.assertTrue(scared.isDiving(), "noise does not scare it off");
+        helper.succeed();
+    }
+
+    /** Someone too loud gets the worm that was passing, whatever its age, and not another one. */
+    @GameTest(template = "field", skyAccess = true)
+    public static void passingWormTurnsOnPrey(GameTestHelper helper) {
+        WormEntity worm = wormOn(helper, LENGTH);
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setPos(helper.absoluteVec(new Vec3(32, 2, 8)));
+        worm.passBy(helper.absoluteVec(new Vec3(30, 2, 15)));
+        worm.tick();
+        helper.assertTrue(worm.isPassing(), "it stopped passing by itself");
+        for (int i = 0; i < 19; i++) {
+            WormHearing.dig(player, player.blockPosition());
+        }
+        worm.turnOn(player);
+        worm.strikeFromBelow(false);
+        for (int i = 0; i < 400 && !worm.isCharging() && !worm.isDiving(); i++) {
+            worm.tick();
+        }
+        helper.assertTrue(!worm.isPassing() && worm.isCharging(), "it did not come for the player");
         helper.succeed();
     }
 

@@ -33,8 +33,9 @@ public final class WormNoise {
     private double loudness;
     /** The last of the chances that came up. They only come up again once a player has been quiet. */
     private int passed;
-    /** Whether this player has scared off a passing worm, which makes others likelier to come. */
-    private boolean drawn;
+    /** The passing worm that has noticed this player, and where it last was. If one comes for them, it is that one. */
+    private WormAge drawn;
+    private Vec3 drawnFrom;
     private int sent;
     boolean onSand;
     boolean showReadout;
@@ -77,12 +78,22 @@ public final class WormNoise {
         return passed;
     }
 
-    void draw() {
-        drawn = true;
+    void draw(WormEntity worm) {
+        drawn = worm.age();
+        drawnFrom = worm.position();
     }
 
     public boolean isDrawn() {
+        return drawn != null;
+    }
+
+    /** The age of the worm that has noticed this player in passing, or null. */
+    public WormAge drawn() {
         return drawn;
+    }
+
+    Vec3 drawnFrom() {
+        return drawnFrom;
     }
 
     /** Sets a worm on a player before they reach the limit. */
@@ -93,7 +104,7 @@ public final class WormNoise {
     void silence() {
         level = 0;
         passed = 0;
-        drawn = false;
+        drawn = null;
         heard = false;
     }
 
@@ -116,7 +127,7 @@ public final class WormNoise {
         } else if (level <= LOST) {
             heard = false;
             passed = 0;
-            drawn = false;
+            drawn = null;
         }
     }
 }

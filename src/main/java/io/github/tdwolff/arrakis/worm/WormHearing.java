@@ -24,6 +24,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
+import java.util.List;
+
 /** Turns players' movement on sand into noise that worms can hear. */
 public final class WormHearing {
     public static final TagKey<DimensionType> WORM_TERRITORY =
@@ -54,13 +56,15 @@ public final class WormHearing {
             // Nothing carries from a wreck, or through a storm. Even a worm already on its way loses them.
             noise.silence();
         }
-        if (noise.level() >= WormNoise.FIRST_CHANCE) {
-            PassingWorms.scareOff((ServerLevel) player.level(), player);
+        List<WormEntity> passing = noise.level() < WormNoise.FIRST_CHANCE ? List.of() : PassingWorms.inEarshot((ServerLevel) player.level(), player);
+        if (!passing.isEmpty()) {
+            noise.draw(passing.getFirst());
         }
         int chance = noise.newChance();
         if (chance > 0 && player.getRandom().nextDouble() < chanceAt(chance, noise.isDrawn())) {
             noise.hear();
         }
+        PassingWorms.react((ServerLevel) player.level(), player, passing);
         if (noise.heard()) {
             WormSpawner.onHeard((ServerLevel) player.level(), player);
         }

@@ -16,9 +16,10 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
+import java.util.Comparator;
 import java.util.List;
 
-/** Worms that are only on their way somewhere. They race past a player out on the sand, and never attack. */
+/** Worms that are only on their way somewhere. They race past a player out on the sand, and only turn on those who are too loud. */
 public final class PassingWorms extends SavedData {
     private static final Factory<PassingWorms> FACTORY = new Factory<>(PassingWorms::new, PassingWorms::load);
     private static final String NAME = "arrakis_passing_worms";
@@ -29,7 +30,7 @@ public final class PassingWorms extends SavedData {
     public static final double DISTANCE = 40;
     /** How near one has to be for noise to scare it off. */
     public static final double EARSHOT = 150;
-    /** How much likelier a worm is to hear a player who has scared one off. */
+    /** How much likelier it is that a worm comes for a player whom one has noticed in passing. */
     public static final double WARY = 1.5;
 
     /** How much further out than necessary they pass, at least and at most. */
@@ -137,17 +138,23 @@ public final class PassingWorms extends SavedData {
         return level.players().stream().anyMatch(player -> !player.isSpectator() && player.position().subtract(place).horizontalDistance() < distance);
     }
 
-    /** Scares off every passing worm that can hear a player. Returns whether there was one. */
-    static boolean scareOff(ServerLevel level, Player player) {
-        boolean any = false;
-        for (WormEntity worm : level.getEntities(ArrakisEntities.WORM.get(), worm -> worm.isPassing() && worm.distanceToSqr(player) < EARSHOT * EARSHOT)) {
-            worm.scare();
-            any = true;
+    /** The passing worms that can hear a player and have not gone under yet, nearest first. */
+    static List<WormEntity> inEarshot(ServerLevel level, Player player) {
+        return level.getEntities(ArrakisEntities.WORM.get(), worm -> worm.isPassing() && !worm.isDiving() && worm.distanceToSqr(player) < EARSHOT * EARSHOT)
+                .stream().<WormEntity>map(worm -> worm).sorted(Comparator.comparingDouble(worm -> worm.distanceToSqr(player))).toList();
+    }
+
+    /** The nearest turns on a player who has been heard, unless another worm is already after them. The rest dive. */
+    static void react(ServerLevel level, Player player, List<WormEntity> passing) {
+        boolean turns = player.getData(ArrakisAttachments.WORM_NOISE).heard() && WormSpawner.nearestWorm(level, player.position()) == null;
+        for (WormEntity worm : passing) {
+            if (turns) {
+                worm.turnOn(player);
+                turns = false;
+            } else {
+                worm.scare();
+            }
         }
-        if (any) {
-            player.getData(ArrakisAttachments.WORM_NOISE).draw();
-        }
-        return any;
     }
 
     public static PassingWorms load(CompoundTag tag, HolderLookup.Provider registries) {

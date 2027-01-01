@@ -55,10 +55,13 @@ public class WormEntity extends Entity {
     private static final int HIGHEST_PERCH = 64;
     private static final int GIVE_UP_TICKS = 20 * 120;
     /** A passing worm is this many times faster than one that is hunting, and goes under after this many blocks. */
-    private static final double PASSING_SPEED = 1.8;
-    private static final double PASSING_LENGTH = 240;
+    private static final double PASSING_SPEED = 2.1;
+    private static final double PASSING_LENGTH = 280;
     /** It starts to bend away from people this many blocks before they are too close. */
     private static final double SHY = 20;
+    /** It has this long to come around, and strikes once it faces its prey this closely, in degrees. */
+    private static final int TURN_TICKS = 20 * 12;
+    private static final float FACING = 15;
     private static final double[] STEERING = {0, 15, -15, 30, -30, 50, -50, 75, -75, 100, -100};
 
     /** Lengths are in worm widths. Points along the path are this far apart. */
@@ -98,6 +101,8 @@ public class WormEntity extends Entity {
     /** Where a passing worm is heading, and how far it has come. */
     private double passingYaw;
     private double passed;
+    /** Ticks it has left to turn towards its prey before it strikes, after it has given up passing by. */
+    private int turning;
 
     /** Client only: where the worm has been, newest first. The body lies along it. */
     public final Deque<Vec3> path = new ArrayDeque<>();
@@ -224,6 +229,15 @@ public class WormEntity extends Entity {
         entityData.set(PASSING, true);
     }
 
+    /** Makes a passing worm hunt a player after all. */
+    public void turnOn(Player player) {
+        entityData.set(PASSING, false);
+        deaf = false;
+        target = player;
+        heardAt = player.position();
+        turning = TURN_TICKS;
+    }
+
     /** Sends a passing worm under at once. */
     public void scare() {
         if (!isDiving()) {
@@ -312,11 +326,15 @@ public class WormEntity extends Entity {
         }
         WormAge age = age();
         Vec3 way = heardAt.subtract(position());
+        float heading = (float) (Mth.atan2(-way.x, way.z) * Mth.RAD_TO_DEG);
+        if (turning > 0) {
+            turning = Mth.degreesDifferenceAbs(getYRot(), heading) < FACING ? 0 : turning - 1;
+        }
         if (fromBelow == null) {
             fromBelow = age.comesFromBelow && random.nextDouble() < ArrakisConfig.FROM_BELOW_CHANCE.get();
         }
         // Measured from the nose, which is where it goes under.
-        if (fromBelow && way.horizontalDistance() < age.tunnel + NOSE * age.width) {
+        if (fromBelow && turning == 0 && way.horizontalDistance() < age.tunnel + NOSE * age.width) {
             if (SinkholeEntity.hasRoom((ServerLevel) level(), heardAt, age)) {
                 silenceTarget();
                 tunnelling = tunnelTicks(age);
@@ -325,7 +343,7 @@ public class WormEntity extends Entity {
             }
             fromBelow = false;
         }
-        if (!fromBelow && way.horizontalDistance() < age.width * STRIKE) {
+        if (!fromBelow && turning == 0 && way.horizontalDistance() < age.width * STRIKE) {
             silenceTarget();
             charge((ServerLevel) level(), way);
             return;
@@ -337,7 +355,7 @@ public class WormEntity extends Entity {
             entityData.set(GAPING, way.horizontalDistance() < near);
         }
 
-        advance(Mth.atan2(-way.x, way.z) * Mth.RAD_TO_DEG);
+        advance(heading);
     }
 
     /** Moves on towards a heading and around any rock in the way, or dives if there is no way around. */
