@@ -6,6 +6,8 @@ import io.github.tdwolff.arrakis.registry.ArrakisAttachments;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import io.github.tdwolff.arrakis.spice.SpiceBlow;
+import io.github.tdwolff.arrakis.spice.SpiceBlows;
 import io.github.tdwolff.arrakis.storm.Sandstorm;
 import io.github.tdwolff.arrakis.storm.Sandstorms;
 import io.github.tdwolff.arrakis.water.Thirst;
@@ -15,6 +17,8 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.util.Collection;
@@ -24,6 +28,7 @@ import java.util.List;
 public final class WormCommands {
     /** Ticks until a storm arrives that nobody wants to wait for. */
     private static final int SOON = 200;
+    private static final int SPICE_AHEAD = 40;
 
     private WormCommands() {}
 
@@ -49,6 +54,13 @@ public final class WormCommands {
                         .then(Commands.literal("stop").executes(context -> {
                             boolean stopped = Sandstorms.of(context.getSource().getLevel()).stop(context.getSource().getLevel());
                             context.getSource().sendSuccess(() -> Component.translatable(stopped ? "commands.arrakis.storm.stopped" : "commands.arrakis.storm.none"), true);
+                            return stopped ? 1 : 0;
+                        })))
+                .then(operator("spice").executes(context -> spice(context.getSource(), SpiceBlow.BUILDS))
+                        .then(Commands.literal("now").executes(context -> spice(context.getSource(), SOON)))
+                        .then(Commands.literal("stop").executes(context -> {
+                            boolean stopped = SpiceBlows.of(context.getSource().getLevel()).stop(context.getSource().getLevel());
+                            context.getSource().sendSuccess(() -> Component.translatable(stopped ? "commands.arrakis.spice.stopped" : "commands.arrakis.spice.none"), true);
                             return stopped ? 1 : 0;
                         })))
                 .then(operator("water").then(Commands.argument("amount", IntegerArgumentType.integer(0, ThirstData.FULL)).executes(context -> {
@@ -105,6 +117,19 @@ public final class WormCommands {
         }
         Sandstorms.of(player.serverLevel()).start(player.serverLevel(), player, arrival);
         source.sendSuccess(() -> Component.translatable("commands.arrakis.storm.coming", arrival / 20), true);
+        return 1;
+    }
+
+    /** Makes spice blow a safe distance ahead of the operator, in any biome. */
+    private static int spice(CommandSourceStack source, int builds) throws CommandSyntaxException {
+        var player = source.getPlayerOrException();
+        if (!player.level().dimensionTypeRegistration().is(SpiceBlows.SPICY) || !player.level().getGameRules().getBoolean(SpiceBlows.rule)) {
+            source.sendFailure(Component.translatable("commands.arrakis.spice.never"));
+            return 0;
+        }
+        var place = player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(SPICE_AHEAD));
+        SpiceBlows.of(player.serverLevel()).start(player.serverLevel(), Mth.floor(place.x), Mth.floor(place.z), builds);
+        source.sendSuccess(() -> Component.translatable("commands.arrakis.spice.coming", SPICE_AHEAD, builds / 20), true);
         return 1;
     }
 

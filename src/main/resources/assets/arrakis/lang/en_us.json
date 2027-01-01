@@ -190,5 +190,9 @@
   "commands.arrakis.storm.coming": "A sandstorm arrives in %s seconds",
   "commands.arrakis.storm.stopped": "The sandstorm is over",
   "commands.arrakis.storm.none": "There is no sandstorm",
-  "commands.arrakis.storm.never": "Sandstorms cannot happen here"
+  "commands.arrakis.storm.never": "Sandstorms cannot happen here",
+  "commands.arrakis.spice.coming": "Spice blows %s blocks ahead of you in %s seconds",
+  "commands.arrakis.spice.stopped": "The spice blow is over",
+  "commands.arrakis.spice.none": "There is no spice blow",
+  "commands.arrakis.spice.never": "Spice cannot blow here"
 }
