@@ -13,6 +13,7 @@ Each version's section is also published as the description of its GitHub releas
 - The `arrakisSpiceBlows` game rule turns blows off, and the server config sets how often and how far away they come.
 
 ### Changed
+- **Worms give you a head start.** Before it chases you for a charge, a worm now bursts high out of the sand, calls, and crashes back down. Use those seconds to run. The ones that come from below still give no warning.
 - **You can never be sure that a worm hasn't heard you.** One still always comes at 100 noise, but now there is also a 10% chance at 50 and a 50% chance at 75.
 - **Worms sound like themselves.** A travelling worm now rumbles deep under the sand, with a dry sizzle of grains rushing past it. Listen for its call, two heavy knocks. Older worms sound deeper, and you can hear all of them from much further away.
 - The noise line is a brighter gold, and a brighter red once a worm has heard you.
