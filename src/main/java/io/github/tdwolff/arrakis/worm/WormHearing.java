@@ -21,6 +21,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /** Turns players' movement on sand into noise that worms can hear. */
@@ -86,6 +87,22 @@ public final class WormHearing {
         }
         noise.make(made * TICKS_PER_SECOND);
         noise.change(made - fade / TICKS_PER_SECOND);
+    }
+
+    /** Digging up spice can be heard too, unlike digging anything else. */
+    public static void onBreakBlock(BlockEvent.BreakEvent event) {
+        Player player = event.getPlayer();
+        if (event.getState().is(SpiceBlocks.SPICE_SAND) && !player.level().isClientSide && !player.isCreative()
+                && player.level().dimensionTypeRegistration().is(WORM_TERRITORY)) {
+            dig(player, event.getPos());
+        }
+    }
+
+    /** Adds the noise of one block of spice being dug up. */
+    public static void dig(Player player, BlockPos pos) {
+        WormNoise noise = player.getData(ArrakisAttachments.WORM_NOISE);
+        noise.heardAt = pos.getCenter();
+        noise.change(ArrakisConfig.SPICE_DIG_NOISE.get());
     }
 
     private static double loudness(Player player) {

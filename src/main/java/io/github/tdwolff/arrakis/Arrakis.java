@@ -98,6 +98,7 @@ public final class Arrakis {
         NeoForge.EVENT_BUS.addListener(BlowHarm::onDrops);
         NeoForge.EVENT_BUS.addListener(StormHarm::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(WormHearing::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(WormHearing::onBreakBlock);
         NeoForge.EVENT_BUS.addListener(Thirst::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Thirst::onHeal);
         NeoForge.EVENT_BUS.addListener(SleptNights::onSleepFinished);
