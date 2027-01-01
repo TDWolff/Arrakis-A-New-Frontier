@@ -104,6 +104,7 @@ public final class ArrakisClient {
         NeoForge.EVENT_BUS.addListener(StormDust::render);
         NeoForge.EVENT_BUS.addListener(SpiceView::shake);
         NeoForge.EVENT_BUS.addListener(SpicePlume::render);
+        NeoForge.EVENT_BUS.addListener(SpiceWave::render);
         NeoForge.EVENT_BUS.addListener(ThatchBedSleeper::before);
         NeoForge.EVENT_BUS.addListener(ThatchBedSleeper::after);
         NeoForge.EVENT_BUS.addListener(EntityJoinLevelEvent.class, event -> {

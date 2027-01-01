@@ -4,6 +4,7 @@ import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
 import io.github.tdwolff.arrakis.spice.SpiceBlow;
 import io.github.tdwolff.arrakis.spice.SpiceBlows;
+import io.github.tdwolff.arrakis.spice.SpiceSize;
 import io.github.tdwolff.arrakis.storm.Sandstorm;
 import io.github.tdwolff.arrakis.worm.SandHazeOptions;
 import net.minecraft.client.Minecraft;
@@ -68,7 +69,9 @@ final class SpiceView {
         double since = time - blow.burst();
         // Never quite nothing within reach, so that everyone who can see the plume looks up.
         double felt = since < 0 || distance > reach ? 0 : Math.max(0.12, Sandstorm.smooth(1 - distance / reach));
-        shake = felt * power * Math.max(0, 1 - since / (SETTLES * power));
+        // The shockwave of a large one brings the shaking with it.
+        double shaken = since - delay(distance);
+        shake = shaken < 0 ? 0 : felt * power * Math.max(0, 1 - shaken / (SETTLES * power));
         if (since < 0) {
             growl(minecraft);
             if (distance < DUST_REACH) {
@@ -115,12 +118,17 @@ final class SpiceView {
         }
     }
 
+    /** How many ticks the blast takes to get somewhere. */
+    private static double delay(double distance) {
+        return distance / (blow.size() == SpiceSize.LARGE ? SpiceWave.SPEED : SOUND_SPEED);
+    }
+
     /** Far away it is heard later than it is seen. */
     private static void boom(Minecraft minecraft, double distance, double reach, double felt) {
         minecraft.getSoundManager().playDelayed(new SimpleSoundInstance(ArrakisEntities.blowSound(blow.size()).getLocation(), SoundSource.AMBIENT,
                 (float) Math.min(1, 0.25 + felt), (float) (1 - 0.25 * distance / reach), RandomSource.create(), false, 0,
                 SoundInstance.Attenuation.NONE, blow.x(), minecraft.gameRenderer.getMainCamera().getPosition().y, blow.z(), false),
-                (int) (distance / SOUND_SPEED));
+                (int) delay(distance));
     }
 
     /** How hard the ground rumbles under the camera, from 0 to 1. */
