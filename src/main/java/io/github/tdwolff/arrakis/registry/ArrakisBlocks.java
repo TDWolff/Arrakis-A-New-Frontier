@@ -2,7 +2,6 @@ package io.github.tdwolff.arrakis.registry;
 
 import com.mojang.serialization.Codec;
 import io.github.tdwolff.arrakis.Arrakis;
-import io.github.tdwolff.arrakis.nature.DrumSandBlock;
 import io.github.tdwolff.arrakis.nature.LooseStoneBlock;
 import io.github.tdwolff.arrakis.nature.ScrubBushBlock;
 import io.github.tdwolff.arrakis.water.DewCollectorBlock;
@@ -62,9 +61,9 @@ public final class ArrakisBlocks {
 
     public static final DeferredBlock<Block> DUNE_SAND = BLOCKS.register("dune_sand",
             () -> new ColoredFallingBlock(new ColorRGBA(0xFFD2A062), BlockBehaviour.Properties.ofFullCopy(Blocks.SAND)));
-    /** Packed so tightly that steps on it boom. Its volume is high because the game plays steps at a sixth of it. */
+    /** Packed so tightly that every step on it booms. Its volume is high because the game plays steps at a sixth of it. */
     public static final DeferredBlock<Block> DRUM_SAND = BLOCKS.register("drum_sand",
-            () -> new DrumSandBlock(new ColorRGBA(0xFFB0654A), BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.TERRACOTTA_RED)
+            () -> new ColoredFallingBlock(new ColorRGBA(0xFFB0654A), BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.TERRACOTTA_RED)
                     .sound(new DeferredSoundType(3.5F, 1, () -> SoundEvents.SAND_BREAK, ArrakisEntities.DRUM_STEP, () -> SoundEvents.SAND_PLACE,
                             () -> SoundEvents.SAND_HIT, ArrakisEntities.DRUM_STEP))));
     public static final DeferredBlock<Block> DESERT_ROCK = BLOCKS.registerSimpleBlock("desert_rock", rock());
