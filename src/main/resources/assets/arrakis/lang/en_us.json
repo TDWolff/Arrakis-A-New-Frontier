@@ -183,6 +183,8 @@
   "gamerule.arrakisSandstorms.description": "Turns sandstorms on or off. Only matters on Arrakis.",
   "gamerule.arrakisSpiceBlows": "Arrakis: spice blows",
   "gamerule.arrakisSpiceBlows.description": "Turns spice blows on or off. They only happen in the Deep Desert of Arrakis.",
+  "death.attack.arrakis.spice_blow": "%1$s was blown apart by a spice blow",
+  "death.attack.arrakis.spice_blow.player": "%1$s was blown apart by a spice blow while fighting %2$s",
   "death.attack.arrakis.sandstorm": "%1$s was scoured by a sandstorm",
   "death.attack.arrakis.sandstorm.player": "%1$s was scoured by a sandstorm while fighting %2$s",
   "subtitles.arrakis.storm.roar": "Storm roars",

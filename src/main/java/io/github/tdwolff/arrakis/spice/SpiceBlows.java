@@ -108,6 +108,7 @@ public final class SpiceBlows extends SavedData {
         if (blow.hasBurst(now) && level.hasChunksAt(blow.x() - blow.radius(), 0, blow.z() - blow.radius(), blow.x() + blow.radius(), 0, blow.z() + blow.radius())) {
             laid = true;
             SpiceFields.of(level).lay(level, blow);
+            BlowHarm.strike(level, blow);
             setDirty();
         }
     }

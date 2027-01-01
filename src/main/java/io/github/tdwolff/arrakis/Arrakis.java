@@ -13,6 +13,7 @@ import io.github.tdwolff.arrakis.registry.ArrakisGear;
 import io.github.tdwolff.arrakis.registry.FarmBlocks;
 import io.github.tdwolff.arrakis.registry.SpiceBlocks;
 import io.github.tdwolff.arrakis.registry.WreckBlocks;
+import io.github.tdwolff.arrakis.spice.BlowHarm;
 import io.github.tdwolff.arrakis.spice.SpiceBlows;
 import io.github.tdwolff.arrakis.spice.SpicePayload;
 import io.github.tdwolff.arrakis.storm.Sandstorms;
@@ -92,6 +93,7 @@ public final class Arrakis {
         NeoForge.EVENT_BUS.addListener(SpiceBlows::onRespawn);
         NeoForge.EVENT_BUS.addListener(SpiceBlows::onChangeDimension);
         NeoForge.EVENT_BUS.addListener(SpiceBlows::onLevelTick);
+        NeoForge.EVENT_BUS.addListener(BlowHarm::onDrops);
         NeoForge.EVENT_BUS.addListener(StormHarm::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(WormHearing::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Thirst::onPlayerTick);
