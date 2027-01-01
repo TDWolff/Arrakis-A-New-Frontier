@@ -11,6 +11,7 @@ import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
 import io.github.tdwolff.arrakis.registry.ArrakisGear;
 import io.github.tdwolff.arrakis.registry.FarmBlocks;
+import io.github.tdwolff.arrakis.registry.SpiceBlocks;
 import io.github.tdwolff.arrakis.registry.WreckBlocks;
 import io.github.tdwolff.arrakis.storm.Sandstorms;
 import io.github.tdwolff.arrakis.storm.StormHarm;
@@ -50,6 +51,7 @@ public final class Arrakis {
         WreckBlocks.register(modBus);
         ArrakisGear.register(modBus);
         FarmBlocks.register(modBus);
+        SpiceBlocks.register(modBus);
         ArrakisBlocks.register(modBus);
         ArrakisAttachments.register(modBus);
         ArrakisEntities.register(modBus);
