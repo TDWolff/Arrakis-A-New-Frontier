@@ -5,6 +5,8 @@ import io.github.tdwolff.arrakis.ArrakisConfig;
 import io.github.tdwolff.arrakis.character.Character;
 import io.github.tdwolff.arrakis.character.Characters;
 import io.github.tdwolff.arrakis.registry.ArrakisAttachments;
+import io.github.tdwolff.arrakis.registry.SpiceBlocks;
+import io.github.tdwolff.arrakis.spice.SpiceFields;
 import io.github.tdwolff.arrakis.storm.Sandstorms;
 import io.github.tdwolff.arrakis.wreck.SafeZones;
 import net.minecraft.ChatFormatting;
@@ -88,7 +90,14 @@ public final class WormHearing {
 
     private static double loudness(Player player) {
         Character character = Characters.of(player);
-        return stepNoise(player) * (character == null ? 1 : character.noise());
+        return stepNoise(player) * ground(player.getRootVehicle()) * (character == null ? 1 : character.noise());
+    }
+
+    /** How much louder steps are on what someone walks on. */
+    private static double ground(Entity walker) {
+        BlockPos floor = walker.getOnPos();
+        return walker.level() instanceof ServerLevel level && level.getBlockState(floor).is(SpiceBlocks.SPICE_SAND)
+                && SpiceFields.drawsWorms(level, floor) ? ArrakisConfig.SPICE_NOISE.get() : 1;
     }
 
     private static double stepNoise(Player player) {

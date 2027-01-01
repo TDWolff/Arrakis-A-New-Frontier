@@ -29,6 +29,9 @@ public final class SpiceFields extends SavedData {
 
     /** Two days. */
     public static final int LASTS = 2 * 24000;
+    /** Worms keep away for a minute or two after a blow. */
+    public static final int LEAST_CALM = 60 * 20;
+    public static final int MOST_CALM = 120 * 20;
     private static final int CHECK_TICKS = 10;
     /** Blocks that turn back at once, at most. */
     private static final int AT_ONCE = 24;
@@ -41,15 +44,18 @@ public final class SpiceFields extends SavedData {
         final int radius;
         /** When what is left of it goes, counting nights slept through. */
         final long gone;
+        /** When worms start to come for it, in the age of the world. */
+        final long calm;
         final LongArrayList spice;
         /** What lay here when a storm came over. Anything out of range is only covered up once someone comes near. */
         final LongArrayList buried;
 
-        Field(int x, int z, int radius, long gone, LongArrayList spice, LongArrayList buried) {
+        Field(int x, int z, int radius, long gone, long calm, LongArrayList spice, LongArrayList buried) {
             this.x = x;
             this.z = z;
             this.radius = radius;
             this.gone = gone;
+            this.calm = calm;
             this.spice = spice;
             this.buried = buried;
         }
@@ -83,10 +89,20 @@ public final class SpiceFields extends SavedData {
             }
         }
         if (!spice.isEmpty()) {
-            fields.add(new Field(blow.x(), blow.z(), blow.radius(), age(level) + LASTS, spice, new LongArrayList()));
+            fields.add(new Field(blow.x(), blow.z(), blow.radius(), age(level) + LASTS,
+                    level.getGameTime() + random.nextIntBetweenInclusive(LEAST_CALM, MOST_CALM), spice, new LongArrayList()));
             setDirty();
         }
         return spice.size();
+    }
+
+    /** Whether steps on spice draw worms here. Not straight after a blow. */
+    public static boolean drawsWorms(ServerLevel level, BlockPos pos) {
+        SpiceFields all = level.getDataStorage().get(FACTORY, NAME);
+        long now = level.getGameTime();
+        // A time further off than any calm lasts means that the clock was set back.
+        return all == null || all.fields.stream().noneMatch(field -> now < field.calm && field.calm - now <= MOST_CALM
+                && Math.hypot(pos.getX() - field.x, pos.getZ() - field.z) <= field.radius + 1);
     }
 
     public static void onLevelTick(LevelTickEvent.Post event) {
@@ -155,7 +171,7 @@ public final class SpiceFields extends SavedData {
         var all = new SpiceFields();
         for (Tag entry : tag.getList("Fields", Tag.TAG_COMPOUND)) {
             var saved = (CompoundTag) entry;
-            all.fields.add(new Field(saved.getInt("X"), saved.getInt("Z"), saved.getInt("Radius"), saved.getLong("Gone"), 
+            all.fields.add(new Field(saved.getInt("X"), saved.getInt("Z"), saved.getInt("Radius"), saved.getLong("Gone"), saved.getLong("Calm"), 
                     new LongArrayList(saved.getLongArray("Spice")), new LongArrayList(saved.getLongArray("Buried"))));
         }
         return all;
@@ -170,6 +186,7 @@ public final class SpiceFields extends SavedData {
             saved.putInt("Z", field.z);
             saved.putInt("Radius", field.radius);
             saved.putLong("Gone", field.gone);
+            saved.putLong("Calm", field.calm);
             saved.putLongArray("Spice", field.spice.toLongArray());
             saved.putLongArray("Buried", field.buried.toLongArray());
             list.add(saved);

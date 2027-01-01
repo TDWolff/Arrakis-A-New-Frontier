@@ -9,6 +9,7 @@ public final class ArrakisConfig {
     public static final ModConfigSpec.DoubleValue SPRINT_NOISE;
     public static final ModConfigSpec.DoubleValue WALK_NOISE;
     public static final ModConfigSpec.DoubleValue SNEAK_NOISE;
+    public static final ModConfigSpec.DoubleValue SPICE_NOISE;
     public static final ModConfigSpec.DoubleValue FADE_ON_SAND;
     public static final ModConfigSpec.DoubleValue FADE_OFF_SAND;
 
@@ -34,6 +35,7 @@ public final class ArrakisConfig {
         SPRINT_NOISE = builder.comment("Noise per block sprinted or ridden on sand").defineInRange("sprintNoise", 1.6, 0, 100);
         WALK_NOISE = builder.comment("Noise per block walked on sand").defineInRange("walkNoise", 0.8, 0, 100);
         SNEAK_NOISE = builder.comment("Noise per block sneaked on sand").defineInRange("sneakNoise", 0.05, 0, 100);
+        SPICE_NOISE = builder.comment("How many times louder steps are on spice").defineInRange("spiceNoise", 2.0, 1, 100);
         FADE_ON_SAND = builder.comment("Noise lost per second on sand").defineInRange("fadeOnSand", 1.5, 0, 100);
         FADE_OFF_SAND = builder.comment("Noise lost per second on rock").defineInRange("fadeOffSand", 8.0, 0, 100);
         THUMPER_NOISE = builder.comment("Noise per second from a thumper. Walking makes about 3.5 and sprinting 9. Worms go for the louder one.")
