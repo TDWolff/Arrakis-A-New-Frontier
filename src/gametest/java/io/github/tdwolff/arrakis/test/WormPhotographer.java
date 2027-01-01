@@ -114,6 +114,10 @@ public final class WormPhotographer {
             WikiPhotographer.tick(minecraft, scene);
             return;
         }
+        if (MODE.equals("breach")) {
+            BreachPhotographer.tick(minecraft, scene);
+            return;
+        }
         if (NOISE) {
             photographNoise(minecraft, step);
             return;

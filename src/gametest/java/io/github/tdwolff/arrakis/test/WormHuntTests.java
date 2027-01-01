@@ -93,13 +93,13 @@ public final class WormHuntTests {
         helper.succeed();
     }
 
-    /** The head leads over the arch and the body follows it. Both ends stay in the sand, and the arch sinks bit by bit. */
+    /** The head leads over the arch and the body follows it. It never jumps clear of the sand. */
     @GameTest(template = "field", skyAccess = true)
     public static void bodyFollowsTheHeadOverTheArch(GameTestHelper helper) {
         for (WormAge age : WormAge.values()) {
             WormBreach shape = WormBreach.of(age);
-            Vec3 top = shape.arch(0).spot(shape.head(shape.topples()));
-            Vec3 landed = shape.arch(0).spot(shape.head(shape.lands()));
+            Vec3 top = shape.spot(shape.head(shape.topples()));
+            Vec3 landed = shape.spot(shape.head(shape.lands()));
             helper.assertTrue(top.y > 2, age + " does not stand up");
             helper.assertTrue(landed.y < 0.02 && landed.y > -0.3 && Math.abs(landed.x - shape.landing()) < 0.02, age + " lands at " + landed);
             double before = 0;
@@ -111,16 +111,16 @@ public final class WormHuntTests {
             // Thrown up, and slowed by its own weight until it looks around. Then it falls faster and faster.
             helper.assertTrue(speed(shape, 1) > speed(shape, shape.rise() / 2) && speed(shape, shape.rise() / 2) > speed(shape, shape.rise() - 2), age + " does not slow down on its way up");
             helper.assertTrue(speed(shape, shape.lands() - 2) > speed(shape, (shape.topples() + shape.lands()) / 2), age + " does not speed up as it falls");
-            double high = 10;
-            for (int time = shape.lands(); time <= shape.gone(); time++) {
-                WormBreach.Arch arch = shape.arch(time);
-                helper.assertTrue(shape.headOn(arch, time) >= arch.length() - 0.01, age + " pulls its head back out");
-                helper.assertTrue(arch.spot(0).y <= 0 && arch.spot(arch.length()).y <= 0.02, age + " leaves the sand");
-                double middle = arch.spot(arch.length() / 2).y;
-                helper.assertTrue(middle <= high && (high == 10 || high - middle < 0.35), age + " drops all at once");
-                high = middle;
+            // By the time the tail lifts off, the head has to be deep in the sand again.
+            boolean lifted = false;
+            for (int time = 1; time <= shape.gone(); time++) {
+                double head = shape.head(time);
+                if (head > shape.body()) {
+                    lifted = true;
+                    helper.assertTrue(shape.spot(head).y < -2, age + " jumps clear of the sand");
+                }
             }
-            helper.assertTrue(high < -0.5, age + " still shows");
+            helper.assertTrue(lifted && shape.spot(shape.head(shape.gone()) - shape.body()).y < -0.5, age + " leaves its tail behind");
         }
         helper.succeed();
     }

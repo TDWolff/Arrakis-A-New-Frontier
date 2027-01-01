@@ -179,18 +179,18 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
         PoseStack.Pose pose = poses.last();
         VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(PLATES));
         int light = lightAt(worm.level(), origin, width);
-        WormBreach.Arch arch = shape.arch(time);
-        double head = shape.headOn(arch, time);
+        double head = shape.head(time);
         double[] back = {0, 0, RING * 0.22, RING};
         double[] flare = {0.93, 1.05, 1.06, 0.95};
         int[] colors = {GAP, RIM, HIDE, HIDE};
-        // Only what is between the two feet. There is always more of the worm under the sand on both sides.
-        int first = Math.max(0, (int) ((head - arch.length() - WormBreach.ROOT) / RING));
-        for (int ring = first; head - ring * RING > -WormBreach.ROOT; ring++) {
+        // Only what is between the two feet.
+        int first = Math.max(0, (int) ((head - shape.length() - WormBreach.ROOT) / RING));
+        int last = (int) (shape.body() / RING);
+        for (int ring = first; ring < last && head - ring * RING > -WormBreach.ROOT; ring++) {
             double place = head - ring * RING;
             Hoop[] hoops = new Hoop[back.length];
             for (int i = 0; i < hoops.length; i++) {
-                hoops[i] = upright(arch, origin, ahead, place - back[i], width, flare[i]);
+                hoops[i] = upright(shape, origin, ahead, place - back[i], width, flare[i] * tail(shape, ring * RING + back[i]));
             }
             float slide = (float) ((ring % 2 == 0 ? age : -age) * width * 0.003);
             for (int i = 0; i + 1 < hoops.length; i++) {
@@ -214,8 +214,8 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
                 quad(buffer, pose, left.add(tip), right.add(tip), right.add(along), left.add(along), light, hoops[2].out(angle));
             }
         }
-        if (head < arch.length() + WormBreach.ROOT) {
-            Hoop front = upright(arch, origin, ahead, head, width, 1);
+        if (head < shape.length() + WormBreach.ROOT) {
+            Hoop front = upright(shape, origin, ahead, head, width, 1);
             drawOpenMouth(front, front.up.cross(front.side), origin, age, poses, buffer, light);
         }
     }
@@ -227,10 +227,15 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
         return 0.15 + 0.85 * Math.sin(tail * Math.PI / 2);
     }
 
+    /** How thick it is at a distance behind the head. The tail is blunt, not a whip. */
+    private static double tail(WormBreach shape, double along) {
+        return Math.pow(Math.sin(Mth.clamp((shape.body() - along) / 3, 0.002, 1) * Math.PI / 2), 0.7);
+    }
+
     /** A cross-section of the body while it stands up. Its back is on the far side from its prey. */
-    private static Hoop upright(WormBreach.Arch arch, Vec3 origin, Vec3 ahead, double along, double width, double flare) {
-        Vec3 spot = arch.spot(along).scale(width);
-        Vec3 points = arch.direction(along);
+    private static Hoop upright(WormBreach shape, Vec3 origin, Vec3 ahead, double along, double width, double flare) {
+        Vec3 spot = shape.spot(along).scale(width);
+        Vec3 points = shape.direction(along);
         Vec3 centre = origin.add(ahead.scale(spot.x)).add(0, spot.y, 0);
         Vec3 up = ahead.scale(-points.y).add(0, points.x, 0);
         return new Hoop(centre, sideOf(ahead), width * 0.5 * flare, up);

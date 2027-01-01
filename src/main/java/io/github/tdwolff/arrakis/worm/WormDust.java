@@ -149,13 +149,14 @@ final class WormDust {
         if (time > shape.gone() + 6) {
             return;
         }
-        WormBreach.Arch arch = shape.arch(time);
-        int bursts = time < shape.rise() ? 5 : time < shape.topples() ? 1 : 2;
+        double head = shape.head(time);
+        double tail = head - shape.body();
+        int bursts = time < shape.rise() ? 5 : tail > 0.5 ? 0 : time < shape.topples() ? 1 : 2;
         for (int i = 0; i < bursts; i++) {
             atHole(foot);
         }
         if (time < shape.rise()) {
-            fountain(foot, 3);
+            fountain(foot, 7);
         }
         if (time >= shape.lands() - 2) {
             // Where the head went in, the body pours in after it.
@@ -164,13 +165,14 @@ final class WormDust {
                 atHole(in);
             }
             if (time < shape.lands() + 8) {
-                fountain(in, 6);
+                fountain(in, 9);
             }
         }
-        double to = Math.min(arch.length(), shape.headOn(arch, time));
-        if (to > 0 && time < shape.gone()) {
-            for (int i = 0; i < 10 * amount; i++) {
-                Vec3 spot = arch.spot(random.nextDouble() * to);
+        double from = Math.max(0, tail);
+        double to = Math.min(shape.length(), head);
+        if (to > from) {
+            for (int i = 0; i < 24 * amount; i++) {
+                Vec3 spot = shape.spot(Mth.lerp(random.nextDouble(), from, to));
                 Vec3 at = foot.add(ahead.scale((spot.x + jitter(0.5)) * width)).add(new Vec3(-ahead.z, 0, ahead.x).scale(jitter(0.5) * width));
                 level.addParticle(grain, true, at.x, foot.y + spot.y * width, at.z, 0, 0, 0);
                 if (i % 5 == 0) {
@@ -186,7 +188,7 @@ final class WormDust {
             double out = random.nextDouble() * 0.5;
             haze(place.add(Math.cos(angle) * out * width, 0, Math.sin(angle) * out * width),
                     new Vec3(Math.cos(angle) * force * 0.9, force * (2 + random.nextDouble() * 3.5), Math.sin(angle) * force * 0.9),
-                    0.2 + random.nextDouble() * 0.25, 1.2 + random.nextDouble() * 1.4);
+                    0.3 + random.nextDouble() * 0.4, 1.2 + random.nextDouble() * 1.6);
         }
     }
 
