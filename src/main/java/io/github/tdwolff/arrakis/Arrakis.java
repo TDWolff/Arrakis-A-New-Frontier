@@ -13,6 +13,7 @@ import io.github.tdwolff.arrakis.registry.ArrakisGear;
 import io.github.tdwolff.arrakis.registry.FarmBlocks;
 import io.github.tdwolff.arrakis.registry.SpiceBlocks;
 import io.github.tdwolff.arrakis.registry.WreckBlocks;
+import io.github.tdwolff.arrakis.spice.SpiceBlows;
 import io.github.tdwolff.arrakis.storm.Sandstorms;
 import io.github.tdwolff.arrakis.storm.StormHarm;
 import io.github.tdwolff.arrakis.storm.StormPayload;
@@ -79,11 +80,13 @@ public final class Arrakis {
         modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> {
             Thirst.registerRule();
             Sandstorms.registerRule();
+            SpiceBlows.registerRule();
         }));
         NeoForge.EVENT_BUS.addListener(Sandstorms::onLogin);
         NeoForge.EVENT_BUS.addListener(Sandstorms::onRespawn);
         NeoForge.EVENT_BUS.addListener(Sandstorms::onChangeDimension);
         NeoForge.EVENT_BUS.addListener(Sandstorms::onLevelTick);
+        NeoForge.EVENT_BUS.addListener(SpiceBlows::onLevelTick);
         NeoForge.EVENT_BUS.addListener(StormHarm::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(WormHearing::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Thirst::onPlayerTick);

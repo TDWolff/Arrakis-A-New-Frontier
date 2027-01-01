@@ -181,6 +181,8 @@
   "item.arrakis.water_jug.pour": "Sneak and use on dune sand to water it",
   "gamerule.arrakisSandstorms": "Arrakis: sandstorms",
   "gamerule.arrakisSandstorms.description": "Turns sandstorms on or off. Only matters on Arrakis.",
+  "gamerule.arrakisSpiceBlows": "Arrakis: spice blows",
+  "gamerule.arrakisSpiceBlows.description": "Turns spice blows on or off. They only happen in the Deep Desert of Arrakis.",
   "death.attack.arrakis.sandstorm": "%1$s was scoured by a sandstorm",
   "death.attack.arrakis.sandstorm.player": "%1$s was scoured by a sandstorm while fighting %2$s",
   "subtitles.arrakis.storm.roar": "Storm roars",
