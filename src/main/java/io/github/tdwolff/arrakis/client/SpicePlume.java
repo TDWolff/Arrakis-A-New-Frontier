@@ -82,10 +82,10 @@ final class SpicePlume {
             if (age <= 0) {
                 continue;
             }
-            double risen = 1 - Math.exp(-age / RISE);
+            double risen = 1 - Math.exp(-age / (RISE * (0.3 + 0.7 * scaled)));
             double up = puff[1] * risen;
             // Narrow at the foot, and spreading into a crown near the top.
-            double wide = blow.radius() * (0.35 + 0.25 * risen) + 42 * scaled * Math.pow(up, 3) * (0.4 + 0.6 * Math.min(1, age / 500));
+            double wide = blow.radius() * (0.45 + 0.25 * risen) + 42 * scaled * Math.pow(up, 3) * (0.4 + 0.6 * Math.min(1, age / 500));
             double out = puff[3] * wide;
             double x = blow.x() + 0.5 + Math.cos(puff[2]) * out + DRIFT * scaled * up * up * time / lasts - eye.x;
             double y = ground + up * blow.size().plume - eye.y;

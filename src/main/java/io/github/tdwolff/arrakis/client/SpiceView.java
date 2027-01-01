@@ -2,6 +2,7 @@ package io.github.tdwolff.arrakis.client;
 
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
+import io.github.tdwolff.arrakis.registry.SpiceBlocks;
 import io.github.tdwolff.arrakis.spice.SpiceBlow;
 import io.github.tdwolff.arrakis.spice.SpiceBlows;
 import io.github.tdwolff.arrakis.spice.SpiceSize;
@@ -9,6 +10,7 @@ import io.github.tdwolff.arrakis.storm.Sandstorm;
 import io.github.tdwolff.arrakis.worm.SandHazeOptions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.Particle;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -33,6 +35,7 @@ final class SpiceView {
     private static final double SOUND_SPEED = 17;
     private static final int SOUND_RETRY = 40;
     private static final double DUST_REACH = 160;
+    private static final double BURST_REACH = 300;
 
     static SpiceBlow blow;
     private static double rumble;
@@ -83,6 +86,9 @@ final class SpiceView {
             if (felt > 0) {
                 boom(minecraft, distance, reach, felt);
             }
+            if (distance < BURST_REACH) {
+                burst(level, power);
+            }
         }
     }
 
@@ -104,6 +110,37 @@ final class SpiceView {
             } else {
                 level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, ArrakisBlocks.DUNE_SAND.get().defaultBlockState()), true,
                         x, y + 0.1, z, 0, 0.1 + strength * 0.25 * random.nextDouble(), 0);
+            }
+        }
+    }
+
+    /** The blast itself: fire and smoke along the ground, and clods of spice hurled out to all sides. */
+    private static void burst(ClientLevel level, double power) {
+        if (!level.hasChunkAt(blow.x(), blow.z())) {
+            return;
+        }
+        RandomSource random = level.getRandom();
+        double y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, blow.x(), blow.z()) + 0.5;
+        var clod = new BlockParticleOption(ParticleTypes.BLOCK, SpiceBlocks.SPICE_SAND.get().defaultBlockState());
+        for (int i = 0; i < 700 * power; i++) {
+            double angle = random.nextDouble() * Math.PI * 2;
+            double out = Math.sqrt(random.nextDouble()) * blow.radius();
+            double x = blow.x() + 0.5 + Math.cos(angle) * out;
+            double z = blow.z() + 0.5 + Math.sin(angle) * out;
+            double force = (0.2 + random.nextDouble() * 0.8) * (0.6 + power);
+            if (i % 12 == 0) {
+                level.addParticle(ParticleTypes.EXPLOSION, true, x, y + random.nextDouble() * 5 * power, z, 0, 0, 0);
+            } else if (i % 4 == 0) {
+                level.addParticle(i % 8 == 0 ? ParticleTypes.LARGE_SMOKE : ParticleTypes.FLAME, true, x, y, z,
+                        Math.cos(angle) * force * 0.4, force * 0.5, Math.sin(angle) * force * 0.4);
+            } else {
+                // The game gives these a random push of its own, so they are set moving again afterwards.
+                Particle thrown = Minecraft.getInstance().particleEngine.createParticle(clod, x, y, z, 0, 0, 0);
+                if (thrown != null) {
+                    thrown.setParticleSpeed(Math.cos(angle) * force * 0.6, 0.3 + force * 0.8, Math.sin(angle) * force * 0.6);
+                    thrown.scale(2.5F);
+                    thrown.setLifetime(40 + random.nextInt(40));
+                }
             }
         }
     }
