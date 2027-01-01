@@ -55,6 +55,7 @@ public final class ArrakisClient {
             Seismograph.tick(Minecraft.getInstance());
             StormView.tick(Minecraft.getInstance());
             SpiceView.tick(Minecraft.getInstance());
+            DrumSandSound.tick(Minecraft.getInstance());
             while (SIP.consumeClick()) {
                 if (Minecraft.getInstance().player != null) {
                     PacketDistributor.sendToServer(new SipPayload());
@@ -91,6 +92,7 @@ public final class ArrakisClient {
             // Under the hotbar and the bars, so they stay readable.
             event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, Arrakis.id("heat"), HeatGlow::render);
             event.registerBelow(Arrakis.id("heat"), Arrakis.id("storm"), StormView::tint);
+            event.registerAbove(Arrakis.id("heat"), Arrakis.id("drum_sand"), DrumSandEdge::render);
             event.registerAbove(Arrakis.id("heat"), Arrakis.id("mental_map"), MentalMap::render);
         });
         modBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(() -> ItemProperties.register(

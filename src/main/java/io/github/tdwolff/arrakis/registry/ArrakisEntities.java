@@ -67,7 +67,7 @@ public final class ArrakisEntities {
     public static final DeferredHolder<SoundEvent, SoundEvent> STORM_SAND = SOUNDS.register("storm.sand",
             id -> SoundEvent.createVariableRangeEvent(id));
 
-    public static final DeferredHolder<SoundEvent, SoundEvent> DRUM_STEP = SOUNDS.register("drum_sand.step",
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRUM_SAND = SOUNDS.register("drum_sand.drumming",
             id -> SoundEvent.createVariableRangeEvent(id));
 
     public static final DeferredHolder<SoundEvent, SoundEvent> SPICE_RUMBLE = SOUNDS.register("spice.rumble",

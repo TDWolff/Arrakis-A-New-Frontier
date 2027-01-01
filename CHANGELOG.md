@@ -9,7 +9,7 @@ Each version's section is also published as the description of its GitHub releas
 ### Added
 - **Spice blows.** Every 8 to 10 minutes the sand somewhere near a player rumbles for 5 minutes, and then explodes. Small ones happen on any open sand, medium ones are rare, and large ones only happen in the Deep Desert, where a shockwave races out over the dunes. Look for the plume in the sky and the dust jumping off the sand. Stand on it when it goes and you die, with everything you carried flung across the dunes.
 - **Spice.** A blow leaves a layer of spice sand to dig up. You have a minute or two before worms take an interest. After that your steps on it are twice as loud, and every block you dig adds more noise. Storms bury it, and whatever is left is gone after 2 days. You can't use spice for anything yet.
-- **Drum sand.** Brick red patches of packed sand now lie out on the dunes. Every step on them booms, and makes twice as much noise. Sneak across or walk around. You can dig it up and lay it somewhere else. It only appears in land you have not been to yet.
+- **Drum sand.** Brick red patches of packed sand now lie out on the dunes. They drum under you as you cross, faster the faster you go, and every step makes twice as much noise. The edges of your screen redden as the danger grows. Sneak across or walk around. You can dig it up and lay it somewhere else. It only appears in land you have not been to yet.
 - **Worms that pass by.** About once a day a worm races past you out on the sand. It leaves you alone, unless you make too much noise near it. Then it may turn on you, or dive and come back for you later.
 - The `arrakisSpiceBlows` game rule turns blows off, and the server config sets how often and how far away they come.
 

@@ -61,11 +61,11 @@ public final class ArrakisBlocks {
 
     public static final DeferredBlock<Block> DUNE_SAND = BLOCKS.register("dune_sand",
             () -> new ColoredFallingBlock(new ColorRGBA(0xFFD2A062), BlockBehaviour.Properties.ofFullCopy(Blocks.SAND)));
-    /** Packed so tightly that every step on it booms. Its volume is high because the game plays steps at a sixth of it. */
+    /** Packed so tightly that it drums under anyone who crosses it. Steps themselves are kept quiet, so that they don't get in the way. */
     public static final DeferredBlock<Block> DRUM_SAND = BLOCKS.register("drum_sand",
             () -> new ColoredFallingBlock(new ColorRGBA(0xFFB0654A), BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.TERRACOTTA_RED)
-                    .sound(new DeferredSoundType(3.5F, 1, () -> SoundEvents.SAND_BREAK, ArrakisEntities.DRUM_STEP, () -> SoundEvents.SAND_PLACE,
-                            () -> SoundEvents.SAND_HIT, ArrakisEntities.DRUM_STEP))));
+                    .sound(new DeferredSoundType(0.35F, 1, () -> SoundEvents.SAND_BREAK, () -> SoundEvents.SAND_STEP, () -> SoundEvents.SAND_PLACE,
+                            () -> SoundEvents.SAND_HIT, () -> SoundEvents.SAND_FALL))));
     public static final DeferredBlock<Block> DESERT_ROCK = BLOCKS.registerSimpleBlock("desert_rock", rock());
     public static final DeferredBlock<Block> DARK_DESERT_ROCK = BLOCKS.registerSimpleBlock("dark_desert_rock", rock());
 

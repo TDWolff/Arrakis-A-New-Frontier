@@ -91,10 +91,13 @@
       "arrakis:spice/blow_large"
     ]
   },
-  "drum_sand.step": {
-    "subtitle": "subtitles.arrakis.drum_sand.step",
+  "drum_sand.drumming": {
+    "subtitle": "subtitles.arrakis.drum_sand.drumming",
     "sounds": [
-      "arrakis:drum_sand/step"
+      {
+        "name": "arrakis:drum_sand/drumming",
+        "attenuation_distance": 40
+      }
     ]
   }
 }
