@@ -2,6 +2,7 @@ package io.github.tdwolff.arrakis.registry;
 
 import io.github.tdwolff.arrakis.Arrakis;
 import io.github.tdwolff.arrakis.nature.DesertMouse;
+import io.github.tdwolff.arrakis.spice.SpiceSize;
 import io.github.tdwolff.arrakis.worm.SandHazeOptions;
 import io.github.tdwolff.arrakis.worm.SinkholeEntity;
 import io.github.tdwolff.arrakis.worm.WormEntity;
@@ -58,13 +59,25 @@ public final class ArrakisEntities {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> SPICE_RUMBLE = SOUNDS.register("spice.rumble",
             id -> SoundEvent.createVariableRangeEvent(id));
-    public static final DeferredHolder<SoundEvent, SoundEvent> SPICE_BLOW = SOUNDS.register("spice.blow",
+    private static final DeferredHolder<SoundEvent, SoundEvent> SMALL_BLOW = SOUNDS.register("spice.blow.small",
+            id -> SoundEvent.createVariableRangeEvent(id));
+    private static final DeferredHolder<SoundEvent, SoundEvent> MEDIUM_BLOW = SOUNDS.register("spice.blow.medium",
+            id -> SoundEvent.createVariableRangeEvent(id));
+    private static final DeferredHolder<SoundEvent, SoundEvent> LARGE_BLOW = SOUNDS.register("spice.blow.large",
             id -> SoundEvent.createVariableRangeEvent(id));
 
     public static final DeferredHolder<ParticleType<?>, SandHazeOptions.Type> SAND_HAZE =
             PARTICLES.register("sand_haze", SandHazeOptions.Type::new);
 
     private ArrakisEntities() {}
+
+    public static SoundEvent blowSound(SpiceSize size) {
+        return switch (size) {
+            case SMALL -> SMALL_BLOW.get();
+            case MEDIUM -> MEDIUM_BLOW.get();
+            case LARGE -> LARGE_BLOW.get();
+        };
+    }
 
     public static void register(IEventBus modBus) {
         modBus.addListener(EntityAttributeCreationEvent.class, event -> event.put(DESERT_MOUSE.get(), DesertMouse.createAttributes().build()));

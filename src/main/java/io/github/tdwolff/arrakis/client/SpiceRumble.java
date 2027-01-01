@@ -24,7 +24,8 @@ final class SpiceRumble extends AbstractTickableSoundInstance {
             return;
         }
         volume = (float) Math.min(1, SpiceView.rumble() * 1.3);
-        pitch = 0.85F + 0.3F * (float) SpiceView.rumble();
+        // A big one is deeper.
+        pitch = 1.35F - 0.5F * (float) SpiceView.blow.size().power + 0.2F * (float) SpiceView.rumble();
     }
 
     @Override

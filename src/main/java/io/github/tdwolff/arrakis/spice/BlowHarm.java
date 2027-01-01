@@ -14,8 +14,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 /** Nobody survives standing on a spice blow, but what they carried does, if it can be found again. */
 public final class BlowHarm {
     public static final ResourceKey<DamageType> BLOWN = ResourceKey.create(Registries.DAMAGE_TYPE, Arrakis.id("spice_blow"));
-    /** How far up and down it reaches. */
-    private static final int HEIGHT = 40;
+    /** How far down it reaches, for anyone in a dip. */
     private static final int DEPTH = 12;
 
     private BlowHarm() {}
@@ -23,7 +22,7 @@ public final class BlowHarm {
     public static void strike(ServerLevel level, SpiceBlow blow) {
         int ground = WormTerrain.height(level, blow.x(), blow.z());
         var area = new AABB(blow.x() - blow.radius(), ground - DEPTH, blow.z() - blow.radius(),
-                blow.x() + blow.radius() + 1, ground + HEIGHT, blow.z() + blow.radius() + 1);
+                blow.x() + blow.radius() + 1, ground + blow.size().reach, blow.z() + blow.radius() + 1);
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, area, victim -> blow.reaches(victim.getX(), victim.getZ()))) {
             victim.hurt(level.damageSources().source(BLOWN), Float.MAX_VALUE);
         }

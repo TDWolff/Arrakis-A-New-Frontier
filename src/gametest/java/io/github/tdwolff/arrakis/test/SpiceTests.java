@@ -8,6 +8,7 @@ import io.github.tdwolff.arrakis.spice.BlowHarm;
 import io.github.tdwolff.arrakis.spice.SpiceBlow;
 import io.github.tdwolff.arrakis.spice.SpiceBlows;
 import io.github.tdwolff.arrakis.spice.SpiceFields;
+import io.github.tdwolff.arrakis.spice.SpiceSize;
 import io.github.tdwolff.arrakis.water.SleptNights;
 import io.github.tdwolff.arrakis.worm.WormHearing;
 import net.minecraft.core.BlockPos;
@@ -32,7 +33,7 @@ public final class SpiceTests {
 
     @GameTest(template = "empty")
     public static void rumblingBuildsUp(GameTestHelper helper) {
-        var blow = new SpiceBlow(1000, 1000 + SpiceBlow.BUILDS, 0, 0, 10);
+        var blow = new SpiceBlow(1000, 1000 + SpiceBlow.BUILDS, 0, 0, 10, SpiceSize.MEDIUM);
         double early = 0;
         double late = 0;
         int quiet = 0;
@@ -49,7 +50,7 @@ public final class SpiceTests {
         helper.assertTrue(late > early * 1.5, "it does not build up: " + early + " then " + late);
         helper.assertTrue(quiet > MINUTE / 2, "it never pauses");
         helper.assertTrue(blow.rumble(blow.burst()) == 0 && blow.hasBurst(blow.burst()), "it does not go off");
-        helper.assertTrue(!blow.isOver(blow.burst() + 1) && blow.isOver(blow.burst() + SpiceBlow.PLUME), "the plume does not end");
+        helper.assertTrue(!blow.isOver(blow.burst() + 1) && blow.isOver(blow.burst() + SpiceSize.MEDIUM.plumeTicks), "the plume does not end");
         helper.succeed();
     }
 
@@ -65,6 +66,20 @@ public final class SpiceTests {
             }
             helper.assertTrue(time >= 3 * MINUTE && time <= 5 * MINUTE + 20, "the ground stirred after " + time + " ticks");
         }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void largeBlowsStayInTheDeepDesert(GameTestHelper helper) {
+        var random = RandomSource.create(8);
+        int[] open = new int[3];
+        int[] deep = new int[3];
+        for (int i = 0; i < 10000; i++) {
+            open[SpiceSize.pick(random, false).ordinal()]++;
+            deep[SpiceSize.pick(random, true).ordinal()]++;
+        }
+        helper.assertTrue(open[2] == 0 && deep[2] > 3500 && deep[2] < 4500, open[2] + " large outside and " + deep[2] + " inside");
+        helper.assertTrue(open[1] > 900 && open[1] < 1500 && deep[1] > 900 && deep[1] < 1500, open[1] + " and " + deep[1] + " mediums");
         helper.succeed();
     }
 
@@ -155,7 +170,7 @@ public final class SpiceTests {
     }
 
     private static SpiceBlow blow(long burst, BlockPos middle) {
-        return new SpiceBlow(burst - 1, burst, middle.getX(), middle.getZ(), RADIUS);
+        return new SpiceBlow(burst - 1, burst, middle.getX(), middle.getZ(), RADIUS, SpiceSize.SMALL);
     }
 
     /** A floor high above the other tests, five blocks across. Returns the middle of its top. */

@@ -12,11 +12,9 @@ import net.minecraft.util.Mth;
  * @param start the age of the world when the ground first stirred
  * @param burst the age of the world when it blows
  */
-public record SpiceBlow(long start, long burst, int x, int z, int radius) {
+public record SpiceBlow(long start, long burst, int x, int z, int radius, SpiceSize size) {
     /** How long it usually takes to build up. */
     public static final int BUILDS = 5 * 60 * 20;
-    /** How long the plume stands over it afterwards. */
-    public static final int PLUME = 75 * 20;
     /** The rumbling is decided anew this often. */
     private static final int SPELL = 8 * 20;
     /** Just before it bursts the ground no longer stops shaking. */
@@ -24,7 +22,8 @@ public record SpiceBlow(long start, long burst, int x, int z, int radius) {
 
     public static final StreamCodec<ByteBuf, SpiceBlow> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_LONG, SpiceBlow::start, ByteBufCodecs.VAR_LONG, SpiceBlow::burst, ByteBufCodecs.VAR_INT, SpiceBlow::x,
-            ByteBufCodecs.VAR_INT, SpiceBlow::z, ByteBufCodecs.VAR_INT, SpiceBlow::radius, SpiceBlow::new);
+            ByteBufCodecs.VAR_INT, SpiceBlow::z, ByteBufCodecs.VAR_INT, SpiceBlow::radius,
+            SpiceSize.STREAM_CODEC, SpiceBlow::size, SpiceBlow::new);
 
     public boolean hasBurst(double time) {
         return time >= burst;
@@ -32,7 +31,7 @@ public record SpiceBlow(long start, long burst, int x, int z, int radius) {
 
     /** Whether nothing is left to see of it. A time from before it began means that the world's age was changed. */
     public boolean isOver(long time) {
-        return time >= burst + PLUME || time < start;
+        return time >= burst + size.plumeTicks || time < start;
     }
 
     /** How hard the ground shakes, from 0 to 1. It comes and goes, more often and harder as the end comes closer. */

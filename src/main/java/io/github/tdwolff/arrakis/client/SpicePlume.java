@@ -25,6 +25,7 @@ import java.util.Arrays;
  */
 final class SpicePlume {
     private static final int PUFFS = 420;
+    /** The height of plume that the sizes below are for. */
     private static final double TALL = 150;
     /** How far the top drifts downwind before it is gone. */
     private static final double DRIFT = 60;
@@ -55,7 +56,10 @@ final class SpicePlume {
         }
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         double time = level.getGameTime() + partial - blow.burst();
-        double fades = 1 - Sandstorm.smooth((time / SpiceBlow.PLUME - 0.45) / 0.55);
+        int lasts = blow.size().plumeTicks;
+        // Smaller plumes are the same in every way, only less of it.
+        double scaled = blow.size().plume / TALL;
+        double fades = 1 - Sandstorm.smooth((time / lasts - 0.45) / 0.55);
         // Inside a storm there is nothing but dust to see.
         float opacity = (float) (fades * (1 - StormView.air(partial)));
         if (time < 0 || opacity < 0.01F) {
@@ -74,22 +78,22 @@ final class SpicePlume {
         int count = 0;
         Vector3f look = camera.getLookVector();
         for (float[] puff : PLUME) {
-            double age = time - puff[0];
+            double age = time - puff[0] * scaled;
             if (age <= 0) {
                 continue;
             }
             double risen = 1 - Math.exp(-age / RISE);
             double up = puff[1] * risen;
             // Narrow at the foot, and spreading into a crown near the top.
-            double wide = blow.radius() * (0.35 + 0.25 * risen) + 42 * Math.pow(up, 3) * (0.4 + 0.6 * Math.min(1, age / 500));
+            double wide = blow.radius() * (0.35 + 0.25 * risen) + 42 * scaled * Math.pow(up, 3) * (0.4 + 0.6 * Math.min(1, age / 500));
             double out = puff[3] * wide;
-            double x = blow.x() + 0.5 + Math.cos(puff[2]) * out + DRIFT * up * up * time / SpiceBlow.PLUME - eye.x;
-            double y = ground + up * TALL - eye.y;
+            double x = blow.x() + 0.5 + Math.cos(puff[2]) * out + DRIFT * scaled * up * up * time / lasts - eye.x;
+            double y = ground + up * blow.size().plume - eye.y;
             double z = blow.z() + 0.5 + Math.sin(puff[2]) * out - eye.z;
             double distance = Math.sqrt(x * x + y * y + z * z);
             double scale = Math.min(1, furthest / Math.max(1, distance));
             // None of them covers the whole screen when it comes close.
-            double size = (7 + 24 * up + age * 0.006) * puff[4] * scale * Sandstorm.smooth((distance - 3) / 20);
+            double size = (7 + 24 * up + age * 0.006) * (0.25 + 0.75 * scaled) * puff[4] * scale * Sandstorm.smooth((distance - 3) / 20);
             if (size < 0.05 || (x * look.x + y * look.y + z * look.z) * scale < -size) {
                 continue;
             }

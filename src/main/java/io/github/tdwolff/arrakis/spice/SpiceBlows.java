@@ -36,13 +36,11 @@ public final class SpiceBlows extends SavedData {
     private static final Factory<SpiceBlows> FACTORY = new Factory<>(SpiceBlows::new, SpiceBlows::load);
     private static final String NAME = "arrakis_spice_blows";
     private static final int MINUTE = 60 * 20;
-    /** When nobody is near the Deep Desert, look again this much later. */
+    /** When there is no open sand near anyone, look again this much later. */
     private static final int RETRY = 30 * 20;
     private static final int LOADS_BEFORE = 30 * 20;
     private static final int LOADED_FOR = 100;
     private static final TicketType<ChunkPos> LOADS = TicketType.create("arrakis_spice_blow", Comparator.comparingLong(ChunkPos::toLong), LOADED_FOR);
-    private static final int SMALLEST = 9;
-    private static final int LARGEST = 14;
 
     /** The blow in this player's own world. Servers never use it. */
     private static SpiceBlow seen;
@@ -91,7 +89,7 @@ public final class SpiceBlows extends SavedData {
                 next = now + RETRY;
                 setDirty();
             } else {
-                start(level, site.getX(), site.getZ(), SpiceBlow.BUILDS);
+                start(level, site.x(), site.z(), site.size(), SpiceBlow.BUILDS);
             }
         }
     }
@@ -130,9 +128,9 @@ public final class SpiceBlows extends SavedData {
     }
 
     /** Lets one build up at a place. It replaces any that is under way. */
-    public void start(ServerLevel level, int x, int z, int builds) {
+    public void start(ServerLevel level, int x, int z, SpiceSize size, int builds) {
         long now = level.getGameTime();
-        blow = new SpiceBlow(now, now + builds, x, z, level.getRandom().nextIntBetweenInclusive(SMALLEST, LARGEST));
+        blow = new SpiceBlow(now, now + builds, x, z, level.getRandom().nextIntBetweenInclusive(size.narrowest, size.widest), size);
         laid = false;
         plan(blow.burst(), level.getRandom());
         tellAll(level);
@@ -180,7 +178,8 @@ public final class SpiceBlows extends SavedData {
         blows.next = tag.contains("Next") ? tag.getLong("Next") : -1;
         if (tag.contains("Blow")) {
             CompoundTag saved = tag.getCompound("Blow");
-            blows.blow = new SpiceBlow(saved.getLong("Start"), saved.getLong("Burst"), saved.getInt("X"), saved.getInt("Z"), saved.getInt("Radius"));
+            blows.blow = new SpiceBlow(saved.getLong("Start"), saved.getLong("Burst"), saved.getInt("X"), saved.getInt("Z"), saved.getInt("Radius"),
+                    SpiceSize.byName(saved.getString("Size")));
             blows.laid = saved.getBoolean("Laid");
         }
         return blows;
@@ -196,6 +195,7 @@ public final class SpiceBlows extends SavedData {
             saved.putInt("X", blow.x());
             saved.putInt("Z", blow.z());
             saved.putInt("Radius", blow.radius());
+            saved.putString("Size", blow.size().getSerializedName());
             saved.putBoolean("Laid", laid);
             tag.put("Blow", saved);
         }

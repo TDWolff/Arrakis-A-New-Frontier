@@ -38,10 +38,22 @@
       "arrakis:spice/rumble"
     ]
   },
-  "spice.blow": {
+  "spice.blow.small": {
     "subtitle": "subtitles.arrakis.spice.blow",
     "sounds": [
-      "arrakis:spice/blow"
+      "arrakis:spice/blow_small"
+    ]
+  },
+  "spice.blow.medium": {
+    "subtitle": "subtitles.arrakis.spice.blow",
+    "sounds": [
+      "arrakis:spice/blow_medium"
+    ]
+  },
+  "spice.blow.large": {
+    "subtitle": "subtitles.arrakis.spice.blow",
+    "sounds": [
+      "arrakis:spice/blow_large"
     ]
   }
 }

@@ -8,6 +8,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.tdwolff.arrakis.spice.SpiceBlow;
 import io.github.tdwolff.arrakis.spice.SpiceBlows;
+import io.github.tdwolff.arrakis.spice.SpiceSize;
 import io.github.tdwolff.arrakis.storm.Sandstorm;
 import io.github.tdwolff.arrakis.storm.Sandstorms;
 import io.github.tdwolff.arrakis.water.Thirst;
@@ -56,8 +57,7 @@ public final class WormCommands {
                             context.getSource().sendSuccess(() -> Component.translatable(stopped ? "commands.arrakis.storm.stopped" : "commands.arrakis.storm.none"), true);
                             return stopped ? 1 : 0;
                         })))
-                .then(operator("spice").executes(context -> spice(context.getSource(), SpiceBlow.BUILDS))
-                        .then(Commands.literal("now").executes(context -> spice(context.getSource(), SOON)))
+                .then(spice()
                         .then(Commands.literal("stop").executes(context -> {
                             boolean stopped = SpiceBlows.of(context.getSource().getLevel()).stop(context.getSource().getLevel());
                             context.getSource().sendSuccess(() -> Component.translatable(stopped ? "commands.arrakis.spice.stopped" : "commands.arrakis.spice.none"), true);
@@ -120,16 +120,25 @@ public final class WormCommands {
         return 1;
     }
 
+    private static LiteralArgumentBuilder<CommandSourceStack> spice() {
+        var command = operator("spice");
+        for (SpiceSize size : SpiceSize.values()) {
+            command.then(Commands.literal(size.getSerializedName()).executes(context -> spice(context.getSource(), size, SpiceBlow.BUILDS))
+                    .then(Commands.literal("now").executes(context -> spice(context.getSource(), size, SOON))));
+        }
+        return command;
+    }
+
     /** Makes spice blow a safe distance ahead of the operator, in any biome. */
-    private static int spice(CommandSourceStack source, int builds) throws CommandSyntaxException {
+    private static int spice(CommandSourceStack source, SpiceSize size, int builds) throws CommandSyntaxException {
         var player = source.getPlayerOrException();
         if (!player.level().dimensionTypeRegistration().is(SpiceBlows.SPICY) || !player.level().getGameRules().getBoolean(SpiceBlows.rule)) {
             source.sendFailure(Component.translatable("commands.arrakis.spice.never"));
             return 0;
         }
         var place = player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(SPICE_AHEAD));
-        SpiceBlows.of(player.serverLevel()).start(player.serverLevel(), Mth.floor(place.x), Mth.floor(place.z), builds);
-        source.sendSuccess(() -> Component.translatable("commands.arrakis.spice.coming", SPICE_AHEAD, builds / 20), true);
+        SpiceBlows.of(player.serverLevel()).start(player.serverLevel(), Mth.floor(place.x), Mth.floor(place.z), size, builds);
+        source.sendSuccess(() -> Component.translatable("commands.arrakis.spice.coming", size.getSerializedName(), SPICE_AHEAD, builds / 20), true);
         return 1;
     }
 

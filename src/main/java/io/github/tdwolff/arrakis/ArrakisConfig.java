@@ -57,7 +57,7 @@ public final class ArrakisConfig {
         builder.push("spice");
         SPICE_BLOW_MINUTES = builder.comment("Most minutes between one spice blow and the next. It can be up to 2 minutes less. A blow takes 5 minutes to build up.")
                 .defineInRange("minutesBetweenBlows", 10.0, 1, 10_000);
-        SPICE_BLOW_CHUNKS = builder.comment("How many chunks from a player spice can blow, in the Deep Desert").defineInRange("blowDistance", 36, 1, 256);
+        SPICE_BLOW_CHUNKS = builder.comment("How many chunks from a player spice can blow").defineInRange("blowDistance", 36, 1, 256);
         builder.pop();
         builder.push("water");
         WATER_TICKS = builder.comment("Ticks a full bar of water lasts when taking it easy in the open. Sprinting and heat use it faster.")

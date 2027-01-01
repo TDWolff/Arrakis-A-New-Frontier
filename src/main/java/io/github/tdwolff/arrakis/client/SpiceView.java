@@ -21,12 +21,12 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 
 /** What a spice blow does to a player's screen: it shakes, harder the closer they are. */
 final class SpiceView {
-    /** Blocks from which the rumbling, and the blow itself, can no longer be felt. */
+    /** Blocks from which the rumbling, and the blow itself, can no longer be felt. These are for a large one. */
     private static final double RUMBLE_REACH = 260;
-    private static final double BLOW_REACH = 800;
+    private static final double BLOW_REACH = 900;
     /** Degrees. */
-    private static final double RUMBLE_SHAKE = 0.45;
-    private static final double BLOW_SHAKE = 2.2;
+    private static final double RUMBLE_SHAKE = 0.5;
+    private static final double BLOW_SHAKE = 2.6;
     private static final double SETTLES = 7 * 20;
     /** Blocks per tick. */
     private static final double SOUND_SPEED = 17;
@@ -62,11 +62,13 @@ final class SpiceView {
         Vec3 eye = minecraft.gameRenderer.getMainCamera().getPosition();
         double distance = blow.distance(eye.x, eye.z);
         double time = level.getGameTime();
-        rumble += (blow.rumble(time) * Sandstorm.smooth(1 - distance / RUMBLE_REACH) - rumble) * 0.15;
+        double power = blow.size().power;
+        double reach = BLOW_REACH * power;
+        rumble += (blow.rumble(time) * Sandstorm.smooth(1 - distance / (RUMBLE_REACH * power)) * power - rumble) * 0.15;
         double since = time - blow.burst();
         // Never quite nothing within reach, so that everyone who can see the plume looks up.
-        double felt = since < 0 || distance > BLOW_REACH ? 0 : Math.max(0.12, Sandstorm.smooth(1 - distance / BLOW_REACH));
-        shake = felt * Math.max(0, 1 - since / SETTLES);
+        double felt = since < 0 || distance > reach ? 0 : Math.max(0.12, Sandstorm.smooth(1 - distance / reach));
+        shake = felt * power * Math.max(0, 1 - since / (SETTLES * power));
         if (since < 0) {
             growl(minecraft);
             if (distance < DUST_REACH) {
@@ -76,7 +78,7 @@ final class SpiceView {
         } else if (waiting) {
             waiting = false;
             if (felt > 0) {
-                boom(minecraft, distance, felt);
+                boom(minecraft, distance, reach, felt);
             }
         }
     }
@@ -114,9 +116,9 @@ final class SpiceView {
     }
 
     /** Far away it is heard later than it is seen. */
-    private static void boom(Minecraft minecraft, double distance, double felt) {
-        minecraft.getSoundManager().playDelayed(new SimpleSoundInstance(ArrakisEntities.SPICE_BLOW.get().getLocation(), SoundSource.AMBIENT,
-                (float) Math.min(1, 0.25 + felt), (float) (1 - 0.25 * distance / BLOW_REACH), RandomSource.create(), false, 0,
+    private static void boom(Minecraft minecraft, double distance, double reach, double felt) {
+        minecraft.getSoundManager().playDelayed(new SimpleSoundInstance(ArrakisEntities.blowSound(blow.size()).getLocation(), SoundSource.AMBIENT,
+                (float) Math.min(1, 0.25 + felt), (float) (1 - 0.25 * distance / reach), RandomSource.create(), false, 0,
                 SoundInstance.Attenuation.NONE, blow.x(), minecraft.gameRenderer.getMainCamera().getPosition().y, blow.z(), false),
                 (int) (distance / SOUND_SPEED));
     }
