@@ -6,6 +6,11 @@ Each version's section is also published as the description of its GitHub releas
 
 ## [Unreleased]
 
+### Added
+- **Spice blows.** In the Deep Desert the ground now rumbles for 5 minutes and then bursts, every 8 to 10 minutes. Look for the plume in the sky and the dust jumping off the sand. Stand on it when it goes and you die, with everything you carried flung across the dunes.
+- **Spice.** A blow leaves a layer of spice sand to dig up. You have a minute or two before worms take an interest. After that your steps on it are twice as loud, and every block you dig adds more noise. Storms bury it, and whatever is left is gone after 2 days. You can't use spice for anything yet.
+- The `arrakisSpiceBlows` game rule turns blows off, and the server config sets how often and how far away they come.
+
 ### Fixed
 - The character screen now says that a Mentat's mental map knows about wrecks.
 
