@@ -66,6 +66,8 @@ public class WormEntity extends Entity {
     private static final double PASSING_DIVE = 1.6;
     /** After a breach it comes up again no closer than this many blocks from where it would strike. */
     private static final double HEAD_START = 40;
+    /** How many blocks apart it checks the way while it backs off. */
+    private static final double BACK_STEP = 4;
     /** Degrees it turns in a tick while it stands upright. */
     private static final float LOOK_AROUND = 4;
     private static final double[] STEERING = {0, 15, -15, 30, -30, 50, -50, 75, -75, 100, -100};
@@ -275,8 +277,16 @@ public class WormEntity extends Entity {
             return;
         }
         Vec3 out = away.normalize();
-        Vec3 place = heardAt.add(out.scale(distance));
-        if (level.isPositionEntityTicking(BlockPos.containing(place)) && WormTerrain.isOpenSand(level, place, out, age())) {
+        // Only as far as it can come straight back from. Rock in between would cut it off from its prey.
+        Vec3 place = null;
+        for (double back = away.length() + BACK_STEP; back <= distance; back += BACK_STEP) {
+            Vec3 further = heardAt.add(out.scale(back));
+            if (!level.isPositionEntityTicking(BlockPos.containing(further)) || !WormTerrain.isOpenSand(level, further, out, age())) {
+                break;
+            }
+            place = further;
+        }
+        if (place != null) {
             ride(place, out);
         }
     }
