@@ -149,7 +149,9 @@ final class WormDust {
         if (time > shape.gone() + 6) {
             return;
         }
-        int bursts = time < shape.rise() ? 5 : time < shape.topples() ? 1 : 2;
+        double head = shape.head(time);
+        boolean leaving = head - WormEntity.BODY_LENGTH < 0.5;
+        int bursts = time < shape.rise() ? 5 : !leaving ? 0 : time < shape.topples() ? 1 : 2;
         for (int i = 0; i < bursts; i++) {
             atHole(foot);
         }
@@ -157,18 +159,20 @@ final class WormDust {
             fountain(foot, 3);
         }
         if (time >= shape.lands() - 2) {
-            Vec3 head = foot.add(ahead.scale(shape.landing() * width));
-            for (int i = 0; i < 5; i++) {
-                // All along the body, since it hits the sand in one go.
-                atHole(foot.lerp(head, random.nextDouble() * 1.1));
+            // Where the head went in, the body pours in after it.
+            Vec3 in = foot.add(ahead.scale(shape.landing() * width));
+            for (int i = 0; i < 3; i++) {
+                atHole(in);
             }
-            if (time < shape.lands() + 6) {
-                fountain(head, 5);
+            if (time < shape.lands() + 8) {
+                fountain(in, 6);
             }
-        } else {
-            double out = shape.out(time);
+        }
+        double from = Math.max(0, head - WormEntity.BODY_LENGTH);
+        double to = Math.min(shape.length(), head);
+        if (to > from) {
             for (int i = 0; i < 10 * amount; i++) {
-                Vec3 spot = shape.spot(random.nextDouble() * out, time);
+                Vec3 spot = shape.spot(Mth.lerp(random.nextDouble(), from, to));
                 Vec3 at = foot.add(ahead.scale((spot.x + jitter(0.5)) * width)).add(new Vec3(-ahead.z, 0, ahead.x).scale(jitter(0.5) * width));
                 level.addParticle(grain, true, at.x, foot.y + spot.y * width, at.z, 0, 0, 0);
                 if (i % 5 == 0) {

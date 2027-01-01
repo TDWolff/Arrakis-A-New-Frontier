@@ -169,7 +169,7 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
         }
     }
 
-    /** The front of the worm standing upright out of the sand, and toppling back into it. See {@link WormBreach}. */
+    /** The worm threading itself over an arch and back into the sand. See {@link WormBreach}. */
     private static void drawBreach(WormEntity worm, Vec3 origin, float yaw, float time, double width, double age, PoseStack poses, MultiBufferSource buffers) {
         WormBreach shape = WormBreach.of(worm.age());
         if (time >= shape.gone()) {
@@ -179,15 +179,19 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
         PoseStack.Pose pose = poses.last();
         VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(PLATES));
         int light = lightAt(worm.level(), origin, width);
-        double out = shape.out(time);
+        double head = shape.head(time);
         double[] back = {0, 0, RING * 0.22, RING};
         double[] flare = {0.93, 1.05, 1.06, 0.95};
         int[] colors = {GAP, RIM, HIDE, HIDE};
-        int rings = Mth.ceil((out + WormBreach.ROOT) / RING);
+        int rings = (int) (WormEntity.BODY_LENGTH / RING);
         for (int ring = 0; ring < rings; ring++) {
+            double place = head - ring * RING;
+            if (place - RING > shape.length() + WormBreach.ROOT || place < -WormBreach.ROOT) {
+                continue;
+            }
             Hoop[] hoops = new Hoop[back.length];
             for (int i = 0; i < hoops.length; i++) {
-                hoops[i] = upright(shape, origin, ahead, out - ring * RING - back[i], time, width, flare[i]);
+                hoops[i] = upright(shape, origin, ahead, place - back[i], width, flare[i] * slimness(ring * RING + back[i]));
             }
             float slide = (float) ((ring % 2 == 0 ? age : -age) * width * 0.003);
             for (int i = 0; i + 1 < hoops.length; i++) {
@@ -211,14 +215,23 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
                 quad(buffer, pose, left.add(tip), right.add(tip), right.add(along), left.add(along), light, hoops[2].out(angle));
             }
         }
-        Hoop front = upright(shape, origin, ahead, out, time, width, 1);
-        drawOpenMouth(front, front.up.cross(front.side), origin, age, poses, buffer, light);
+        if (head < shape.length() + WormBreach.ROOT) {
+            Hoop front = upright(shape, origin, ahead, head, width, 1);
+            drawOpenMouth(front, front.up.cross(front.side), origin, age, poses, buffer, light);
+        }
+    }
+
+    /** How thick the body is at a distance behind the head. It tapers off towards the tail. */
+    private static double slimness(double along) {
+        double end = WormEntity.BODY_LENGTH;
+        double tail = Mth.clamp((end - along) / (end * 0.6), 0, 1);
+        return 0.15 + 0.85 * Math.sin(tail * Math.PI / 2);
     }
 
     /** A cross-section of the body while it stands up. Its back is on the far side from its prey. */
-    private static Hoop upright(WormBreach shape, Vec3 origin, Vec3 ahead, double along, double time, double width, double flare) {
-        Vec3 spot = shape.spot(along, time).scale(width);
-        Vec3 points = shape.direction(along, time);
+    private static Hoop upright(WormBreach shape, Vec3 origin, Vec3 ahead, double along, double width, double flare) {
+        Vec3 spot = shape.spot(along).scale(width);
+        Vec3 points = shape.direction(along);
         Vec3 centre = origin.add(ahead.scale(spot.x)).add(0, spot.y, 0);
         Vec3 up = ahead.scale(-points.y).add(0, points.x, 0);
         return new Hoop(centre, sideOf(ahead), width * 0.5 * flare, up);
@@ -245,7 +258,6 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
      * @param exit   where along the path the body comes out of the ground
      */
     private static Hoop hoop(List<Row> rows, double[] heights, double along, double travel, double exit, double flare, double width, float opening, double risen) {
-        double end = WormEntity.BODY_LENGTH;
         double place = along - travel;
         int next = rowAfter(rows, place);
         Row a = rows.get(next - 1);
@@ -253,8 +265,7 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
         double part = Mth.clamp((place - a.along) / Math.max(1e-6, b.along - a.along), 0, 1);
         // The rounded nose opens into a full-width mouth.
         double nose = Mth.lerp(opening, Mth.clamp((along + NOSE) / 0.7, 0, 1), 1);
-        double tail = Mth.clamp((end - along) / (end * 0.6), 0, 1);
-        double girth = Math.sqrt(1 - Mth.square(1 - nose)) * (0.15 + 0.85 * Math.sin(tail * Math.PI / 2));
+        double girth = Math.sqrt(1 - Mth.square(1 - nose)) * slimness(along);
         double radius = width * 0.5 * girth;
         double ground = Mth.lerp(part, heights[next - 1], heights[next]);
         // Every part of the body bends at the same two spots: up where the nose came out, and down where it goes under.

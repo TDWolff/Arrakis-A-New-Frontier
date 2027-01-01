@@ -93,18 +93,24 @@ public final class WormHuntTests {
         helper.succeed();
     }
 
-    /** The head comes down level with where it came up, and then all of it goes under. */
+    /** The head leads over the arch and the body follows it, until the tail has gone down the same way. */
     @GameTest(template = "field", skyAccess = true)
-    public static void breachIsOneLongArc(GameTestHelper helper) {
+    public static void bodyFollowsTheHeadOverTheArch(GameTestHelper helper) {
         for (WormAge age : WormAge.values()) {
             WormBreach shape = WormBreach.of(age);
-            Vec3 top = shape.spot(shape.length(), shape.topples());
-            Vec3 landed = shape.spot(shape.length(), shape.lands());
-            helper.assertTrue(top.y > shape.length() * 0.75, age + " does not stand up");
-            helper.assertTrue(Math.abs(landed.y) < 0.01 && Math.abs(landed.x - shape.landing()) < 0.01, age + " lands at " + landed);
-            for (int i = 0; i <= 10; i++) {
-                helper.assertTrue(shape.spot(shape.length() * i / 10, shape.gone()).y < -0.5, age + " still shows");
+            Vec3 top = shape.spot(shape.head(shape.topples()));
+            Vec3 landed = shape.spot(shape.head(shape.lands()));
+            helper.assertTrue(top.y > 2, age + " does not stand up");
+            helper.assertTrue(Math.abs(landed.y) < 0.02 && Math.abs(landed.x - shape.landing()) < 0.02, age + " lands at " + landed);
+            double before = 0;
+            for (int time = 1; time <= shape.gone(); time++) {
+                double head = shape.head(time);
+                helper.assertTrue(head >= before && head - before < 0.6, age + " jumps at " + time);
+                before = head;
             }
+            // The tail is still on its way over when the head lands, and is the last to go.
+            helper.assertTrue(shape.head(shape.lands()) - WormEntity.BODY_LENGTH < 0, age + " pulls its tail out too early");
+            helper.assertTrue(shape.spot(shape.head(shape.gone()) - WormEntity.BODY_LENGTH).y < -0.5, age + " still shows");
         }
         helper.succeed();
     }

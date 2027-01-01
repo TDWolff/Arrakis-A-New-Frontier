@@ -65,7 +65,7 @@ public class WormEntity extends Entity {
     /** A passing worm is in a hurry, and goes under this many times quicker. */
     private static final double PASSING_DIVE = 1.6;
     /** After a breach it comes up again no closer than this many blocks from where it would strike. */
-    private static final double HEAD_START = 20;
+    private static final double HEAD_START = 40;
     /** Degrees it turns in a tick while it stands upright. */
     private static final float LOOK_AROUND = 4;
     private static final double[] STEERING = {0, 15, -15, 30, -30, 50, -50, 75, -75, 100, -100};
@@ -263,7 +263,22 @@ public class WormEntity extends Entity {
         entityData.set(DIVING, false);
         // Anyone who has seen it pass has earned the warning.
         fromBelow = false;
+        backOff((ServerLevel) level());
         startBreach();
+    }
+
+    /** One that was passing close by moves away unseen first, if it can, so that its prey gets a fair start. */
+    private void backOff(ServerLevel level) {
+        Vec3 away = position().subtract(heardAt).multiply(1, 0, 1);
+        double distance = WormSpawner.distance(age());
+        if (away.lengthSqr() < 1 || away.length() >= distance) {
+            return;
+        }
+        Vec3 out = away.normalize();
+        Vec3 place = heardAt.add(out.scale(distance));
+        if (level.isPositionEntityTicking(BlockPos.containing(place)) && WormTerrain.isOpenSand(level, place, out, age())) {
+            ride(place, out);
+        }
     }
 
     /** How many ticks ago it burst out of the sand, or less than 0 if it is not breaching. */

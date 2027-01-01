@@ -16,9 +16,9 @@ import java.util.Comparator;
 
 /** Sends a worm after a player who has been heard, or to a thumper. */
 public final class WormSpawner {
-    private static final double DISTANCE = 90;
+    private static final double DISTANCE = 120;
     /** The grandfather needs a longer run-up, or it would surface almost on top of the player. */
-    private static final double GRANDFATHER_DISTANCE = 140;
+    private static final double GRANDFATHER_DISTANCE = 170;
     /** A worm this close is already the answer to the noise. */
     private static final double SHARED = 200;
     /** Directions to look in, evenly spread, and how much closer to look if the first distance has no room. */
@@ -30,6 +30,11 @@ public final class WormSpawner {
     public static final TagKey<Biome> DEEP_DESERT = TagKey.create(Registries.BIOME, Arrakis.id("deep_desert"));
 
     private WormSpawner() {}
+
+    /** How far from its prey a worm first comes up. */
+    static double distance(WormAge age) {
+        return age == WormAge.GRANDFATHER ? GRANDFATHER_DISTANCE : DISTANCE;
+    }
 
     static void onHeard(ServerLevel level, Player player) {
         if (player.tickCount % RETRY_TICKS != 0) {
@@ -108,14 +113,15 @@ public final class WormSpawner {
 
     /** @param from where it should come from if there is room, or null for anywhere */
     private static WormEntity summon(ServerLevel level, Vec3 goal, WormAge age, Vec3 from) {
-        double distance = age == WormAge.GRANDFATHER ? GRANDFATHER_DISTANCE : DISTANCE;
+        double distance = distance(age);
         double start = from == null ? level.random.nextDouble() * Math.PI * 2 : Math.atan2(from.z - goal.z, from.x - goal.x);
         for (int i = 0; i < DIRECTIONS * CLOSER.length; i++) {
             // Steps by a number that shares no factor with the total, so neighbouring tries point different ways.
             double angle = start + i * 11 * Math.PI * 2 / DIRECTIONS;
             Vec3 direction = new Vec3(Math.cos(angle), 0, Math.sin(angle));
             Vec3 place = goal.add(direction.scale(distance * CLOSER[i / DIRECTIONS]));
-            if (WormTerrain.isOpenSand(level, place, direction, age)) {
+            // Land that is loaded but standing still would leave it frozen there.
+            if (level.isPositionEntityTicking(BlockPos.containing(place)) && WormTerrain.isOpenSand(level, place, direction, age)) {
                 WormEntity worm = new WormEntity(ArrakisEntities.WORM.get(), level);
                 worm.setAge(age);
                 worm.setPos(place.x, WormTerrain.height(level, place.x, place.z), place.z);
