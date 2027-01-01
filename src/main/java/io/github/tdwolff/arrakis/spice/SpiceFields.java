@@ -2,6 +2,7 @@ package io.github.tdwolff.arrakis.spice;
 
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.SpiceBlocks;
+import io.github.tdwolff.arrakis.storm.Sandstorms;
 import io.github.tdwolff.arrakis.water.SleptNights;
 import io.github.tdwolff.arrakis.worm.WormTerrain;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
@@ -41,13 +42,16 @@ public final class SpiceFields extends SavedData {
         /** When what is left of it goes, counting nights slept through. */
         final long gone;
         final LongArrayList spice;
+        /** What lay here when a storm came over. Anything out of range is only covered up once someone comes near. */
+        final LongArrayList buried;
 
-        Field(int x, int z, int radius, long gone, LongArrayList spice) {
+        Field(int x, int z, int radius, long gone, LongArrayList spice, LongArrayList buried) {
             this.x = x;
             this.z = z;
             this.radius = radius;
             this.gone = gone;
             this.spice = spice;
+            this.buried = buried;
         }
     }
 
@@ -79,7 +83,7 @@ public final class SpiceFields extends SavedData {
             }
         }
         if (!spice.isEmpty()) {
-            fields.add(new Field(blow.x(), blow.z(), blow.radius(), age(level) + LASTS, spice));
+            fields.add(new Field(blow.x(), blow.z(), blow.radius(), age(level) + LASTS, spice, new LongArrayList()));
             setDirty();
         }
         return spice.size();
@@ -102,24 +106,33 @@ public final class SpiceFields extends SavedData {
     public void fade(ServerLevel level, long age) {
         for (var all = fields.iterator(); all.hasNext(); ) {
             Field field = all.next();
-            if (age >= field.gone) {
-                sink(level, field.spice);
+            if (Sandstorms.isFierce(level, field.x, field.z)) {
+                field.buried.addAll(field.spice);
+                field.spice.clear();
+                setDirty();
             }
-            if (field.spice.isEmpty()) {
+            sink(level, field.buried, age >= field.gone ? null : field.spice);
+            if (age >= field.gone) {
+                sink(level, field.spice, null);
+            }
+            if (field.spice.isEmpty() && field.buried.isEmpty()) {
                 all.remove();
                 setDirty();
             }
         }
     }
 
-    private void sink(ServerLevel level, LongArrayList spice) {
+    /** @param covered where to put spice with something over it, or null if that sinks away as well */
+    private void sink(ServerLevel level, LongArrayList spice, LongArrayList covered) {
         int sunk = 0;
         for (int i = spice.size() - 1; i >= 0 && sunk < AT_ONCE; i--) {
             BlockPos at = BlockPos.of(spice.getLong(i));
             if (level.hasChunkAt(at)) {
                 sunk++;
                 BlockPos lies = find(level, at);
-                if (lies != null) {
+                if (lies != null && covered != null && WormTerrain.height(level, lies.getX(), lies.getZ()) > lies.getY() + 1) {
+                    covered.add(at.asLong());
+                } else if (lies != null) {
                     level.setBlock(lies, ArrakisBlocks.DUNE_SAND.get().defaultBlockState(), QUIETLY);
                 }
                 spice.removeLong(i);
@@ -142,7 +155,8 @@ public final class SpiceFields extends SavedData {
         var all = new SpiceFields();
         for (Tag entry : tag.getList("Fields", Tag.TAG_COMPOUND)) {
             var saved = (CompoundTag) entry;
-            all.fields.add(new Field(saved.getInt("X"), saved.getInt("Z"), saved.getInt("Radius"), saved.getLong("Gone"), new LongArrayList(saved.getLongArray("Spice"))));
+            all.fields.add(new Field(saved.getInt("X"), saved.getInt("Z"), saved.getInt("Radius"), saved.getLong("Gone"), 
+                    new LongArrayList(saved.getLongArray("Spice")), new LongArrayList(saved.getLongArray("Buried"))));
         }
         return all;
     }
@@ -157,6 +171,7 @@ public final class SpiceFields extends SavedData {
             saved.putInt("Radius", field.radius);
             saved.putLong("Gone", field.gone);
             saved.putLongArray("Spice", field.spice.toLongArray());
+            saved.putLongArray("Buried", field.buried.toLongArray());
             list.add(saved);
         }
         tag.put("Fields", list);
