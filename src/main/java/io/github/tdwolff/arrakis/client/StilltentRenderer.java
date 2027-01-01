@@ -60,17 +60,10 @@ final class StilltentRenderer extends EntityRenderer<Stilltent> {
         }
     }
 
-    /** Points away from the middle of the tent, whichever way round the corners are. */
+    /** Points at whoever sees the corners run anticlockwise. */
     private static Vec3 normal(float[] corners) {
-        Vec3 a = corner(corners, 0);
-        Vec3 c = corner(corners, 2);
-        Vec3 normal = c.subtract(a).cross(corner(corners, 3).subtract(corner(corners, 1)));
-        Vec3 middle = a.add(c).scale(0.5);
-        if (normal.lengthSqr() < 1e-9) {
-            return new Vec3(0, 1, 0);
-        }
-        normal = normal.normalize();
-        return normal.dot(new Vec3(middle.x, middle.y - 0.1, middle.z * 0.3)) < 0 ? normal.reverse() : normal;
+        Vec3 normal = corner(corners, 2).subtract(corner(corners, 0)).cross(corner(corners, 3).subtract(corner(corners, 1)));
+        return normal.lengthSqr() < 1e-9 ? new Vec3(0, 1, 0) : normal.normalize();
     }
 
     private static Vec3 corner(float[] corners, int i) {
@@ -88,7 +81,7 @@ final class StilltentRenderer extends EntityRenderer<Stilltent> {
             if (part.equals(DOOR) && fromInside) {
                 return;
             }
-            VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(Arrakis.id("textures/entity/stilltent/" + part + ".png")));
+            VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutout(Arrakis.id("textures/entity/stilltent/" + part + ".png")));
             for (int i = 0; i < all.length; i++) {
                 int colour = -1;
                 if (part.equals(WINDOW)) {
@@ -104,12 +97,22 @@ final class StilltentRenderer extends EntityRenderer<Stilltent> {
         super.render(tent, yaw, partialTick, pose, buffers, light);
     }
 
+    /** Draws both sides, each lit by the way it faces itself. With one side for both, the inside would be lit like the outside. */
     private static void draw(Plate plate, PoseStack.Pose pose, VertexConsumer buffer, int colour, int light) {
-        float[] at = plate.corners;
-        for (int i = 0; i < at.length; i += VALUES) {
-            buffer.addVertex(pose, at[i], at[i + 1], at[i + 2]).setColor(colour).setUv(at[i + 3], at[i + 4]).setOverlay(OverlayTexture.NO_OVERLAY)
-                    .setLight(light).setNormal(pose, (float) plate.normal.x, (float) plate.normal.y, (float) plate.normal.z);
+        for (int i = 0; i < CORNERS; i++) {
+            corner(plate, i, plate.normal, pose, buffer, colour, light);
         }
+        Vec3 back = plate.normal.reverse();
+        for (int i = CORNERS - 1; i >= 0; i--) {
+            corner(plate, i, back, pose, buffer, colour, light);
+        }
+    }
+
+    private static void corner(Plate plate, int i, Vec3 normal, PoseStack.Pose pose, VertexConsumer buffer, int colour, int light) {
+        float[] at = plate.corners;
+        int from = i * VALUES;
+        buffer.addVertex(pose, at[from], at[from + 1], at[from + 2]).setColor(colour).setUv(at[from + 3], at[from + 4]).setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(light).setNormal(pose, (float) normal.x, (float) normal.y, (float) normal.z);
     }
 
     /** The tent is closed around whoever is inside, and too low for the way Minecraft draws them. */
