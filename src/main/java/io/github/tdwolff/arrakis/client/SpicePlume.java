@@ -69,6 +69,7 @@ final class SpicePlume {
         float light = StormView.light(level, partial);
 
         float[][] seen = new float[PUFFS][];
+        int[] colours = new int[PUFFS];
         long[] order = new long[PUFFS];
         int count = 0;
         Vector3f look = camera.getLookVector();
@@ -95,8 +96,8 @@ final class SpicePlume {
             float strength = opacity * (float) Math.min(1, age / 6) * 0.85F;
             // Fresh spice is dark, and the sand it drags along pales as it spreads.
             int colour = StormDust.blend(0x8A3F1C, 0xD99A5E, (float) Mth.clamp(up * 0.55 + puff[5] * 0.45, 0, 1));
-            seen[count] = new float[] {(float) (x * scale), (float) (y * scale), (float) (z * scale), (float) size / 2,
-                    Float.intBitsToFloat(StormDust.colour(colour, light, strength) >>> 0)};
+            seen[count] = new float[] {(float) (x * scale), (float) (y * scale), (float) (z * scale), (float) size / 2};
+            colours[count] = StormDust.colour(colour, light, strength);
             order[count] = (long) (distance * 16) << 32 | count;
             count++;
         }
@@ -111,8 +112,9 @@ final class SpicePlume {
         RenderSystem.setShaderTexture(0, StormDust.PUFF);
         BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         for (int i = count - 1; i >= 0; i--) {
-            float[] puff = seen[(int) order[i]];
-            StormDust.puff(buffer, camera, puff[0], puff[1], puff[2], puff[3], Float.floatToRawIntBits(puff[4]));
+            int which = (int) order[i];
+            float[] puff = seen[which];
+            StormDust.puff(buffer, camera, puff[0], puff[1], puff[2], puff[3], colours[which]);
         }
         StormDust.draw(buffer);
         RenderSystem.enableCull();
