@@ -57,7 +57,7 @@ A worm moves like a submarine or a breaching whale, never like a snake.
 
 **Travelling (wormsign).** The long back rides just clear of the sand from nose to tail, as one connected body and never as loose rings. Slate-violet plates with pale rims overlap along it, with a double row of blunt fins down the spine. Players see pulsing clouds of golden dust around the nose and along both flanks, with a few grains of sand in them. The dunes stay blocky. A charge throws up far more: a low bank rolling ahead of the mouth, and a ring billowing off the whole rim.
 
-**Sound.** A deep throb one and a half times a second, the rush of sand, and a dry rattling sizzle on top, all in one loop. Every 3½ to 8 seconds it calls: two heavy knocks from deep in the throat ("gunk-gunk"), which is the beat a thumper copies. It falls silent when it opens its mouth or dives. Older worms are deeper and carry further. All made from our own recordings.
+**Sound.** A deep, steady rumble, the rush of sand, and a dry sizzle on top, all in one loop that swells slowly and unevenly. Nothing in it may keep a beat: an earlier mix that did sounded like a helicopter. Every 3½ to 8 seconds it calls: two heavy knocks from deep in the throat ("gunk-gunk"), which is the beat a thumper copies. It falls silent when it opens its mouth or dives. Older worms are deeper and carry further. All made from our own recordings.
 
 **Breaching.** The body is stiff. It leaves and re-enters the sand along one large arc, with sand pouring off overlapping rings. Neighbouring rings turn against each other. The maw opens like an iris.
 

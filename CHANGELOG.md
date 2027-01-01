@@ -14,7 +14,7 @@ Each version's section is also published as the description of its GitHub releas
 
 ### Changed
 - **You can never be sure that a worm hasn't heard you.** One still always comes at 100 noise, but now there is also a 10% chance at 50 and a 50% chance at 75.
-- **Worms sound like themselves.** A travelling worm now throbs deep under the sand, with a dry sizzle of grains rushing past it. Listen for its call, two heavy knocks. Older worms sound deeper.
+- **Worms sound like themselves.** A travelling worm now rumbles deep under the sand, with a dry sizzle of grains rushing past it. Listen for its call, two heavy knocks. Older worms sound deeper.
 - The noise line is a brighter gold, and a brighter red once a worm has heard you.
 
 ### Fixed
