@@ -4,6 +4,7 @@ import io.github.tdwolff.arrakis.Arrakis;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
 import io.github.tdwolff.arrakis.registry.FarmBlocks;
+import io.github.tdwolff.arrakis.registry.SpiceBlocks;
 import io.github.tdwolff.arrakis.wreck.SafeZones;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -304,9 +305,9 @@ public class SinkholeEntity extends Entity {
         return true;
     }
 
-    /** Sand comes back dry after a worm has been through it. */
+    /** Sand comes back dry after a worm has been through it, and without its spice. */
     static BlockState scattered(BlockState state) {
-        return state.is(FarmBlocks.DAMP_SAND) ? ArrakisBlocks.DUNE_SAND.get().defaultBlockState() : state;
+        return state.is(FarmBlocks.DAMP_SAND) || state.is(SpiceBlocks.SPICE_SAND) ? ArrakisBlocks.DUNE_SAND.get().defaultBlockState() : state;
     }
 
     /** Breaks whatever stands on the sand at one spot. */
