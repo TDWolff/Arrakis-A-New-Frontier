@@ -149,9 +149,8 @@ final class WormDust {
         if (time > shape.gone() + 6) {
             return;
         }
-        double head = shape.head(time);
-        boolean leaving = head - WormEntity.BODY_LENGTH < 0.5;
-        int bursts = time < shape.rise() ? 5 : !leaving ? 0 : time < shape.topples() ? 1 : 2;
+        WormBreach.Arch arch = shape.arch(time);
+        int bursts = time < shape.rise() ? 5 : time < shape.topples() ? 1 : 2;
         for (int i = 0; i < bursts; i++) {
             atHole(foot);
         }
@@ -168,11 +167,10 @@ final class WormDust {
                 fountain(in, 6);
             }
         }
-        double from = Math.max(0, head - WormEntity.BODY_LENGTH);
-        double to = Math.min(shape.length(), head);
-        if (to > from) {
+        double to = Math.min(arch.length(), shape.headOn(arch, time));
+        if (to > 0 && time < shape.gone()) {
             for (int i = 0; i < 10 * amount; i++) {
-                Vec3 spot = shape.spot(Mth.lerp(random.nextDouble(), from, to));
+                Vec3 spot = arch.spot(random.nextDouble() * to);
                 Vec3 at = foot.add(ahead.scale((spot.x + jitter(0.5)) * width)).add(new Vec3(-ahead.z, 0, ahead.x).scale(jitter(0.5) * width));
                 level.addParticle(grain, true, at.x, foot.y + spot.y * width, at.z, 0, 0, 0);
                 if (i % 5 == 0) {
