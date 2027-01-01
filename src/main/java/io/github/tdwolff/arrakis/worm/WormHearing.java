@@ -54,6 +54,10 @@ public final class WormHearing {
             // Nothing carries from a wreck, or through a storm. Even a worm already on its way loses them.
             noise.silence();
         }
+        int chance = noise.newChance();
+        if (chance > 0 && player.getRandom().nextDouble() < chanceAt(chance)) {
+            noise.hear();
+        }
         if (noise.heard()) {
             WormSpawner.onHeard((ServerLevel) player.level(), player);
         }
@@ -63,6 +67,11 @@ public final class WormHearing {
         if (noise.showReadout) {
             player.displayClientMessage(readout(noise), true);
         }
+    }
+
+    /** How likely a worm hears a player at one of the chances in {@link WormNoise}. */
+    public static double chanceAt(int noise) {
+        return (noise >= WormNoise.SECOND_CHANCE ? ArrakisConfig.CHANCE_AT_75 : ArrakisConfig.CHANCE_AT_50).get();
     }
 
     /** Updates a player's noise for one tick. */

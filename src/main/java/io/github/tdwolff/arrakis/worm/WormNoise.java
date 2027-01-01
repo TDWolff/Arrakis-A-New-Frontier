@@ -12,6 +12,9 @@ public final class WormNoise {
     public static final float MAX = 100;
     /** A worm that has heard a player keeps after them until their noise fades to this. */
     private static final float LOST = 30;
+    /** At each of these a worm may hear a player early. */
+    public static final int FIRST_CHANCE = 50;
+    public static final int SECOND_CHANCE = 75;
 
     public static final Codec<WormNoise> CODEC = Codec.FLOAT.xmap(WormNoise::new, WormNoise::level);
 
@@ -28,6 +31,8 @@ public final class WormNoise {
     private float level;
     private boolean heard;
     private double loudness;
+    /** The last of the chances that came up. They only come up again once a player has been quiet. */
+    private int passed;
     private int sent;
     boolean onSand;
     boolean showReadout;
@@ -39,6 +44,8 @@ public final class WormNoise {
 
     private WormNoise(float level) {
         this.level = Mth.clamp(level, 0, MAX);
+        // Joining the world again is no reason for another chance.
+        passed = reached();
     }
 
     public float level() {
@@ -55,8 +62,27 @@ public final class WormNoise {
         return loudness;
     }
 
+    private int reached() {
+        return level >= SECOND_CHANCE ? SECOND_CHANCE : level >= FIRST_CHANCE ? FIRST_CHANCE : 0;
+    }
+
+    /** Which chance to be heard has just come up, or 0 if none has. Each comes up once. */
+    public int newChance() {
+        if (heard || reached() <= passed) {
+            return 0;
+        }
+        passed = reached();
+        return passed;
+    }
+
+    /** Sets a worm on a player before they reach the limit. */
+    void hear() {
+        heard = true;
+    }
+
     void silence() {
         level = 0;
+        passed = 0;
         heard = false;
     }
 
@@ -78,6 +104,7 @@ public final class WormNoise {
             heard = true;
         } else if (level <= LOST) {
             heard = false;
+            passed = 0;
         }
     }
 }

@@ -14,6 +14,9 @@ public final class ArrakisConfig {
     public static final ModConfigSpec.DoubleValue FADE_ON_SAND;
     public static final ModConfigSpec.DoubleValue FADE_OFF_SAND;
 
+    public static final ModConfigSpec.DoubleValue CHANCE_AT_50;
+    public static final ModConfigSpec.DoubleValue CHANCE_AT_75;
+
     public static final ModConfigSpec.DoubleValue THUMPER_NOISE;
 
     public static final ModConfigSpec.IntValue DEEP_DESERT_DISTANCE;
@@ -32,7 +35,7 @@ public final class ArrakisConfig {
 
     static {
         var builder = new ModConfigSpec.Builder();
-        builder.comment("How well sandworms hear players. A worm is called when a player's noise reaches 100.").push("worm_hearing");
+        builder.comment("How well sandworms hear players. A worm always comes when a player's noise reaches 100.").push("worm_hearing");
         SPRINT_NOISE = builder.comment("Noise per block sprinted or ridden on sand").defineInRange("sprintNoise", 1.6, 0, 100);
         WALK_NOISE = builder.comment("Noise per block walked on sand").defineInRange("walkNoise", 0.8, 0, 100);
         SNEAK_NOISE = builder.comment("Noise per block sneaked on sand").defineInRange("sneakNoise", 0.05, 0, 100);
@@ -40,6 +43,8 @@ public final class ArrakisConfig {
         SPICE_DIG_NOISE = builder.comment("Noise per block of spice dug up").defineInRange("spiceDigNoise", 5.5, 0, 100);
         FADE_ON_SAND = builder.comment("Noise lost per second on sand").defineInRange("fadeOnSand", 1.5, 0, 100);
         FADE_OFF_SAND = builder.comment("Noise lost per second on rock").defineInRange("fadeOffSand", 8.0, 0, 100);
+        CHANCE_AT_50 = builder.comment("How likely a worm already comes at 50 noise, from 0 to 1").defineInRange("chanceAt50", 0.1, 0, 1);
+        CHANCE_AT_75 = builder.comment("How likely a worm already comes at 75 noise, from 0 to 1").defineInRange("chanceAt75", 0.5, 0, 1);
         THUMPER_NOISE = builder.comment("Noise per second from a thumper. Walking makes about 3.5 and sprinting 9. Worms go for the louder one.")
                 .defineInRange("thumperNoise", 6.0, 0, 100);
         builder.pop();

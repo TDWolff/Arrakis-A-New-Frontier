@@ -26,8 +26,8 @@ final class Seismograph {
     /** How the line swings after a footfall, tick by tick. */
     private static final float[] SWING = {1, -0.65F, 0.3F, -0.12F};
 
-    private static final int CALM = 0xB4500F;
-    private static final int WILD = 0xD81E12;
+    private static final int CALM = 0xFFC04A;
+    private static final int WILD = 0xFF4A2E;
     private static final int SHADOW = 0x2A1006;
 
     /** The loudest a player can usually be, in noise per second. */
