@@ -48,6 +48,10 @@ public final class ArrakisEntities {
     public static final DeferredHolder<SoundEvent, SoundEvent> WORM_RUMBLE = SOUNDS.register("worm.rumble",
             id -> SoundEvent.createVariableRangeEvent(id));
 
+    /** Two knocks from deep in the throat. Thumpers copy the beat of it. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> WORM_CALL = SOUNDS.register("worm.call",
+            id -> SoundEvent.createVariableRangeEvent(id));
+
     public static final DeferredHolder<SoundEvent, SoundEvent> THUMPER_THUMP = SOUNDS.register("thumper.thump",
             id -> SoundEvent.createVariableRangeEvent(id));
 

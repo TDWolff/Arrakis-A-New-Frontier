@@ -8,6 +8,23 @@
       }
     ]
   },
+  "worm.call": {
+    "subtitle": "subtitles.arrakis.worm.call",
+    "sounds": [
+      {
+        "name": "arrakis:worm/call_1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "arrakis:worm/call_2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "arrakis:worm/call_3",
+        "attenuation_distance": 96
+      }
+    ]
+  },
   "worm.sinkhole": {
     "subtitle": "subtitles.arrakis.worm.sinkhole",
     "sounds": [
