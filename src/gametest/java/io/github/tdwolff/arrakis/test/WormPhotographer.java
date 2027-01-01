@@ -58,6 +58,8 @@ public final class WormPhotographer {
     private static final boolean NOISE = MODE.equals("noise");
     /** Finds one of each wreck in the new world and photographs it, then the new items. */
     private static final boolean WRECKS = MODE.equals("wrecks");
+    /** Stages the pictures for the wiki. With wiki:farm,camp it only takes those whose names start that way. */
+    private static final boolean WIKI = MODE.startsWith("wiki");
     private static final int[] DIVE_SHOTS = {25, 80, 130, 175};
     /** Speed only means something once the new world has finished generating around the player. */
     private static final int SETTLE = SPEED ? 800 : 200;
@@ -106,6 +108,10 @@ public final class WormPhotographer {
         int step = ticks - SETTLE;
         if (WRECKS) {
             WreckPhotographer.tick(minecraft, step);
+            return;
+        }
+        if (WIKI) {
+            WikiPhotographer.tick(minecraft, scene);
             return;
         }
         if (NOISE) {
