@@ -2,14 +2,17 @@ package io.github.tdwolff.arrakis.spice;
 
 import io.github.tdwolff.arrakis.Arrakis;
 import io.github.tdwolff.arrakis.ArrakisConfig;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -18,6 +21,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -34,6 +38,9 @@ public final class SpiceBlows extends SavedData {
     private static final int MINUTE = 60 * 20;
     /** When nobody is near the Deep Desert, look again this much later. */
     private static final int RETRY = 30 * 20;
+    private static final int LOADS_BEFORE = 30 * 20;
+    private static final int LOADED_FOR = 100;
+    private static final TicketType<ChunkPos> LOADS = TicketType.create("arrakis_spice_blow", Comparator.comparingLong(ChunkPos::toLong), LOADED_FOR);
     private static final int SMALLEST = 9;
     private static final int LARGEST = 14;
 
@@ -41,6 +48,8 @@ public final class SpiceBlows extends SavedData {
     private static SpiceBlow seen;
 
     private SpiceBlow blow;
+    /** Whether its spice already lies on the sand. */
+    private boolean laid;
     /** When the ground next starts to stir, or -1 if that is still to be decided. */
     private long next = -1;
 
@@ -72,6 +81,9 @@ public final class SpiceBlows extends SavedData {
         if (blow != null && (!allowed || blow.isOver(now))) {
             stop(level);
         }
+        if (blow != null && !laid) {
+            prepare(level, now);
+        }
         if (blow == null && allowed && isDue(now, level.getRandom())) {
             List<ServerPlayer> players = level.getPlayers(player -> !player.isSpectator());
             var site = players.isEmpty() ? null : SpiceSites.find(level, players.get(level.getRandom().nextInt(players.size())).position());
@@ -81,6 +93,22 @@ public final class SpiceBlows extends SavedData {
             } else {
                 start(level, site.getX(), site.getZ(), SpiceBlow.BUILDS);
             }
+        }
+    }
+
+    /** Loads the land under a blow shortly before it goes off, wherever the players are, and lays the spice once it has. */
+    private void prepare(ServerLevel level, long now) {
+        if (blow.burst() - now > LOADS_BEFORE) {
+            return;
+        }
+        var middle = new ChunkPos(new BlockPos(blow.x(), 0, blow.z()));
+        if (now % LOADED_FOR == 0) {
+            level.getChunkSource().addRegionTicket(LOADS, middle, 3, middle);
+        }
+        if (blow.hasBurst(now) && level.hasChunksAt(blow.x() - blow.radius(), 0, blow.z() - blow.radius(), blow.x() + blow.radius(), 0, blow.z() + blow.radius())) {
+            laid = true;
+            SpiceFields.of(level).lay(level, blow);
+            setDirty();
         }
     }
 
@@ -104,6 +132,7 @@ public final class SpiceBlows extends SavedData {
     public void start(ServerLevel level, int x, int z, int builds) {
         long now = level.getGameTime();
         blow = new SpiceBlow(now, now + builds, x, z, level.getRandom().nextIntBetweenInclusive(SMALLEST, LARGEST));
+        laid = false;
         plan(blow.burst(), level.getRandom());
         tellAll(level);
     }
@@ -151,6 +180,7 @@ public final class SpiceBlows extends SavedData {
         if (tag.contains("Blow")) {
             CompoundTag saved = tag.getCompound("Blow");
             blows.blow = new SpiceBlow(saved.getLong("Start"), saved.getLong("Burst"), saved.getInt("X"), saved.getInt("Z"), saved.getInt("Radius"));
+            blows.laid = saved.getBoolean("Laid");
         }
         return blows;
     }
@@ -165,6 +195,7 @@ public final class SpiceBlows extends SavedData {
             saved.putInt("X", blow.x());
             saved.putInt("Z", blow.z());
             saved.putInt("Radius", blow.radius());
+            saved.putBoolean("Laid", laid);
             tag.put("Blow", saved);
         }
         return tag;
