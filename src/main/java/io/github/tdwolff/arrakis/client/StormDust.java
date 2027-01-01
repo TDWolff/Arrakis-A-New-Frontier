@@ -28,7 +28,7 @@ import java.util.Arrays;
  * Preview: docs/concepts/sandstorm.html.
  */
 final class StormDust {
-    private static final ResourceLocation PUFF = Arrakis.id("textures/environment/storm_puff.png");
+    static final ResourceLocation PUFF = Arrakis.id("textures/environment/storm_puff.png");
 
     // ---- the wall ----
     private static final int PUFFS = 1500;
@@ -285,7 +285,7 @@ final class StormDust {
         buffer.addVertex((float) at.x, (float) at.y, (float) at.z).setColor(colour);
     }
 
-    private static void puff(BufferBuilder buffer, Camera camera, float x, float y, float z, float half, int colour) {
+    static void puff(BufferBuilder buffer, Camera camera, float x, float y, float z, float half, int colour) {
         Vector3f left = camera.getLeftVector();
         Vector3f up = camera.getUpVector();
         for (int i = 0; i < 4; i++) {
@@ -296,19 +296,19 @@ final class StormDust {
         }
     }
 
-    private static void draw(BufferBuilder buffer) {
+    static void draw(BufferBuilder buffer) {
         MeshData mesh = buffer.build();
         if (mesh != null) {
             BufferUploader.drawWithShader(mesh);
         }
     }
 
-    private static int blend(int from, int to, float part) {
+    static int blend(int from, int to, float part) {
         return Mth.lerpInt(part, from >> 16 & 255, to >> 16 & 255) << 16 | Mth.lerpInt(part, from >> 8 & 255, to >> 8 & 255) << 8
                 | Mth.lerpInt(part, from & 255, to & 255);
     }
 
-    private static int colour(int colour, float light, float opacity) {
+    static int colour(int colour, float light, float opacity) {
         return (int) (Mth.clamp(opacity, 0, 1) * 255) << 24 | blend(0, colour, Mth.clamp(light, 0, 1));
     }
 }
