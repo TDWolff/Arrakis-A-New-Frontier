@@ -3,6 +3,7 @@ package io.github.tdwolff.arrakis.registry;
 import io.github.tdwolff.arrakis.Arrakis;
 import io.github.tdwolff.arrakis.nature.DesertMouse;
 import io.github.tdwolff.arrakis.spice.SpiceSize;
+import io.github.tdwolff.arrakis.tent.Stilltent;
 import io.github.tdwolff.arrakis.worm.SandHazeOptions;
 import io.github.tdwolff.arrakis.worm.SinkholeEntity;
 import io.github.tdwolff.arrakis.worm.WormEntity;
@@ -37,6 +38,10 @@ public final class ArrakisEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<SinkholeEntity>> SINKHOLE = ENTITIES.register("sinkhole",
             () -> EntityType.Builder.<SinkholeEntity>of(SinkholeEntity::new, MobCategory.MISC)
                     .sized(1, 1).fireImmune().noSummon().clientTrackingRange(16).updateInterval(20).build("sinkhole"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Stilltent>> STILLTENT = ENTITIES.register("stilltent",
+            () -> EntityType.Builder.<Stilltent>of(Stilltent::new, MobCategory.MISC)
+                    .sized(2.2F, 1.3F).clientTrackingRange(10).updateInterval(20).build("stilltent"));
 
     /** Ambient, so they come and go around players instead of being used up. */
     public static final DeferredHolder<EntityType<?>, EntityType<DesertMouse>> DESERT_MOUSE = ENTITIES.register("desert_mouse",

@@ -2,6 +2,7 @@ package io.github.tdwolff.arrakis.storm;
 
 import io.github.tdwolff.arrakis.Arrakis;
 import io.github.tdwolff.arrakis.character.Characters;
+import io.github.tdwolff.arrakis.tent.Stilltent;
 import io.github.tdwolff.arrakis.water.StillsuitItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -49,7 +50,7 @@ public final class StormHarm {
     }
 
     private static boolean isOutIn(Player player) {
-        if (player.isCreative() || player.isSpectator() || !player.isAlive() || Characters.isAsking(player)) {
+        if (player.isCreative() || player.isSpectator() || !player.isAlive() || Characters.isAsking(player) || Stilltent.around(player) != null) {
             return false;
         }
         return Sandstorms.isFierce(player.level(), player.getX(), player.getZ())

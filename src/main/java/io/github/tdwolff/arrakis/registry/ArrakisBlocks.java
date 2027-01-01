@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import io.github.tdwolff.arrakis.Arrakis;
 import io.github.tdwolff.arrakis.nature.LooseStoneBlock;
 import io.github.tdwolff.arrakis.nature.ScrubBushBlock;
+import io.github.tdwolff.arrakis.tent.StilltentItem;
 import io.github.tdwolff.arrakis.water.DewCollectorBlock;
 import io.github.tdwolff.arrakis.water.DewCollectorBlockEntity;
 import io.github.tdwolff.arrakis.water.WaterJugItem;
@@ -107,6 +108,9 @@ public final class ArrakisBlocks {
             builder -> builder.persistent(Codec.intRange(0, WaterJugItem.CAPACITY)).networkSynchronized(ByteBufCodecs.VAR_INT));
     public static final DeferredItem<WaterJugItem> WATER_JUG =
             ITEMS.registerItem("water_jug", WaterJugItem::new, new Item.Properties().stacksTo(1));
+
+    public static final DeferredItem<StilltentItem> STILLTENT =
+            ITEMS.registerItem("stilltent", StilltentItem::new, new Item.Properties().stacksTo(1));
 
     /** Half drops of caught water in the pocket of a stillsuit. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> POCKET = COMPONENTS.registerComponentType("pocket",

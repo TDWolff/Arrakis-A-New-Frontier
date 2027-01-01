@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "f": {
+      "item": "arrakis:desert_fibre"
+    },
+    "l": {
+      "item": "minecraft:leather"
+    },
+    "s": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "lfl",
+    "lsl",
+    "fsf"
+  ],
+  "result": {
+    "id": "arrakis:stilltent",
+    "count": 1
+  }
+}

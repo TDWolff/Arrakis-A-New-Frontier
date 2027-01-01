@@ -6,6 +6,8 @@ import io.github.tdwolff.arrakis.character.MentalMapSink;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
 import io.github.tdwolff.arrakis.registry.ArrakisGear;
+import io.github.tdwolff.arrakis.tent.SleepPayload;
+import io.github.tdwolff.arrakis.tent.Stilltent;
 import io.github.tdwolff.arrakis.water.WaterJugItem;
 import io.github.tdwolff.arrakis.water.SipPayload;
 import io.github.tdwolff.arrakis.worm.WormEntity;
@@ -56,6 +58,12 @@ public final class ArrakisClient {
             StormView.tick(Minecraft.getInstance());
             SpiceView.tick(Minecraft.getInstance());
             DrumSandSound.tick(Minecraft.getInstance());
+            // Jumps from before someone got in must not count, so they are always cleared away.
+            while (Minecraft.getInstance().options.keyJump.consumeClick()) {
+                if (Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() instanceof Stilltent) {
+                    PacketDistributor.sendToServer(new SleepPayload());
+                }
+            }
             while (SIP.consumeClick()) {
                 if (Minecraft.getInstance().player != null) {
                     PacketDistributor.sendToServer(new SipPayload());
@@ -68,6 +76,7 @@ public final class ArrakisClient {
             event.registerEntityRenderer(ArrakisEntities.WORM.get(), WormRenderer::new);
             event.registerEntityRenderer(ArrakisEntities.SINKHOLE.get(), SinkholeRenderer::new);
             event.registerEntityRenderer(ArrakisEntities.DESERT_MOUSE.get(), DesertMouseRenderer::new);
+            event.registerEntityRenderer(ArrakisEntities.STILLTENT.get(), StilltentRenderer::new);
             event.registerBlockEntityRenderer(ArrakisBlocks.THUMPER_ENTITY.get(), ThumperRenderer::new);
             event.registerBlockEntityRenderer(ArrakisGear.GLOWGLOBE_ENTITY.get(), GlowglobeRenderer::new);
         });
@@ -107,6 +116,7 @@ public final class ArrakisClient {
         NeoForge.EVENT_BUS.addListener(SpiceView::shake);
         NeoForge.EVENT_BUS.addListener(SpicePlume::render);
         NeoForge.EVENT_BUS.addListener(SpiceWave::render);
+        NeoForge.EVENT_BUS.addListener(StilltentRenderer::hideOccupant);
         NeoForge.EVENT_BUS.addListener(ThatchBedSleeper::before);
         NeoForge.EVENT_BUS.addListener(ThatchBedSleeper::after);
         NeoForge.EVENT_BUS.addListener(EntityJoinLevelEvent.class, event -> {

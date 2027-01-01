@@ -2,12 +2,14 @@ package io.github.tdwolff.arrakis.client;
 
 import io.github.tdwolff.arrakis.storm.Sandstorm;
 import io.github.tdwolff.arrakis.storm.Sandstorms;
+import io.github.tdwolff.arrakis.tent.Stilltent;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FogType;
@@ -27,6 +29,9 @@ final class StormView {
     private static final double LOOMS = 560;
     private static final double LEAVES = 160;
     private static final int SOUND_RETRY = 40;
+
+    /** How much of a storm gets into a tent. */
+    private static final float THROUGH_CLOTH = 0.25F;
 
     private static final int DUST = 0xA9632C;
     private static final int TINT = 0x5A2F12;
@@ -76,10 +81,11 @@ final class StormView {
         double time = level.getGameTime();
         double depth = storm.depth(eye.x, eye.z, time);
         double strength = storm.strength(eye.x, eye.z, time);
-        sheltered = Sandstorms.isSheltered(level, storm, eye);
-        roofed = level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) > eye.y;
+        boolean inTent = minecraft.getCameraEntity() instanceof Player player && Stilltent.around(player) != null;
+        sheltered = inTent || Sandstorms.isSheltered(level, storm, eye);
+        roofed = inTent || level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) > eye.y;
         // Deep inside a cave or a house the air stays clear.
-        float outside = roofed ? (float) Sandstorm.smooth(level.getBrightness(LightLayer.SKY, pos) / 6.0) : 1;
+        float outside = inTent ? THROUGH_CLOTH : roofed ? (float) Sandstorm.smooth(level.getBrightness(LightLayer.SKY, pos) / 6.0) : 1;
         daylight += (outside - daylight) * 0.1F;
         air += ((float) strength * (sheltered && roofed ? outside : 1) - air) * 0.15F;
         see += ((!sheltered ? OPEN : roofed ? INDOORS : BEHIND) - see) * 0.12F;

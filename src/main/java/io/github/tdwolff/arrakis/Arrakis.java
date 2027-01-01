@@ -20,6 +20,8 @@ import io.github.tdwolff.arrakis.spice.SpicePayload;
 import io.github.tdwolff.arrakis.storm.Sandstorms;
 import io.github.tdwolff.arrakis.storm.StormHarm;
 import io.github.tdwolff.arrakis.storm.StormPayload;
+import io.github.tdwolff.arrakis.tent.SleepPayload;
+import io.github.tdwolff.arrakis.tent.Stilltent;
 import io.github.tdwolff.arrakis.water.SipPayload;
 import io.github.tdwolff.arrakis.water.SleptNights;
 import io.github.tdwolff.arrakis.water.Thirst;
@@ -70,6 +72,7 @@ public final class Arrakis {
                 Registries.MATERIAL_CONDITION, id("in_formation"), InFormation.CODEC::codec));
         modBus.addListener(RegisterPayloadHandlersEvent.class, event -> event.registrar("1")
                 .playToServer(SipPayload.TYPE, SipPayload.CODEC, SipPayload::handle)
+                .playToServer(SleepPayload.TYPE, SleepPayload.CODEC, SleepPayload::handle)
                 .playToServer(ChooseCharacterPayload.TYPE, ChooseCharacterPayload.CODEC, ChooseCharacterPayload::handle)
                 .playToServer(RecallPayload.TYPE, RecallPayload.CODEC, RecallPayload::handle)
                 .playToClient(RecalledPayload.TYPE, RecalledPayload.CODEC, (payload, context) -> MentalMapSink.accept(payload.places()))
@@ -101,6 +104,7 @@ public final class Arrakis {
         NeoForge.EVENT_BUS.addListener(PassingWorms::onLevelTick);
         NeoForge.EVENT_BUS.addListener(WormHearing::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(WormHearing::onBreakBlock);
+        NeoForge.EVENT_BUS.addListener(Stilltent::onContinueSleeping);
         NeoForge.EVENT_BUS.addListener(Thirst::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Thirst::onHeal);
         NeoForge.EVENT_BUS.addListener(SleptNights::onSleepFinished);

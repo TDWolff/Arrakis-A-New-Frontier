@@ -2,6 +2,7 @@ package io.github.tdwolff.arrakis.client;
 
 import io.github.tdwolff.arrakis.Arrakis;
 import io.github.tdwolff.arrakis.registry.ArrakisAttachments;
+import io.github.tdwolff.arrakis.tent.Stilltent;
 import io.github.tdwolff.arrakis.water.StillsuitItem;
 import io.github.tdwolff.arrakis.water.ThirstData;
 import net.minecraft.client.DeltaTracker;
@@ -45,18 +46,25 @@ final class ThirstBar {
             graphics.blitSprite(filled >= 2 ? FULL : filled == 1 ? HALF : EMPTY, right - drop * 8 - 9, y - shake, 9, 9);
         }
         if (StillsuitItem.caught(player) > 0) {
-            drawPocket(graphics, right + 2, y, player.getItemBySlot(EquipmentSlot.CHEST));
+            ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+            if (chest.getItem() instanceof StillsuitItem suit) {
+                drawPocket(graphics, right + 2, y, StillsuitItem.pocket(chest), suit.kind.pocket);
+            }
+        }
+        // The water saved by a tent stands above it.
+        Stilltent tent = Stilltent.around(player);
+        if (tent != null) {
+            drawPocket(graphics, right + 2, y - 11, tent.water(), Stilltent.CAPACITY);
         }
     }
 
-    /** A small pouch that fills from the bottom with the water a stillsuit has caught. */
-    private static void drawPocket(GuiGraphics graphics, int x, int y, ItemStack chest) {
+    /** A small pouch that fills from the bottom with the water a stillsuit or a tent has caught. */
+    private static void drawPocket(GuiGraphics graphics, int x, int y, int water, int capacity) {
         graphics.fill(x, y, x + 8, y + 9, 0xFF17181B);
         graphics.fill(x + 2, y - 1, x + 6, y, 0xFF17181B);
         graphics.fill(x + 1, y + 1, x + 7, y + 8, 0xFF3B322C);
-        int water = StillsuitItem.pocket(chest);
-        if (water > 0 && chest.getItem() instanceof StillsuitItem suit) {
-            int top = y + 8 - Math.max(1, Math.round(7F * water / suit.kind.pocket));
+        if (water > 0) {
+            int top = y + 8 - Math.max(1, Math.round(7F * water / capacity));
             graphics.fill(x + 1, top, x + 7, y + 8, 0xFF39B9C4);
             graphics.fill(x + 1, top, x + 7, top + 1, 0xFFC9F6F0);
         }
