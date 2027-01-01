@@ -22,8 +22,8 @@ final class DrumSandSound extends AbstractTickableSoundInstance {
     /** Blocks per tick. */
     private static final double SPRINT = 0.28;
     private static final double STILL = 0.02;
-    /** How long someone in the air still counts as being on it, so that hopping changes nothing. */
-    private static final int HOP_TICKS = 14;
+    /** How far below someone in mid-jump to look for it. Hopping across changes nothing, but jumping off ends it. */
+    private static final int HOP_HEIGHT = 5;
     private static final int QUIET_TICKS = 30;
     private static final double HEARD_FROM = 40;
     /** Beats in each second of the recording. */
@@ -32,7 +32,6 @@ final class DrumSandSound extends AbstractTickableSoundInstance {
     private static final Map<Player, DrumSandSound> PLAYING = new WeakHashMap<>();
 
     private final Player player;
-    private int inAir;
     private int quiet;
     private float beat;
 
@@ -61,7 +60,7 @@ final class DrumSandSound extends AbstractTickableSoundInstance {
         }
         for (Player player : minecraft.level.players()) {
             if (!player.isSpectator() && !PLAYING.containsKey(player) && player.distanceToSqr(minecraft.player) < HEARD_FROM * HEARD_FROM
-                    && player.getRootVehicle().onGround() && isOnDrumSand(player) && speed(player) > STILL) {
+                    && player.getRootVehicle().onGround() && isOverDrumSand(player) && speed(player) > STILL) {
                 var sound = new DrumSandSound(player);
                 PLAYING.put(player, sound);
                 minecraft.getSoundManager().play(sound);
@@ -89,11 +88,10 @@ final class DrumSandSound extends AbstractTickableSoundInstance {
         }
         follow();
         beat += pitch * BEATS / 20;
-        inAir = player.getRootVehicle().onGround() ? 0 : inAir + 1;
-        boolean on = inAir > 0 ? inAir < HOP_TICKS : isOnDrumSand(player);
+        boolean on = isOverDrumSand(player);
         double speed = on ? speed(player) : 0;
         float wanted = speed < STILL ? 0 : (float) Math.min(1, Math.pow(speed / SPRINT, 1.3));
-        volume = Mth.lerp(wanted > volume ? 0.25F : 0.12F, volume, wanted);
+        volume = Mth.lerp(wanted > volume ? 0.25F : on ? 0.12F : 0.45F, volume, wanted);
         if (wanted > 0) {
             pitch = Mth.lerp(0.1F, pitch, 0.8F + 0.35F * wanted);
         }
@@ -109,8 +107,18 @@ final class DrumSandSound extends AbstractTickableSoundInstance {
         z = player.getZ();
     }
 
-    private static boolean isOnDrumSand(Player player) {
-        return player.level().getBlockState(player.getRootVehicle().getOnPos()).is(ArrakisBlocks.DRUM_SAND);
+    /** Whether it is the first thing beneath someone. On the ground that is what they stand on. */
+    private static boolean isOverDrumSand(Player player) {
+        Entity walker = player.getRootVehicle();
+        var pos = walker.getOnPos().mutable();
+        int reach = walker.onGround() ? 1 : HOP_HEIGHT;
+        for (int i = 0; i < reach; i++, pos.move(0, -1, 0)) {
+            var state = player.level().getBlockState(pos);
+            if (!state.getCollisionShape(player.level(), pos).isEmpty()) {
+                return state.is(ArrakisBlocks.DRUM_SAND);
+            }
+        }
+        return false;
     }
 
     private static double speed(Player player) {
