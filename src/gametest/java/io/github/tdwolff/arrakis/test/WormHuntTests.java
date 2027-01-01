@@ -4,6 +4,7 @@ import io.github.tdwolff.arrakis.Arrakis;
 import io.github.tdwolff.arrakis.ArrakisConfig;
 import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
+import io.github.tdwolff.arrakis.worm.PassingWorms;
 import io.github.tdwolff.arrakis.worm.SmashedDunes;
 import io.github.tdwolff.arrakis.worm.WormAge;
 import io.github.tdwolff.arrakis.worm.WormEntity;
@@ -41,6 +42,48 @@ public final class WormHuntTests {
         Vec3 goal = helper.absoluteVec(new Vec3(35, 2, 8));
         double furthest = travel(worm, goal);
         helper.assertTrue(furthest > goal.x - 1, "the worm stopped " + (goal.x - furthest) + " blocks short");
+        helper.succeed();
+    }
+
+    @GameTest(template = "field", skyAccess = true)
+    public static void passingWormLeavesEveryoneAlone(GameTestHelper helper) {
+        WormEntity worm = wormOn(helper, LENGTH);
+        var cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(20, 2, 8));
+        double start = worm.getX();
+        worm.passBy(helper.absoluteVec(new Vec3(30, 2, 8)));
+        int ticks = 0;
+        for (; ticks < 1000 && !worm.isDiving(); ticks++) {
+            worm.tick();
+            helper.assertTrue(!worm.isGaping(), "it opened its mouth");
+        }
+        helper.assertTrue(cow.isAlive() && worm.getX() > cow.getX() + 5, "it did not pass");
+        helper.assertTrue((worm.getX() - start) / ticks > WormAge.JUVENILE.speed * 1.5, "it is in no hurry");
+        WormEntity scared = wormOn(helper, LENGTH);
+        scared.passBy(helper.absoluteVec(new Vec3(30, 2, 8)));
+        scared.scare();
+        helper.assertTrue(scared.isDiving(), "noise does not scare it off");
+        helper.succeed();
+    }
+
+    /** About one a day, and never more than a day and a half apart. */
+    @GameTest(template = "field", skyAccess = true)
+    public static void oneWormPassesEachDay(GameTestHelper helper) {
+        for (int seed = 0; seed < 50; seed++) {
+            var random = RandomSource.create(seed);
+            var worms = new PassingWorms();
+            int time = 0;
+            while (!worms.isDue(time, random)) {
+                time += 20;
+            }
+            helper.assertTrue(time >= 12000 && time <= 36020, "the first came after " + time + " ticks");
+        }
+        var random = RandomSource.create(2);
+        int old = 0;
+        for (int i = 0; i < 10000; i++) {
+            helper.assertTrue(PassingWorms.pick(random, false) != WormAge.GRANDFATHER, "the grandfather left the deep desert");
+            old += PassingWorms.pick(random, true) == WormAge.GRANDFATHER ? 1 : 0;
+        }
+        helper.assertTrue(old > 100 && old < 300, "the grandfather passed " + old + " times in 10000");
         helper.succeed();
     }
 

@@ -43,6 +43,11 @@ public final class WormCommands {
             }
             worm.then(summon);
         }
+        var passing = Commands.literal("passing").executes(context -> pass(context.getSource(), null));
+        for (WormAge age : WormAge.values()) {
+            passing.then(Commands.literal(age.getSerializedName()).executes(context -> pass(context.getSource(), age)));
+        }
+        worm.then(passing);
         event.getDispatcher().register(Commands.literal("arrakis")
                 .then(look())
                 .then(operator("character").then(Commands.literal("reset")
@@ -140,6 +145,18 @@ public final class WormCommands {
         SpiceBlows.of(player.serverLevel()).start(player.serverLevel(), Mth.floor(place.x), Mth.floor(place.z), size, builds);
         source.sendSuccess(() -> Component.translatable("commands.arrakis.spice.coming", size.getSerializedName(), SPICE_AHEAD, builds / 20), true);
         return 1;
+    }
+
+    /** Sends a harmless worm past the operator. */
+    private static int pass(CommandSourceStack source, WormAge age) throws CommandSyntaxException {
+        var player = source.getPlayerOrException();
+        boolean sent = PassingWorms.send(player.serverLevel(), player, age) != null;
+        if (sent) {
+            source.sendSuccess(() -> Component.translatable("commands.arrakis.worm.passing"), true);
+        } else {
+            source.sendFailure(Component.translatable("commands.arrakis.worm.no_room"));
+        }
+        return sent ? 1 : 0;
     }
 
     /** Sends a worm to where the operator is standing, even in creative mode. */

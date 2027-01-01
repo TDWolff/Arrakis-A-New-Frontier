@@ -49,7 +49,7 @@ public final class WormSpawner {
     static void onThump(ServerLevel level, BlockPos thumper, boolean callsWorm) {
         Vec3 place = Vec3.atBottomCenterOf(thumper);
         boolean heard = false;
-        for (WormEntity worm : level.getEntities(ArrakisEntities.WORM.get(), worm -> worm.distanceToSqr(place) < SHARED * SHARED)) {
+        for (WormEntity worm : level.getEntities(ArrakisEntities.WORM.get(), worm -> !worm.isPassing() && worm.distanceToSqr(place) < SHARED * SHARED)) {
             worm.hearThump(thumper);
             heard = true;
         }
@@ -62,7 +62,7 @@ public final class WormSpawner {
     }
 
     private static WormEntity nearestWorm(ServerLevel level, Vec3 place) {
-        return level.getEntities(ArrakisEntities.WORM.get(), worm -> worm.distanceToSqr(place) < SHARED * SHARED).stream()
+        return level.getEntities(ArrakisEntities.WORM.get(), worm -> !worm.isPassing() && worm.distanceToSqr(place) < SHARED * SHARED).stream()
                 .min(Comparator.comparingDouble(worm -> worm.distanceToSqr(place))).orElse(null);
     }
 

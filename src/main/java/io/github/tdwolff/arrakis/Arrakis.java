@@ -29,6 +29,7 @@ import io.github.tdwolff.arrakis.world.InFormation;
 import io.github.tdwolff.arrakis.world.OriginDistance;
 import io.github.tdwolff.arrakis.world.OwnWildlife;
 import io.github.tdwolff.arrakis.world.RockFormations;
+import io.github.tdwolff.arrakis.worm.PassingWorms;
 import io.github.tdwolff.arrakis.worm.SinkholeEntity;
 import io.github.tdwolff.arrakis.worm.SmashedDunes;
 import io.github.tdwolff.arrakis.worm.WormCommands;
@@ -97,6 +98,7 @@ public final class Arrakis {
         NeoForge.EVENT_BUS.addListener(SpiceFields::onLevelTick);
         NeoForge.EVENT_BUS.addListener(BlowHarm::onDrops);
         NeoForge.EVENT_BUS.addListener(StormHarm::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(PassingWorms::onLevelTick);
         NeoForge.EVENT_BUS.addListener(WormHearing::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(WormHearing::onBreakBlock);
         NeoForge.EVENT_BUS.addListener(Thirst::onPlayerTick);

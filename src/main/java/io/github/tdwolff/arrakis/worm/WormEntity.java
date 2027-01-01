@@ -35,6 +35,7 @@ public class WormEntity extends Entity {
 
     /** Coming for its prey with its mouth already open, but not charging yet. */
     private static final EntityDataAccessor<Boolean> GAPING = SynchedEntityData.defineId(WormEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> PASSING = SynchedEntityData.defineId(WormEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final int RISE_TICKS = 40;
     /** Ticks for the mouth to open, and to shut again. */
@@ -53,6 +54,11 @@ public class WormEntity extends Entity {
     /** How far above it a charging worm looks for prey standing on a thin dune, in blocks. */
     private static final int HIGHEST_PERCH = 64;
     private static final int GIVE_UP_TICKS = 20 * 120;
+    /** A passing worm is this many times faster than one that is hunting, and goes under after this many blocks. */
+    private static final double PASSING_SPEED = 1.8;
+    private static final double PASSING_LENGTH = 240;
+    /** It starts to bend away from people this many blocks before they are too close. */
+    private static final double SHY = 20;
     private static final double[] STEERING = {0, 15, -15, 30, -30, 50, -50, 75, -75, 100, -100};
 
     /** Lengths are in worm widths. Points along the path are this far apart. */
@@ -89,6 +95,9 @@ public class WormEntity extends Entity {
     private int tunnelling;
     private float chargeYaw;
     private double charged;
+    /** Where a passing worm is heading, and how far it has come. */
+    private double passingYaw;
+    private double passed;
 
     /** Client only: where the worm has been, newest first. The body lies along it. */
     public final Deque<Vec3> path = new ArrayDeque<>();
@@ -117,6 +126,7 @@ public class WormEntity extends Entity {
         builder.define(DIVING, false);
         builder.define(CHARGING, false);
         builder.define(GAPING, false);
+        builder.define(PASSING, false);
     }
 
     public WormAge age() {
@@ -138,6 +148,16 @@ public class WormEntity extends Entity {
 
     public boolean isCharging() {
         return entityData.get(CHARGING);
+    }
+
+    /** Whether it is only on its way somewhere, and leaves everyone alone. */
+    public boolean isPassing() {
+        return entityData.get(PASSING);
+    }
+
+    /** Blocks per tick while it is not charging. */
+    private double speed() {
+        return age().speed * (isPassing() ? PASSING_SPEED : 1);
     }
 
     /** How far the head is reared up with its mouth open, from 0 to 1. */
@@ -170,7 +190,7 @@ public class WormEntity extends Entity {
         }
         WormAge age = age();
         double time = Math.min(divingFor + partialTick, age.diveTicks);
-        double startSpeed = age.speed / age.width;
+        double startSpeed = speed() / age.width;
         double acceleration = 2 * (DIVE_LENGTH - startSpeed * age.diveTicks) / Mth.square((double) age.diveTicks);
         return startSpeed * time + acceleration * time * time / 2;
     }
@@ -194,6 +214,21 @@ public class WormEntity extends Entity {
         heardAt = place;
         Vec3 way = place.subtract(position());
         setYRot((float) (Mth.atan2(-way.x, way.z) * Mth.RAD_TO_DEG));
+    }
+
+    /** Makes the worm race past a place and on into the distance. */
+    public void passBy(Vec3 place) {
+        stopListening();
+        headFor(place);
+        passingYaw = getYRot();
+        entityData.set(PASSING, true);
+    }
+
+    /** Sends a passing worm under at once. */
+    public void scare() {
+        if (!isDiving()) {
+            dive();
+        }
     }
 
     /** Makes the worm go where it was sent, whatever it hears. */
@@ -236,9 +271,38 @@ public class WormEntity extends Entity {
             }
         } else if (isCharging()) {
             chargeTick((ServerLevel) level());
+        } else if (isPassing()) {
+            passTick();
         } else {
             huntTick();
         }
+    }
+
+    private void passTick() {
+        double clearance = PassingWorms.clearance(age());
+        double wanted = passingYaw;
+        for (Player player : level().players()) {
+            Vec3 way = player.position().subtract(position());
+            double distance = way.horizontalDistance();
+            if (player.isSpectator() || distance > clearance + SHY) {
+                continue;
+            }
+            if (distance < clearance) {
+                dive();
+                return;
+            }
+            Vec3 ahead = direction(getYRot());
+            if (way.dot(ahead) > 0) {
+                // Away from whichever side they are on.
+                wanted = getYRot() + (way.x * -ahead.z + way.z * ahead.x > 0 ? -45 : 45);
+            }
+        }
+        passed += speed();
+        if (passed > PASSING_LENGTH) {
+            dive();
+            return;
+        }
+        advance(wanted);
     }
 
     private void huntTick() {
@@ -273,7 +337,13 @@ public class WormEntity extends Entity {
             entityData.set(GAPING, way.horizontalDistance() < near);
         }
 
-        double wanted = Mth.atan2(-way.x, way.z) * Mth.RAD_TO_DEG;
+        advance(Mth.atan2(-way.x, way.z) * Mth.RAD_TO_DEG);
+    }
+
+    /** Moves on towards a heading and around any rock in the way, or dives if there is no way around. */
+    private void advance(double heading) {
+        WormAge age = age();
+        double wanted = heading;
         for (double detour : STEERING) {
             if (isSandAlong(wanted + detour, age.width)) {
                 wanted += detour;
@@ -281,7 +351,7 @@ public class WormEntity extends Entity {
             }
         }
         setYRot(Mth.approachDegrees(getYRot(), (float) wanted, (float) age.turn));
-        Vec3 next = position().add(direction(getYRot()).scale(age.speed));
+        Vec3 next = position().add(direction(getYRot()).scale(speed()));
         if (!WormTerrain.isOpenSand(level(), next, direction(getYRot()), age)) {
             dive();
             return;

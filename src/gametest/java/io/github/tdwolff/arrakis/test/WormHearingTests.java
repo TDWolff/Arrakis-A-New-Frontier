@@ -17,6 +17,9 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @GameTestHolder(Arrakis.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class WormHearingTests {
@@ -101,6 +104,36 @@ public final class WormHearingTests {
         }
         helper.assertTrue(ticks > 900 && ticks < 970, "the worm lost a still player after " + ticks + " ticks");
         helper.succeed();
+    }
+
+    /** Each chance comes up once on the way to the limit, and again only after going quiet. */
+    @GameTest(template = "empty")
+    public static void chancesComeUpOnce(GameTestHelper helper) {
+        Player player = playerOn(helper, GameType.SURVIVAL, sand());
+        player.setSprinting(true);
+        helper.assertTrue(chances(player, true).equals(List.of(50, 75)), "the wrong chances came up");
+        helper.assertTrue(noise(player).heard(), "nothing heard the player at the limit");
+        helper.assertTrue(chances(player, false).isEmpty(), "a chance came up while standing still");
+        helper.assertTrue(chances(player, true).equals(List.of(50, 75)), "they did not come up again");
+        helper.assertTrue(Math.abs(WormHearing.chanceAt(50, false) - 0.1) < 1e-9 && Math.abs(WormHearing.chanceAt(75, false) - 0.5) < 1e-9
+                && Math.abs(WormHearing.chanceAt(50, true) - 0.15) < 1e-9 && Math.abs(WormHearing.chanceAt(75, true) - 0.75) < 1e-9, "wrong odds");
+        helper.succeed();
+    }
+
+    /** Sprints until heard, or stands still until lost, and lists the chances that come up. */
+    private static List<Integer> chances(Player player, boolean sprinting) {
+        var all = new ArrayList<Integer>();
+        Vec3 start = player.position();
+        for (int tick = 0; tick < 2000 && noise(player).heard() != sprinting; tick++) {
+            player.setPos(start.add(sprinting && tick % 2 == 0 ? SPRINT : 0, 0, 0));
+            WormHearing.listen(player);
+            int chance = noise(player).newChance();
+            if (chance > 0) {
+                all.add(chance);
+            }
+        }
+        player.setPos(start);
+        return all;
     }
 
     @GameTest(template = "empty")

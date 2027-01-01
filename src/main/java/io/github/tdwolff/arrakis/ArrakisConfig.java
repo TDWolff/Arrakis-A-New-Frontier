@@ -21,6 +21,7 @@ public final class ArrakisConfig {
 
     public static final ModConfigSpec.IntValue DEEP_DESERT_DISTANCE;
     public static final ModConfigSpec.DoubleValue FROM_BELOW_CHANCE;
+    public static final ModConfigSpec.DoubleValue PASSING_DAYS;
 
     public static final ModConfigSpec.DoubleValue STORM_DAYS;
     public static final ModConfigSpec.DoubleValue STORM_CHANCE;
@@ -53,6 +54,8 @@ public final class ArrakisConfig {
                 .defineInRange("deepDesertDistance", 2000, 0, 30_000_000);
         FROM_BELOW_CHANCE = builder.comment("How often a worm opens a sinkhole beneath its prey instead of charging it, from 0 to 1")
                 .defineInRange("fromBelowChance", 0.15, 0, 1);
+        PASSING_DAYS = builder.comment("Days between one harmless worm passing by and the next, give or take half as many")
+                .defineInRange("daysBetweenPassingWorms", 1.0, 0.01, 10_000);
         builder.pop();
         builder.push("sandstorms");
         STORM_DAYS = builder.comment("Days between one chance of a sandstorm and the next, give or take half a day")
