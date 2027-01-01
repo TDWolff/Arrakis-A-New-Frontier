@@ -1,16 +1,21 @@
 package io.github.tdwolff.arrakis.client;
 
+import io.github.tdwolff.arrakis.registry.ArrakisBlocks;
 import io.github.tdwolff.arrakis.registry.ArrakisEntities;
 import io.github.tdwolff.arrakis.spice.SpiceBlow;
 import io.github.tdwolff.arrakis.spice.SpiceBlows;
 import io.github.tdwolff.arrakis.storm.Sandstorm;
+import io.github.tdwolff.arrakis.worm.SandHazeOptions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 
@@ -26,6 +31,7 @@ final class SpiceView {
     /** Blocks per tick. */
     private static final double SOUND_SPEED = 17;
     private static final int SOUND_RETRY = 40;
+    private static final double DUST_REACH = 160;
 
     static SpiceBlow blow;
     private static double rumble;
@@ -63,11 +69,36 @@ final class SpiceView {
         shake = felt * Math.max(0, 1 - since / SETTLES);
         if (since < 0) {
             growl(minecraft);
+            if (distance < DUST_REACH) {
+                stir(level, blow.rumble(time));
+            }
             waiting = true;
         } else if (waiting) {
             waiting = false;
             if (felt > 0) {
                 boom(minecraft, distance, felt);
+            }
+        }
+    }
+
+    /** Dust jumps off the ground that is about to go, so that anyone standing on it can see how far to run. */
+    private static void stir(ClientLevel level, double strength) {
+        RandomSource random = level.getRandom();
+        for (double puffs = strength * 7; puffs > random.nextDouble(); puffs--) {
+            double angle = random.nextDouble() * Math.PI * 2;
+            double out = Math.sqrt(random.nextDouble()) * blow.radius();
+            double x = blow.x() + 0.5 + Math.cos(angle) * out;
+            double z = blow.z() + 0.5 + Math.sin(angle) * out;
+            if (!level.hasChunkAt(Mth.floor(x), Mth.floor(z))) {
+                continue;
+            }
+            double y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
+            if (random.nextInt(3) == 0) {
+                level.addParticle(new SandHazeOptions(1 + random.nextFloat() * 1.6F, 20 + random.nextInt(25)), true, x, y + 0.2, z,
+                        0, 0.03 + strength * 0.1 * random.nextDouble(), 0);
+            } else {
+                level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, ArrakisBlocks.DUNE_SAND.get().defaultBlockState()), true,
+                        x, y + 0.1, z, 0, 0.1 + strength * 0.25 * random.nextDouble(), 0);
             }
         }
     }
