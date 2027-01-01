@@ -187,6 +187,8 @@
   "death.attack.arrakis.spice_blow.player": "%1$s was blown apart by a spice blow while fighting %2$s",
   "death.attack.arrakis.sandstorm": "%1$s was scoured by a sandstorm",
   "death.attack.arrakis.sandstorm.player": "%1$s was scoured by a sandstorm while fighting %2$s",
+  "subtitles.arrakis.spice.rumble": "Ground groans",
+  "subtitles.arrakis.spice.blow": "Spice blows",
   "subtitles.arrakis.storm.roar": "Storm roars",
   "subtitles.arrakis.storm.sand": "Sand hisses past",
   "commands.arrakis.storm.coming": "A sandstorm arrives in %s seconds",

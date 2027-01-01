@@ -1,11 +1,16 @@
 package io.github.tdwolff.arrakis.client;
 
+import io.github.tdwolff.arrakis.registry.ArrakisEntities;
 import io.github.tdwolff.arrakis.spice.SpiceBlow;
 import io.github.tdwolff.arrakis.spice.SpiceBlows;
 import io.github.tdwolff.arrakis.storm.Sandstorm;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 
@@ -18,12 +23,20 @@ final class SpiceView {
     private static final double RUMBLE_SHAKE = 0.45;
     private static final double BLOW_SHAKE = 2.2;
     private static final double SETTLES = 7 * 20;
+    /** Blocks per tick. */
+    private static final double SOUND_SPEED = 17;
+    private static final int SOUND_RETRY = 40;
 
     static SpiceBlow blow;
     private static double rumble;
     private static double lastRumble;
     private static double shake;
     private static double lastShake;
+
+    /** Whether the blow has yet to go off. */
+    private static boolean waiting;
+    private static SpiceRumble sound;
+    private static int retry;
 
     private SpiceView() {}
 
@@ -37,6 +50,7 @@ final class SpiceView {
         blow = level == null ? null : SpiceBlows.in(level);
         if (blow == null) {
             rumble = shake = 0;
+            waiting = false;
             return;
         }
         Vec3 eye = minecraft.gameRenderer.getMainCamera().getPosition();
@@ -47,6 +61,33 @@ final class SpiceView {
         // Never quite nothing within reach, so that everyone who can see the plume looks up.
         double felt = since < 0 || distance > BLOW_REACH ? 0 : Math.max(0.12, Sandstorm.smooth(1 - distance / BLOW_REACH));
         shake = felt * Math.max(0, 1 - since / SETTLES);
+        if (since < 0) {
+            growl(minecraft);
+            waiting = true;
+        } else if (waiting) {
+            waiting = false;
+            if (felt > 0) {
+                boom(minecraft, distance, felt);
+            }
+        }
+    }
+
+    private static void growl(Minecraft minecraft) {
+        if (retry-- <= 0) {
+            retry = SOUND_RETRY;
+            if (sound == null || sound.isStopped() || !minecraft.getSoundManager().isActive(sound)) {
+                sound = new SpiceRumble();
+                minecraft.getSoundManager().play(sound);
+            }
+        }
+    }
+
+    /** Far away it is heard later than it is seen. */
+    private static void boom(Minecraft minecraft, double distance, double felt) {
+        minecraft.getSoundManager().playDelayed(new SimpleSoundInstance(ArrakisEntities.SPICE_BLOW.get().getLocation(), SoundSource.AMBIENT,
+                (float) Math.min(1, 0.25 + felt), (float) (1 - 0.25 * distance / BLOW_REACH), RandomSource.create(), false, 0,
+                SoundInstance.Attenuation.NONE, blow.x(), minecraft.gameRenderer.getMainCamera().getPosition().y, blow.z(), false),
+                (int) (distance / SOUND_SPEED));
     }
 
     /** How hard the ground rumbles under the camera, from 0 to 1. */

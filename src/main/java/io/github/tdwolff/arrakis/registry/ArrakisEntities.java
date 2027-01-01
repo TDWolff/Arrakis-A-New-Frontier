@@ -56,6 +56,11 @@ public final class ArrakisEntities {
     public static final DeferredHolder<SoundEvent, SoundEvent> STORM_SAND = SOUNDS.register("storm.sand",
             id -> SoundEvent.createVariableRangeEvent(id));
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPICE_RUMBLE = SOUNDS.register("spice.rumble",
+            id -> SoundEvent.createVariableRangeEvent(id));
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPICE_BLOW = SOUNDS.register("spice.blow",
+            id -> SoundEvent.createVariableRangeEvent(id));
+
     public static final DeferredHolder<ParticleType<?>, SandHazeOptions.Type> SAND_HAZE =
             PARTICLES.register("sand_haze", SandHazeOptions.Type::new);
 

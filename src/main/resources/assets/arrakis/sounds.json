@@ -31,5 +31,17 @@
     "sounds": [
       "arrakis:storm/sand"
     ]
+  },
+  "spice.rumble": {
+    "subtitle": "subtitles.arrakis.spice.rumble",
+    "sounds": [
+      "arrakis:spice/rumble"
+    ]
+  },
+  "spice.blow": {
+    "subtitle": "subtitles.arrakis.spice.blow",
+    "sounds": [
+      "arrakis:spice/blow"
+    ]
   }
 }
