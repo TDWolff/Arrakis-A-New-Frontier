@@ -1,4 +1,4 @@
-"""Draws the sketches for 0.1.1 into docs/concepts/next-update.html: drum sand, the stilltent, the noise line and the passing worm. Writes nothing into the mod."""
+"""Draws the sketches for 0.1.1 into docs/concepts/next-update.html: drum sand, the stilltent, the noise line and the passing worm. Writes nothing into the mod: build.py does that for the tent."""
 import base64,io,json,math,random
 from PIL import Image
 A='src/main/resources/assets/arrakis/textures/'
@@ -74,8 +74,14 @@ def shell():
     for i,x in((17,'win'),(18,'win'),(20,'metal'),(22,'metal')):
         (y0,z0),(y1,z1)=S[i],S[i+1];hw=1.2;k=.35 if x=='metal' else 0;y0,y1,z1=y0+1,y1+1+k*(y0-y1),z1-k*(z1-z0);quad([[8-hw,y0,z0],[8-hw,y1,z1],[8+hw,y1,z1],[8+hw,y0,z0]],x,[[2,2],[2,6],[6,6],[6,2]],0)
     return Q+E
+SIZE=1.15
+def grow(e):
+    """Makes the whole shell bigger around its middle. The pixels of its textures stay as large as they were."""
+    at=lambda p:[round(8+(p[0]-8)*SIZE,2),round(p[1]*SIZE,2),round(p[2]*SIZE,2)]
+    if 'q' in e: return {**e,'q':[at(p) for p in e['q']],'u':[[round(v*SIZE,3) for v in p] for p in e['u']]}
+    return {**e,'f':at(e['f']),'t':at(e['t'])}
 SITTER=[el([4.2,6.8,-9.2],[11.8,14.2,-1.6],'suit'),el([5,8.6,-1.7],[11,11.4,-1.3],'visor'),el([4.4,.6,-7.4],[11.6,7,-3.6],'suit'),el([4.4,.6,-3.8],[7.8,3.8,7],'suit'),el([8.2,.6,-3.8],[11.6,3.8,7],'suit'),el([2,2,-6.8],[4.4,7,-4],'suit'),el([11.6,2,-6.8],[14,7,-4],'suit')]
 PERSON=[el([26,0,-2],[29.8,12,2],'suit'),el([30.2,0,-2],[34,12,2],'suit'),el([26,12,-2],[34,24,2],'suit'),el([22,12,-2],[25.8,24,2],'suit'),el([34.2,12,-2],[38,24,2],'suit'),el([26,24,-4],[34,32,4],'suit'),el([27,26.5,4],[33,29,4.3],'visor')]
 def shot(name,box): im=Image.open('docs/wiki/photos/'+name).convert('RGB');w,h=im.size;im=im.crop([int(v*s) for v,s in zip(box,(w,h,w,h))]);im.thumbnail((700,700));return uri(im,'JPEG',quality=80)
-DATA={'tex':{k:uri(v) for k,v in T.items()},'shell':shell(),'person':PERSON,'sitter':SITTER,'day':shot('thumper.jpg',(.35,.5,1,.95)),'night':shot('camp.jpg',(.3,.55,1,1))}
+DATA={'tex':{k:uri(v) for k,v in T.items()},'shell':[grow(e) for e in shell()],'person':PERSON,'sitter':SITTER,'day':shot('thumper.jpg',(.35,.5,1,.95)),'night':shot('camp.jpg',(.3,.55,1,1))}
 open('docs/concepts/next-update.html','w').write(open('docs/tent/page.html').read().replace('{{DATA}}',json.dumps(DATA)))
