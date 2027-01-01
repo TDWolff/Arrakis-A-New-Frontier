@@ -20,6 +20,9 @@ public final class ArrakisConfig {
     public static final ModConfigSpec.DoubleValue STORM_DAYS;
     public static final ModConfigSpec.DoubleValue STORM_CHANCE;
 
+    public static final ModConfigSpec.DoubleValue SPICE_BLOW_MINUTES;
+    public static final ModConfigSpec.IntValue SPICE_BLOW_CHUNKS;
+
     public static final ModConfigSpec.IntValue WATER_TICKS;
     public static final ModConfigSpec.IntValue HEAT_TICKS;
     public static final ModConfigSpec.IntValue COOL_TICKS;
@@ -46,6 +49,11 @@ public final class ArrakisConfig {
         STORM_DAYS = builder.comment("Days between one chance of a sandstorm and the next, give or take half a day")
                 .defineInRange("daysBetweenChances", 3.0, 0.1, 10_000);
         STORM_CHANCE = builder.comment("How likely a storm is each time, from 0 to 1").defineInRange("stormChance", 0.5, 0, 1);
+        builder.pop();
+        builder.push("spice");
+        SPICE_BLOW_MINUTES = builder.comment("Most minutes between one spice blow and the next. It can be up to 2 minutes less. A blow takes 5 minutes to build up.")
+                .defineInRange("minutesBetweenBlows", 10.0, 1, 10_000);
+        SPICE_BLOW_CHUNKS = builder.comment("How many chunks from a player spice can blow, in the Deep Desert").defineInRange("blowDistance", 36, 1, 256);
         builder.pop();
         builder.push("water");
         WATER_TICKS = builder.comment("Ticks a full bar of water lasts when taking it easy in the open. Sprinting and heat use it faster.")
