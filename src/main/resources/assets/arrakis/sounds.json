@@ -94,7 +94,18 @@
   "drum_sand.step": {
     "subtitle": "subtitles.arrakis.drum_sand.step",
     "sounds": [
-      "arrakis:drum_sand/step"
+      {
+        "name": "arrakis:drum_sand/step",
+        "pitch": 0.94
+      },
+      {
+        "name": "arrakis:drum_sand/step",
+        "pitch": 1.0
+      },
+      {
+        "name": "arrakis:drum_sand/step",
+        "pitch": 1.06
+      }
     ]
   }
 }
