@@ -54,6 +54,8 @@
   "subtitles.arrakis.worm.sinkhole": "Sand gives way",
   "subtitles.arrakis.thumper.thump": "Thumper pounds",
   "subtitles.arrakis.worm.rumble": "Sand rushes",
+  "subtitles.arrakis.worm.breach": "Worm bursts out of the sand",
+  "subtitles.arrakis.worm.slam": "Worm crashes down",
   "subtitles.arrakis.worm.call": "Worm calls",
   "commands.arrakis.worm.coming": "A worm is on its way",
   "commands.arrakis.worm.passing": "A worm is passing by",

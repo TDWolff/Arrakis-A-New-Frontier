@@ -37,6 +37,9 @@ public class WormEntity extends Entity {
     private static final EntityDataAccessor<Boolean> GAPING = SynchedEntityData.defineId(WormEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> PASSING = SynchedEntityData.defineId(WormEntity.class, EntityDataSerializers.BOOLEAN);
 
+    /** How many ticks ago it burst out of the sand before a charge, or 0 if it is not doing that. See {@link WormBreach}. */
+    private static final EntityDataAccessor<Integer> BREACH = SynchedEntityData.defineId(WormEntity.class, EntityDataSerializers.INT);
+
     private static final int RISE_TICKS = 40;
     /** Ticks for the mouth to open, and to shut again. */
     private static final int OPEN_TICKS = 24;
@@ -59,9 +62,12 @@ public class WormEntity extends Entity {
     private static final double PASSING_LENGTH = 280;
     /** It starts to bend away from people this many blocks before they are too close. */
     private static final double SHY = 20;
-    /** It has this long to come around, and strikes once it faces its prey this closely, in degrees. */
-    private static final int TURN_TICKS = 20 * 12;
-    private static final float FACING = 15;
+    /** A passing worm is in a hurry, and goes under this many times quicker. */
+    private static final double PASSING_DIVE = 1.6;
+    /** After a breach it comes up again no closer than this many blocks from where it would strike. */
+    private static final double HEAD_START = 20;
+    /** Degrees it turns in a tick while it stands upright. */
+    private static final float LOOK_AROUND = 4;
     private static final double[] STEERING = {0, 15, -15, 30, -30, 50, -50, 75, -75, 100, -100};
 
     /** Lengths are in worm widths. Points along the path are this far apart. */
@@ -101,8 +107,14 @@ public class WormEntity extends Entity {
     /** Where a passing worm is heading, and how far it has come. */
     private double passingYaw;
     private double passed;
-    /** Ticks it has left to turn towards its prey before it strikes, after it has given up passing by. */
-    private int turning;
+    /** Whether it has shown itself before its charge. */
+    private boolean breached;
+    /** Whether its prey got away while it did. */
+    private boolean lostPrey;
+    /** Whether a passing worm has only gone under to come back and hunt. */
+    private boolean returning;
+    /** Client only: the breach, drawn smoothly. */
+    private int breach;
 
     /** Client only: where the worm has been, newest first. The body lies along it. */
     public final Deque<Vec3> path = new ArrayDeque<>();
@@ -132,6 +144,7 @@ public class WormEntity extends Entity {
         builder.define(CHARGING, false);
         builder.define(GAPING, false);
         builder.define(PASSING, false);
+        builder.define(BREACH, 0);
     }
 
     public WormAge age() {
@@ -194,9 +207,9 @@ public class WormEntity extends Entity {
             return 0;
         }
         WormAge age = age();
-        double time = Math.min(divingFor + partialTick, age.diveTicks);
+        double time = Math.min(divingFor + partialTick, diveTicks());
         double startSpeed = speed() / age.width;
-        double acceleration = 2 * (DIVE_LENGTH - startSpeed * age.diveTicks) / Mth.square((double) age.diveTicks);
+        double acceleration = 2 * (DIVE_LENGTH - startSpeed * diveTicks()) / Mth.square((double) diveTicks());
         return startSpeed * time + acceleration * time * time / 2;
     }
 
@@ -231,11 +244,39 @@ public class WormEntity extends Entity {
 
     /** Makes a passing worm hunt a player after all. */
     public void turnOn(Player player) {
-        entityData.set(PASSING, false);
-        deaf = false;
+        returning = true;
         target = player;
         heardAt = player.position();
-        turning = TURN_TICKS;
+        dive();
+    }
+
+    public boolean isReturning() {
+        return returning;
+    }
+
+    /** It has gone under, and now hunts like any other worm. */
+    private void comeBack() {
+        returning = false;
+        deaf = false;
+        divingFor = 0;
+        entityData.set(PASSING, false);
+        entityData.set(DIVING, false);
+        // Anyone who has seen it pass has earned the warning.
+        fromBelow = false;
+        startBreach();
+    }
+
+    /** How many ticks ago it burst out of the sand, or less than 0 if it is not breaching. */
+    public float breach(float partialTick) {
+        return breach == 0 ? -1 : breach - 1 + partialTick;
+    }
+
+    public boolean isBreaching() {
+        return entityData.get(BREACH) > 0;
+    }
+
+    private int diveTicks() {
+        return isPassing() ? (int) (age().diveTicks / PASSING_DIVE) : age().diveTicks;
     }
 
     /** Sends a passing worm under at once. */
@@ -280,11 +321,17 @@ public class WormEntity extends Entity {
             clientTick();
         } else if (isDiving()) {
             tunnelTick((ServerLevel) level());
-            if (++divingFor > age().diveTicks) {
-                discard();
+            if (++divingFor > diveTicks()) {
+                if (returning) {
+                    comeBack();
+                } else {
+                    discard();
+                }
             }
         } else if (isCharging()) {
             chargeTick((ServerLevel) level());
+        } else if (isBreaching()) {
+            breachTick((ServerLevel) level());
         } else if (isPassing()) {
             passTick();
         } else {
@@ -319,6 +366,40 @@ public class WormEntity extends Entity {
         advance(wanted);
     }
 
+    private void startBreach() {
+        breached = true;
+        entityData.set(BREACH, 1);
+    }
+
+    /** Everyone can see it and nobody is in danger yet. It watches its prey, and then goes after it unseen. */
+    private void breachTick(ServerLevel level) {
+        lostPrey |= !listen();
+        WormBreach shape = WormBreach.of(age());
+        int time = entityData.get(BREACH) + 1;
+        Vec3 way = heardAt.subtract(position());
+        if (time < shape.topples()) {
+            setYRot(Mth.approachDegrees(getYRot(), (float) (Mth.atan2(-way.x, way.z) * Mth.RAD_TO_DEG), LOOK_AROUND));
+        } else if (time == shape.gone() + 1) {
+            if (lostPrey) {
+                discard();
+                return;
+            }
+            comeUpCloser(level, shape, way.horizontalDistance());
+        }
+        entityData.set(BREACH, time > shape.end() ? 0 : time);
+    }
+
+    /** Moves to where the head went in, or less far if that is too close to its prey. */
+    private void comeUpCloser(ServerLevel level, WormBreach shape, double distance) {
+        WormAge age = age();
+        double forward = Math.min(shape.landing() * age.width, distance - age.width * STRIKE - HEAD_START);
+        Vec3 ahead = direction(getYRot());
+        Vec3 next = position().add(ahead.scale(forward));
+        if (forward > 0 && WormTerrain.isOpenSand(level, next, ahead, age)) {
+            ride(next, ahead);
+        }
+    }
+
     private void huntTick() {
         if (!listen() || heardAt == null || tickCount > GIVE_UP_TICKS) {
             dive();
@@ -327,14 +408,15 @@ public class WormEntity extends Entity {
         WormAge age = age();
         Vec3 way = heardAt.subtract(position());
         float heading = (float) (Mth.atan2(-way.x, way.z) * Mth.RAD_TO_DEG);
-        if (turning > 0) {
-            turning = Mth.degreesDifferenceAbs(getYRot(), heading) < FACING ? 0 : turning - 1;
-        }
         if (fromBelow == null) {
             fromBelow = age.comesFromBelow && random.nextDouble() < ArrakisConfig.FROM_BELOW_CHANCE.get();
         }
         // Measured from the nose, which is where it goes under.
-        if (fromBelow && turning == 0 && way.horizontalDistance() < age.tunnel + NOSE * age.width) {
+        if (!fromBelow && !breached && way.horizontalDistance() > age.width * STRIKE) {
+            startBreach();
+            return;
+        }
+        if (fromBelow && way.horizontalDistance() < age.tunnel + NOSE * age.width) {
             if (SinkholeEntity.hasRoom((ServerLevel) level(), heardAt, age)) {
                 silenceTarget();
                 tunnelling = tunnelTicks(age);
@@ -343,7 +425,7 @@ public class WormEntity extends Entity {
             }
             fromBelow = false;
         }
-        if (!fromBelow && turning == 0 && way.horizontalDistance() < age.width * STRIKE) {
+        if (!fromBelow && way.horizontalDistance() < age.width * STRIKE) {
             silenceTarget();
             charge((ServerLevel) level(), way);
             return;
@@ -549,8 +631,11 @@ public class WormEntity extends Entity {
             setYRot(sentYaw);
             sentPosition = null;
         }
-        lastStrength = strength;
         double width = age().width;
+        if (breachClientTick(width)) {
+            return;
+        }
+        lastStrength = strength;
         lastOpening = opening;
         opening = Mth.clamp(opening + (isGaping() ? 1F / OPEN_TICKS : -1F / SHUT_TICKS), 0, 1);
         lastRisen = risen;
@@ -578,6 +663,27 @@ public class WormEntity extends Entity {
             }
         }
         spray(width);
+    }
+
+    /** Returns whether it is breaching, in which case none of the travelling body shows. */
+    private boolean breachClientTick(double width) {
+        int sent = entityData.get(BREACH);
+        if (sent == 0 && breach == 0) {
+            return false;
+        }
+        // Counts along by itself, so that it moves smoothly however the messages arrive.
+        breach = sent == 0 ? 0 : breach == 0 || Math.abs(sent - breach) > 5 ? sent : breach + 1;
+        // Everything starts anew when it comes up to chase.
+        path.clear();
+        surfacedAt = null;
+        surfaced = lastSurfaced = 0;
+        divingFor = 0;
+        opening = lastOpening = risen = lastRisen = 0;
+        strength = lastStrength = 1;
+        if (breach > 0) {
+            new WormDust(level(), random, age(), 1).breach(position(), direction(getYRot()), WormBreach.of(age()), breach);
+        }
+        return breach > 0;
     }
 
     /** The body comes up from straight behind and below the place where the nose breaks the surface. */

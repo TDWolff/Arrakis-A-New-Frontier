@@ -3,6 +3,7 @@ package io.github.tdwolff.arrakis.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.tdwolff.arrakis.Arrakis;
+import io.github.tdwolff.arrakis.worm.WormBreach;
 import io.github.tdwolff.arrakis.worm.WormEntity;
 import io.github.tdwolff.arrakis.worm.WormTerrain;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -75,6 +76,11 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
         double width = worm.age().width;
         double time = worm.tickCount + partialTick;
         Vec3 origin = worm.getPosition(partialTick);
+        float breach = worm.breach(partialTick);
+        if (breach >= 0) {
+            drawBreach(worm, origin, Mth.rotLerp(partialTick, worm.yRotO, worm.getYRot()), breach, width, time, pose, buffers);
+            return;
+        }
         double travel = worm.diveTravel(partialTick);
         float opening = (float) smooth(worm.opening(partialTick));
         double risen = smooth(worm.risen(partialTick));
@@ -159,14 +165,73 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
         }
         if (opening > 0.05 && travel < BURIED) {
             Hoop front = hoop(rows, heights, -NOSE, travel, exit, 1, width, opening, risen);
-            drawOpenMouth(front, origin, time, poses, buffer, lightAt(level, front.centre, width));
+            drawOpenMouth(front, front.up.cross(front.side), origin, time, poses, buffer, lightAt(level, front.centre, width));
         }
     }
 
+    /** The front of the worm standing upright out of the sand, and toppling back into it. See {@link WormBreach}. */
+    private static void drawBreach(WormEntity worm, Vec3 origin, float yaw, float time, double width, double age, PoseStack poses, MultiBufferSource buffers) {
+        WormBreach shape = WormBreach.of(worm.age());
+        if (time >= shape.gone()) {
+            return;
+        }
+        Vec3 ahead = new Vec3(-Math.sin(yaw * Mth.DEG_TO_RAD), 0, Math.cos(yaw * Mth.DEG_TO_RAD));
+        PoseStack.Pose pose = poses.last();
+        VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(PLATES));
+        int light = lightAt(worm.level(), origin, width);
+        double out = shape.out(time);
+        double[] back = {0, 0, RING * 0.22, RING};
+        double[] flare = {0.93, 1.05, 1.06, 0.95};
+        int[] colors = {GAP, RIM, HIDE, HIDE};
+        int rings = Mth.ceil((out + WormBreach.ROOT) / RING);
+        for (int ring = 0; ring < rings; ring++) {
+            Hoop[] hoops = new Hoop[back.length];
+            for (int i = 0; i < hoops.length; i++) {
+                hoops[i] = upright(shape, origin, ahead, out - ring * RING - back[i], time, width, flare[i]);
+            }
+            float slide = (float) ((ring % 2 == 0 ? age : -age) * width * 0.003);
+            for (int i = 0; i + 1 < hoops.length; i++) {
+                double near = (ring * RING + back[i]) * width;
+                double far = (ring * RING + back[i + 1]) * width;
+                for (int side = 0; side < RAISED_SIDES; side++) {
+                    bodyVertex(buffer, pose, origin, hoops[i], angle(side, RAISED_SIDES, Math.PI), slide, near, colors[i], light);
+                    bodyVertex(buffer, pose, origin, hoops[i], angle(side + 1, RAISED_SIDES, Math.PI), slide, near, colors[i], light);
+                    bodyVertex(buffer, pose, origin, hoops[i + 1], angle(side + 1, RAISED_SIDES, Math.PI), slide, far, colors[i + 1], light);
+                    bodyVertex(buffer, pose, origin, hoops[i + 1], angle(side, RAISED_SIDES, Math.PI), slide, far, colors[i + 1], light);
+                }
+            }
+            if (ring > 2) {
+                // The same two rows of fins as on its back while it travels.
+                double angle = ring % 2 == 0 ? 0.2 : -0.2;
+                Vec3 left = hoops[2].at(angle - 0.11).subtract(origin);
+                Vec3 right = hoops[2].at(angle + 0.11).subtract(origin);
+                Vec3 tip = hoops[2].out(angle).scale(width * 0.075);
+                Vec3 along = hoops[3].at(angle).subtract(hoops[2].at(angle)).normalize().scale(width * 0.07);
+                quad(buffer, pose, left.subtract(along), right.subtract(along), right.add(tip), left.add(tip), light, hoops[2].out(angle));
+                quad(buffer, pose, left.add(tip), right.add(tip), right.add(along), left.add(along), light, hoops[2].out(angle));
+            }
+        }
+        Hoop front = upright(shape, origin, ahead, out, time, width, 1);
+        drawOpenMouth(front, front.up.cross(front.side), origin, age, poses, buffer, light);
+    }
+
+    /** A cross-section of the body while it stands up. Its back is on the far side from its prey. */
+    private static Hoop upright(WormBreach shape, Vec3 origin, Vec3 ahead, double along, double time, double width, double flare) {
+        Vec3 spot = shape.spot(along, time).scale(width);
+        Vec3 points = shape.direction(along, time);
+        Vec3 centre = origin.add(ahead.scale(spot.x)).add(0, spot.y, 0);
+        Vec3 up = ahead.scale(-points.y).add(0, points.x, 0);
+        return new Hoop(centre, sideOf(ahead), width * 0.5 * flare, up);
+    }
+
     /** A cross-section of the body. */
-    private record Hoop(Vec3 centre, Vec3 side, double radius) {
+    private record Hoop(Vec3 centre, Vec3 side, double radius, Vec3 up) {
+        Hoop(Vec3 centre, Vec3 side, double radius) {
+            this(centre, side, radius, new Vec3(0, 1, 0));
+        }
+
         Vec3 out(double angle) {
-            return side.scale(Math.sin(angle)).add(0, Math.cos(angle), 0);
+            return side.scale(Math.sin(angle)).add(up.scale(Math.cos(angle)));
         }
 
         Vec3 at(double angle) {
@@ -228,13 +293,13 @@ final class WormRenderer extends EntityRenderer<WormEntity> {
         return (2.0 * side / sides - 1) * arc;
     }
 
-    /** The open mouth on the front of the body, facing the way the worm charges. */
-    private static void drawOpenMouth(Hoop front, Vec3 origin, double time, PoseStack poses, VertexConsumer buffer, int light) {
+    /** The open mouth on the front of the body, facing the way the worm does. */
+    private static void drawOpenMouth(Hoop front, Vec3 facing, Vec3 origin, double time, PoseStack poses, VertexConsumer buffer, int light) {
         float r = (float) (front.radius * MOUTH);
         Vec3 centre = front.centre.subtract(origin);
         poses.pushPose();
         poses.translate(centre.x, centre.y, centre.z);
-        poses.mulPose(new Quaternionf().rotationTo(0, 1, 0, (float) front.side.z, 0, (float) -front.side.x));
+        poses.mulPose(new Quaternionf().rotationTo(0, 1, 0, (float) facing.x, (float) facing.y, (float) facing.z));
         SinkholeRenderer.drawLip(r, false, poses.last(), buffer, light);
         SinkholeRenderer.drawThroat(r, r * 1.9F, -r * 1.9F, time, poses, buffer, light);
         poses.popPose();

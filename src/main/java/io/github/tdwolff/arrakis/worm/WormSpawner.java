@@ -75,7 +75,7 @@ public final class WormSpawner {
 
     /** The nearest worm that is out to feed. */
     static WormEntity nearestWorm(ServerLevel level, Vec3 place) {
-        return level.getEntities(ArrakisEntities.WORM.get(), worm -> !worm.isPassing() && worm.distanceToSqr(place) < SHARED * SHARED).stream()
+        return level.getEntities(ArrakisEntities.WORM.get(), worm -> (!worm.isPassing() || worm.isReturning()) && worm.distanceToSqr(place) < SHARED * SHARED).stream()
                 .min(Comparator.comparingDouble(worm -> worm.distanceToSqr(place))).orElse(null);
     }
 

@@ -144,6 +144,50 @@ final class WormDust {
         }
     }
 
+    /** Sand thrown up where a worm bursts out, pouring off it while it stands, and where it crashes back in. */
+    void breach(Vec3 foot, Vec3 ahead, WormBreach shape, int time) {
+        if (time > shape.gone() + 6) {
+            return;
+        }
+        int bursts = time < shape.rise() ? 5 : time < shape.topples() ? 1 : 2;
+        for (int i = 0; i < bursts; i++) {
+            atHole(foot);
+        }
+        if (time < shape.rise()) {
+            fountain(foot, 3);
+        }
+        if (time >= shape.lands() - 2) {
+            Vec3 head = foot.add(ahead.scale(shape.landing() * width));
+            for (int i = 0; i < 5; i++) {
+                // All along the body, since it hits the sand in one go.
+                atHole(foot.lerp(head, random.nextDouble() * 1.1));
+            }
+            if (time < shape.lands() + 6) {
+                fountain(head, 5);
+            }
+        } else {
+            double out = shape.out(time);
+            for (int i = 0; i < 10 * amount; i++) {
+                Vec3 spot = shape.spot(random.nextDouble() * out, time);
+                Vec3 at = foot.add(ahead.scale((spot.x + jitter(0.5)) * width)).add(new Vec3(-ahead.z, 0, ahead.x).scale(jitter(0.5) * width));
+                level.addParticle(grain, true, at.x, foot.y + spot.y * width, at.z, 0, 0, 0);
+                if (i % 5 == 0) {
+                    haze(new Vec3(at.x, foot.y + spot.y * width, at.z), new Vec3(0, -force * 0.7, 0), 0.12 + random.nextDouble() * 0.15, 1 + random.nextDouble());
+                }
+            }
+        }
+    }
+
+    private void fountain(Vec3 place, int puffs) {
+        for (int i = 0; i < puffs; i++) {
+            double angle = random.nextDouble() * Math.PI * 2;
+            double out = random.nextDouble() * 0.5;
+            haze(place.add(Math.cos(angle) * out * width, 0, Math.sin(angle) * out * width),
+                    new Vec3(Math.cos(angle) * force * 0.9, force * (2 + random.nextDouble() * 3.5), Math.sin(angle) * force * 0.9),
+                    0.2 + random.nextDouble() * 0.25, 1.2 + random.nextDouble() * 1.4);
+        }
+    }
+
     private void haze(Vec3 at, Vec3 speed, double size, double seconds) {
         level.addParticle(new SandHazeOptions((float) (size * width), (int) (seconds * 20)), true, at.x, at.y, at.z,
                 speed.x * PER_TICK, speed.y * PER_TICK, speed.z * PER_TICK);

@@ -25,6 +25,24 @@
       }
     ]
   },
+  "worm.breach": {
+    "subtitle": "subtitles.arrakis.worm.breach",
+    "sounds": [
+      {
+        "name": "arrakis:worm/breach",
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "worm.slam": {
+    "subtitle": "subtitles.arrakis.worm.slam",
+    "sounds": [
+      {
+        "name": "arrakis:worm/slam",
+        "attenuation_distance": 256
+      }
+    ]
+  },
   "worm.sinkhole": {
     "subtitle": "subtitles.arrakis.worm.sinkhole",
     "sounds": [

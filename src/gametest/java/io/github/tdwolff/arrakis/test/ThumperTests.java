@@ -114,8 +114,11 @@ public final class ThumperTests {
         worm.tick();
         helper.assertTrue(worm.isAfterThumper() && !worm.isDiving(), "the worm did not hear it");
         helper.runAfterDelay(60, () -> {
-            worm.tick();
-            helper.assertTrue(worm.isDiving(), "the worm kept coming");
+            // It may be showing itself first, and that is not cut short.
+            for (int i = 0; i < 200 && !worm.isDiving() && !worm.isRemoved(); i++) {
+                worm.tick();
+            }
+            helper.assertTrue(worm.isDiving() || worm.isRemoved(), "the worm kept coming");
             helper.succeed();
         });
     }

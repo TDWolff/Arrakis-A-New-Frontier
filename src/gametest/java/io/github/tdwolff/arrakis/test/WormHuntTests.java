@@ -7,6 +7,7 @@ import io.github.tdwolff.arrakis.registry.ArrakisEntities;
 import io.github.tdwolff.arrakis.worm.PassingWorms;
 import io.github.tdwolff.arrakis.worm.SmashedDunes;
 import io.github.tdwolff.arrakis.worm.WormAge;
+import io.github.tdwolff.arrakis.worm.WormBreach;
 import io.github.tdwolff.arrakis.worm.WormEntity;
 import io.github.tdwolff.arrakis.worm.WormHearing;
 import io.github.tdwolff.arrakis.worm.WormSpawner;
@@ -67,6 +68,47 @@ public final class WormHuntTests {
         helper.succeed();
     }
 
+    /** Before a charge everyone gets to see it: up, a look around, and down again. From below there is no such warning. */
+    @GameTest(template = "field", skyAccess = true)
+    public static void wormBreachesBeforeItCharges(GameTestHelper helper) {
+        WormEntity worm = wormOn(helper, LENGTH);
+        double start = worm.getX();
+        worm.strikeFromBelow(false);
+        worm.headFor(helper.absoluteVec(new Vec3(35, 2, 8)));
+        int warning = 0;
+        for (int i = 0; i < 1000 && !worm.isCharging() && !worm.isDiving(); i++) {
+            worm.tick();
+            if (worm.isBreaching()) {
+                warning++;
+                helper.assertTrue(worm.getX() - start < 6, "it travelled while it stood upright");
+            }
+        }
+        int expected = WormBreach.of(WormAge.JUVENILE).end();
+        helper.assertTrue(worm.isCharging() && Math.abs(warning - expected) <= 1, "the warning took " + warning + " ticks");
+        WormEntity sneaky = wormOn(helper, LENGTH);
+        sneaky.strikeFromBelow(true);
+        sneaky.headFor(helper.absoluteVec(new Vec3(35, 2, 8)));
+        sneaky.tick();
+        helper.assertTrue(!sneaky.isBreaching(), "a worm from below gave itself away");
+        helper.succeed();
+    }
+
+    /** The head comes down level with where it came up, and then all of it goes under. */
+    @GameTest(template = "field", skyAccess = true)
+    public static void breachIsOneLongArc(GameTestHelper helper) {
+        for (WormAge age : WormAge.values()) {
+            WormBreach shape = WormBreach.of(age);
+            Vec3 top = shape.spot(shape.length(), shape.topples());
+            Vec3 landed = shape.spot(shape.length(), shape.lands());
+            helper.assertTrue(top.y > shape.length() * 0.75, age + " does not stand up");
+            helper.assertTrue(Math.abs(landed.y) < 0.01 && Math.abs(landed.x - shape.landing()) < 0.01, age + " lands at " + landed);
+            for (int i = 0; i <= 10; i++) {
+                helper.assertTrue(shape.spot(shape.length() * i / 10, shape.gone()).y < -0.5, age + " still shows");
+            }
+        }
+        helper.succeed();
+    }
+
     /** Someone too loud gets the worm that was passing, whatever its age, and not another one. */
     @GameTest(template = "field", skyAccess = true)
     public static void passingWormTurnsOnPrey(GameTestHelper helper) {
@@ -80,8 +122,8 @@ public final class WormHuntTests {
             WormHearing.dig(player, player.blockPosition());
         }
         worm.turnOn(player);
-        worm.strikeFromBelow(false);
-        for (int i = 0; i < 400 && !worm.isCharging() && !worm.isDiving(); i++) {
+        helper.assertTrue(worm.isDiving(), "it did not go under first");
+        for (int i = 0; i < 1000 && !worm.isCharging() && !worm.isRemoved(); i++) {
             worm.tick();
         }
         helper.assertTrue(!worm.isPassing() && worm.isCharging(), "it did not come for the player");
