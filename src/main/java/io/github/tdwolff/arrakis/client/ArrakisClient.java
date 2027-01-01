@@ -54,6 +54,7 @@ public final class ArrakisClient {
             CharacterClient.tick(Minecraft.getInstance(), FOCUS);
             Seismograph.tick(Minecraft.getInstance());
             StormView.tick(Minecraft.getInstance());
+            SpiceView.tick(Minecraft.getInstance());
             while (SIP.consumeClick()) {
                 if (Minecraft.getInstance().player != null) {
                     PacketDistributor.sendToServer(new SipPayload());
@@ -101,6 +102,7 @@ public final class ArrakisClient {
         NeoForge.EVENT_BUS.addListener(StormView::fogDistance);
         NeoForge.EVENT_BUS.addListener(StormView::fogColour);
         NeoForge.EVENT_BUS.addListener(StormDust::render);
+        NeoForge.EVENT_BUS.addListener(SpiceView::shake);
         NeoForge.EVENT_BUS.addListener(ThatchBedSleeper::before);
         NeoForge.EVENT_BUS.addListener(ThatchBedSleeper::after);
         NeoForge.EVENT_BUS.addListener(EntityJoinLevelEvent.class, event -> {
