@@ -44,6 +44,10 @@ final class Seismograph {
     private static float jolt;
     private static int joltAge;
     private static float lastStride;
+    private static float lastLevel;
+
+    /** More noise than any footstep makes between two looks. */
+    private static final float SUDDEN = 3;
 
     private Seismograph() {}
 
@@ -73,6 +77,12 @@ final class Seismograph {
             jolt = (float) Math.min(1, 0.25 + noise.loudness() / LOUD) * built * REACH;
             joltAge = 0;
         }
+        // So does anything loud that is over in a moment, like digging up spice.
+        if (noise.level() - lastLevel > SUDDEN) {
+            jolt = REACH;
+            joltAge = 0;
+        }
+        lastLevel = noise.level();
         RandomSource random = player.getRandom();
         float step = joltAge < SWING.length ? jolt * SWING[joltAge] : 0;
         // Swings from one side to the other, never the same twice.
